@@ -14,6 +14,13 @@ export function play(scene, state) {
   scene.scene.launch('Zone', { zoneId: state.player.zone });
 }
 
+/** Go to another zone. Call it from the Zone scene. `at` names an arrival point on the new map. */
+export function travel(scene, zoneId, at) {
+  session.state.player.zone = zoneId; // the new zone sets the position from `at`
+  scene.scene.stop('Hud');
+  scene.scene.restart({ zoneId, at });
+}
+
 export const newGame = (scene) => play(scene, createState(balance, items, zones.start));
 
 export function saveTo(slot) {

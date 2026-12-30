@@ -1,0 +1,6 @@
+{
+  "old_cabin": [{"id": "torch", "qty": 3}, {"id": "bandage", "qty": 2}, {"id": "hide", "qty": 2}],
+  "goblin_camp": [{"id": "gate_key", "qty": 1}, {"id": "copper_ore", "qty": 6}, {"id": "arrow", "qty": 12}],
+  "highland_camp": [{"id": "copper_bar", "qty": 6}, {"id": "salve", "qty": 3}, {"id": "arrow", "qty": 20}],
+  "frozen_tower": [{"id": "bear_pelt", "qty": 2}, {"id": "stew", "qty": 3}, {"id": "salve", "qty": 2}]
+}

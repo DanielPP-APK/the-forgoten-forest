@@ -29,5 +29,20 @@
     "radius": 9, "height": 14, "body": { "width": 14, "height": 8 },
     "respawnHours": 24, "loot": "boar", "sound": "snort",
     "fearsFire": true
+  },
+  "goblin": {
+    "name": "Goblin", "sheet": "enemy_goblin", "behavior": "goblin", "directions": 3,
+    "health": 50, "damage": 12, "armor": 10, "exp": 30, "windupMs": 450, "aimLockMs": 150,
+    "detect": 140, "lose": 240, "leash": 340, "speed": 88, "patrolSpeed": 35,
+    "radius": 7, "height": 18, "body": { "width": 10, "height": 6 },
+    "respawnHours": 48, "loot": "goblin", "sound": "cackle", "calls": 130
+  },
+  "bear": {
+    "name": "Bear", "sheet": "enemy_bear", "behavior": "bear", "directions": 3,
+    "health": 140, "damage": 26, "armor": 15, "exp": 70, "windupMs": 800, "aimLockMs": 320,
+    "detect": 100, "lose": 180, "leash": 320, "speed": 82, "patrolSpeed": 25,
+    "radius": 12, "height": 22, "body": { "width": 20, "height": 9 }, "shadow": 1.9, "knockback": 0.35,
+    "respawnHours": 48, "loot": "bear", "sound": "roar",
+    "fearsFire": true, "bleedChance": 0.2
   }
 }

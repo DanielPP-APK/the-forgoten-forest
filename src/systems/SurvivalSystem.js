@@ -27,7 +27,9 @@ export class SurvivalSystem {
     if (session.dead) return;
     const { max, thrift } = playerStats();
     const recovery = 1 + (this.effects().rested ? balance.effects.rested.staminaBonus : 0);
-    tickVitals(this.stats, seconds, this.player.running, max, balance.survival, thrift, recovery);
+    const { hot, hotThirst } = balance.temperature;
+    const thirst = this.stats.temperature > hot ? hotThirst : 1;
+    tickVitals(this.stats, seconds, this.player.running, max, balance.survival, thrift, recovery, thirst);
 
     for (const [name, texts] of Object.entries(WARNINGS)) {
       const level = this.levelOf(name);

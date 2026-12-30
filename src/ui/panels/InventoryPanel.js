@@ -123,7 +123,7 @@ export class InventoryPanel extends Panel {
     const can = wornAt(item) ? !wearing(session.state.player.equipment, id) : isUsable(item);
     if (isUsable(item)) this.text(left, 131, 'Keys 1-6: set quick slot', 'stone_light');
     this.button(left, 146, 90, verb, () => this.use(), can);
-    this.button(left + 104, 146, 90, this.discarding ? 'Sure?' : 'Discard', () => this.discard());
+    this.button(left + 104, 146, 90, this.discarding ? 'Sure?' : 'Discard', () => this.discard(), item.category !== 'quest');
   }
 
   use() {

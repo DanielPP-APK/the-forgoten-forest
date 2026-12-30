@@ -2,7 +2,7 @@
 import balance from '../data/balance.json';
 import items from '../data/items.json';
 import { session } from '../core/session.js';
-import { slotFor, wearing } from '../systems/equipmentRules.js';
+import { slotFor } from '../systems/equipmentRules.js';
 
 const RARITIES = {
   common: { color: 'fog', letter: 'C' },
@@ -15,6 +15,7 @@ const RARITIES = {
 const percent = (value) => `+${Math.round(value * 100)}%`;
 const STATS = {
   armor: (value) => `Armor +${value}`,
+  warmth: (value) => `Warmth +${value}`,
   health: (value) => `Health +${value}`,
   stamina: (value) => `Stamina +${value}`,
   speed: (value) => `Speed ${percent(value)}`,
@@ -61,5 +62,3 @@ export function effectLines(id) {
   if (item.risk) lines.push(`${Math.round(item.risk.chance * 100)}% chance to feel sick`);
   return lines;
 }
-
-export const isWorn = (id) => Boolean(wearing(session.state.player.equipment, id));

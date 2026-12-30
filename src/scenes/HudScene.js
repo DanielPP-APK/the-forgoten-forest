@@ -17,7 +17,8 @@ const BARS = [
   { stat: 'health', label: 'HP', fill: 'crimson' },
   { stat: 'stamina', label: 'ST', fill: 'moss' },
   { stat: 'hunger', label: 'Food', fill: 'ember' },
-  { stat: 'thirst', label: 'Water', fill: 'rarity_blue' }
+  { stat: 'thirst', label: 'Water', fill: 'rarity_blue' },
+  { stat: 'temperature', label: 'Temp', fill: 'moss_light' }
 ];
 
 const clockText = (seconds) =>
@@ -32,8 +33,8 @@ export class HudScene extends Phaser.Scene {
   create() {
     const { state } = session;
     this.bars = BARS.map((bar, i) => this.createBar(bar, MARGIN, MARGIN + i * 12));
-    this.status = addText(this, MARGIN, MARGIN + 50, '', 'crimson');
-    this.boons = addText(this, MARGIN, MARGIN + 62, '', 'moss_light');
+    this.status = addText(this, MARGIN, MARGIN + 62, '', 'crimson');
+    this.boons = addText(this, MARGIN, MARGIN + 74, '', 'moss_light');
     this.clock = addText(this, 0, 0, '').setOrigin(0.5, 0);
     this.fps = addText(this, 0, 0, '', 'moss_light').setOrigin(1, 0);
     this.title = addText(this, 0, 0, '').setOrigin(0.5, 0);
@@ -59,6 +60,7 @@ export class HudScene extends Phaser.Scene {
     this.drawSlots();
     this.showTitle(zones.zones[state.player.zone].name);
     if (state.playSeconds < 5) this.showHelp();
+    if (state.playSeconds < (state.world.movedAt ?? -10) + 5) this.showMoved();
   }
 
   showHelp() {
@@ -67,6 +69,13 @@ export class HudScene extends Phaser.Scene {
     this.addNotice({ text: `Hold ${use} to gather or drink`, tone: 'info', stay: 14000 });
     this.addNotice({ text: 'Click to attack toward the cursor', tone: 'info', stay: 14000 });
     this.addNotice({ text: `${bag} opens your bag, ${craft} is crafting`, tone: 'info', stay: 14000 });
+  }
+
+  /** For saves from before the forest existed. */
+  showMoved() {
+    this.addNotice({ text: 'You wake in a larger forest', tone: 'info', stay: 14000 });
+    this.addNotice({ text: 'Everything you built or stored', tone: 'info', stay: 14000 });
+    this.addNotice({ text: 'is in the chests just south of you', tone: 'info', stay: 14000 });
   }
 
   createBar({ stat, label, fill }, x, y) {
@@ -143,7 +152,9 @@ export class HudScene extends Phaser.Scene {
       const shown = stat === 'health' && session.dead ? 0 : stats[stat];
       bar.width = Math.ceil((shown / max[stat]) * BAR_WIDTH);
       const low = shown < balance.survival.warnBelow && stat !== 'stamina';
-      bar.setAlpha(low && Math.floor(time / 300) % 2 === 0 ? 0.4 : 1);
+      if (stat === 'temperature') bar.setFillStyle(color(this.warmthColor(shown)));
+      const alarming = low || (stat === 'temperature' && shown > balance.temperature.hot);
+      bar.setAlpha(alarming && Math.floor(time / 300) % 2 === 0 ? 0.4 : 1);
       const text = String(Math.ceil(shown));
       if (value.text !== text) value.setText(text);
     }
@@ -157,11 +168,20 @@ export class HudScene extends Phaser.Scene {
     this.setText(this.boons, boons.map(([name, left]) => `[${balance.effects[name].name} ${clockText(left)}]`).join(' '));
     if (stats.hunger === 0) effects.push('Starving');
     if (stats.thirst === 0) effects.push('Dehydrated');
+    if (stats.temperature < balance.temperature.cold) {
+      effects.push(stats.temperature < balance.temperature.freezing ? 'Freezing' : 'Cold');
+    }
+    if (stats.temperature > balance.temperature.hot) effects.push('Overheated');
     if (stats.exhausted) effects.push('Exhausted');
     this.setText(this.status, effects.map((name) => `[${name}]`).join(' '));
     const { minutes } = state.world;
     this.setText(this.clock, `Day ${dayOf(minutes)}  ${timeText(minutes)}`);
     this.placeNotices();
+  }
+
+  warmthColor(value) {
+    const { cold, hot } = balance.temperature;
+    return value < cold ? 'ice' : value > hot ? 'ember' : 'moss_light';
   }
 
   setText(target, text) {

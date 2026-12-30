@@ -25,10 +25,10 @@ test('enemy, loot, weapon and sound data only mention things that exist', () => 
 });
 
 test('spawn points in maps name real enemies', () => {
-  for (const { map } of Object.values(data('zones').zones)) {
+  for (const { map, safe } of Object.values(data('zones').zones)) {
     const { layers } = JSON.parse(fs.readFileSync(new URL(`../public/${map.file}`, import.meta.url)));
     const points = layers.find(({ name }) => name === 'objects').objects.filter(({ type }) => type === 'enemies');
-    assert.ok(points.length > 0);
+    assert.equal(points.length > 0, !safe);
     for (const { properties } of points) assert.ok(enemies[properties.find(({ name }) => name === 'enemy').value]);
   }
 });
@@ -55,7 +55,7 @@ test('swings hit what is in front and within reach', () => {
 });
 
 test('experience levels up, carries over and stops at the cap', () => {
-  const { player } = createState(balance, items, 'test');
+  const { player } = createState(balance, items, 'forest');
   const rules = balance.progression;
   assert.equal(expToNext(1, rules), 50);
   assert.equal(gainExp(player, 49, rules), 0);
@@ -66,7 +66,7 @@ test('experience levels up, carries over and stops at the cap', () => {
 });
 
 test('attributes give what the character screen promises', () => {
-  const { player } = createState(balance, items, 'test');
+  const { player } = createState(balance, items, 'forest');
   player.points = 40;
   for (let i = 0; i < 31; i++) spendPoint(player, 'vitality', balance.progression);
   for (let i = 0; i < 9; i++) spendPoint(player, 'strength', balance.progression);

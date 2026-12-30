@@ -2,7 +2,7 @@ import { Canvas } from './canvas.mjs';
 
 // Sheet layout, one row per direction (down, up, right):
 // idle 0-1, walk 2-5, windup 6, attack 7-8, hurt 9. The last row holds die 0-2.
-const POSES = [
+export const POSES = [
   { bob: 0 }, { bob: 1 },
   { step: 1 }, { step: 0, bob: 1 }, { step: -1 }, { step: 0, bob: 1 },
   { bob: 3, crouch: true },

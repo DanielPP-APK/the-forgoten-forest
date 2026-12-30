@@ -1,5 +1,5 @@
 {
   "workbench": {"frame": 0, "tiles": 1, "label": "Use workbench", "panel": "crafting", "station": "workbench"},
   "chest": {"frame": 1, "tiles": 1, "label": "Open chest", "panel": "chest", "slots": 24},
-  "shelter": {"frame": 2, "tiles": 2, "label": "Rest in shelter", "panel": "shelter", "respawn": true}
+  "shelter": {"frame": 2, "tiles": 2, "label": "Rest in shelter", "panel": "shelter", "station": "shelter", "respawn": true}
 }

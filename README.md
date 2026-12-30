@@ -9,7 +9,7 @@ A single-player 2D survival RPG for desktop browsers, made with Phaser 3.
 | `npm test` | Run the automated checks |
 | `npm run build` | Build the site into `dist` |
 | `npm run make:art` | Create missing placeholder art |
-| `npm run make:map` | Create the test map if it is missing |
+| `npm run make:map` | Create the zone maps that are missing |
 
 Both `make` commands keep existing files. Add `-- --force` to replace them, which discards your edits.
 

@@ -23,6 +23,7 @@ export function applyDeath(state, items, max, rules) {
     stamina: max.stamina,
     hunger: Math.max(rules.minHunger, player.stats.hunger),
     thirst: Math.max(rules.minThirst, player.stats.thirst),
+    temperature: rules.temperature,
     staminaDelay: 0,
     exhausted: false
   });

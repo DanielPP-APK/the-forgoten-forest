@@ -1,7 +1,7 @@
 # Project state
 
-**Current stage:** 4 (Crafting and gear), built and waiting for the player's test.
-**Next stage:** 5 (World): forest, village, wilderness, weather and temperature, bears and goblins.
+**Current stage:** 5 (World), built and waiting for the player's test.
+**Next stage:** 6 (People and economy): villagers, quests, dialogue, shops.
 **Fun check after stage 3:** the player said combat feels fine, so its numbers were kept.
 
 ## Finished
@@ -26,20 +26,26 @@
 - Cooking, waterskins, boiled water; raw meat and pond water can make you sick; good meals heal slowly
 - Workbench, storage chest and shelter can be placed and packed up again
 - Sleeping from dusk to 06:00, with the shelter as the place to wake after death
+- Three zones: Whispering Forest (start), Hollow Village (safe, no people yet), Frozen Highlands (cold)
+- Travel between zones at map edges, with a fade and an autosave
+- Rope bridge (wood and fiber) and village gate (key from the goblin camp); four chests with fixed contents
+- Goblins (camps, warn each other, not afraid of fire) and bears (rear up, then a heavy blow)
+- Weather: clear, rain, fog. Temperature bar: cold slows, freezing hurts, heat doubles thirst
+- Warmth on clothes, bear pelt and fur coat; fires and shelters protect from the cold; clean water from the well
 
 ## Files
 | Path | Purpose |
 |---|---|
 | `src/main.js`, `src/config.js` | Startup, technical constants |
-| `src/core/` | session and state (the running game), flow (start, save, quit), SaveManager and saves, EventBus, Input and bindings, Scaling and viewSize, CameraRig, message, debug, playerStats, sfx (sounds), Pool |
+| `src/core/` | session and state (the running game), flow (start, save, quit), SaveManager and saves, EventBus, Input and bindings, Scaling and viewSize, CameraRig, message, debug, playerStats, sfx (sounds), Pool, mapObjects (reads Tiled objects), moveToForest (upgrade from the old test map) |
 | `src/scenes/` | Boot, Title, Zone (any map), Hud, Menu (always running, holds panels) |
 | `src/entities/Player.js` | Player sprite, control and actions |
 | `src/entities/Enemy.js`, `src/entities/ai/` | Pooled enemy; brain (shared states), moves (steering), one file per behavior |
-| `src/systems/*System.js` | Clock, Survival, Interaction, Gathering, Campfire, ItemUse, Lighting, Death, Autosave, Enemy, Combat, Projectile, Loot, Progression, Effects, Fx, Equipment, Placeable, Sleep |
+| `src/systems/*System.js` | Clock, Survival, Interaction, Gathering, Campfire, ItemUse, Lighting, Death, Autosave, Enemy, Combat, Projectile, Loot, Progression, Effects, Fx, Equipment, Placeable, Sleep, Gate (gates and found chests), Travel, Weather, Temperature |
 | `src/systems/*Rules.js`, `vitals.js`, `movement.js` | Pure rules, covered by tests |
 | `src/ui/` | theme, itemText (item descriptions), titleArt, Panel (base class) and `panels/` |
-| `src/data/` | balance, items, recipes, placeables, enemies, loot, attributes, sounds, nodes, controls, zones, assets, palette |
-| `tools/` | Placeholder art and map generators |
+| `src/data/` | balance, items, recipes, placeables, enemies, loot, attributes, sounds, nodes, controls, zones, gates, caches (contents of found chests), assets, palette |
+| `tools/` | Placeholder art (`npm run make:art`) and maps (`npm run make:map`, one file per zone in `tools/map/`) |
 | `tests/` | Run with `npm test` |
 
 ## Key decisions
@@ -58,16 +64,24 @@
 - Placed things live in the zone's `placed` list. Each puts an invisible solid tile ("blocked") on the map, so walking, arrows and enemies need no special cases.
 - Stations are functions in `context.stations`. Menus ask `session.nearStations()`.
 - An item's `gives` and `risk`, and a node's `risk`, name effects in balance.json. Systems add effects with the `effect:add` event.
+- Map objects by type: `spawn`, `enemies`, `exit` (`to`, `at`), `arrival`, `gate` (name in gates.json), `cache` (name in caches.json). Opened gates and chests are listed in the zone's `opened`.
+- On arrival the new zone sets the player's position from `at`. The old scene still writes its own position until it stops, so it must not be set earlier.
+- Enemies exist only within `enemies.activeDistance` of the player, so map size does not cost frame time.
+- Weather is one repeating picture per kind. It lowers `context.sight`, which is how far enemies notice the player.
+- Each zone's base temperature and weather odds are in zones.json; everything else about them is in balance.json.
+- Being near a lit fire or a shelter comes from `session.nearStations()`, like crafting.
+- Items of category `quest` can't be discarded.
 - Maximums and bonuses always come from `playerStats()`, never straight from balance.json.
 - An enemy's aim locks `aimLockMs` before it strikes. That is what makes stepping aside work.
-- `SAVE_VERSION` is 3. `tests/fixtures/` holds real saves from stages 2 and 3, used to test the upgrades.
+- `SAVE_VERSION` is 4. `tests/fixtures/` holds saves made with the code of stages 2, 3 and 4, used to test the upgrades.
 
 ## Known limits
-- The shelter has no protection effect yet; cold and rain come in stage 5.
+- House doors do not open and the village is empty until stage 6.
+- Someone who dies without a shelter wakes at the start point of the zone they died in.
 - Loot lying on the ground is not saved.
 
 ## Not yet verified
 - Frame rate on the low-end target laptop
-- Opening the map in Tiled itself
+- Opening the maps in Tiled itself
 - The Cloudflare Pages deployment
 - How the placeholder sounds actually sound (only that they are defined and cause no errors)

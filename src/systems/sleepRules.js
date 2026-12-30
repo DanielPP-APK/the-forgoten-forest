@@ -10,6 +10,7 @@ export function applySleep(state, max, rules, effects) {
   stats.health = max.health;
   stats.stamina = max.stamina;
   stats.exhausted = false;
+  stats.temperature = rules.temperature;
   // Never wake up starving. Someone already below the minimum stays where they are.
   for (const name of ['hunger', 'thirst']) {
     stats[name] = Math.max(Math.min(stats[name], rules.minimum), stats[name] - rules[name]);

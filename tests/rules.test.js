@@ -102,7 +102,7 @@ test('the clock runs day, dusk, night and dawn without jumps in light', () => {
 });
 
 test('death drops resources only, takes gold, and keeps three graves', () => {
-  const state = createState(balance, items, 'test');
+  const state = createState(balance, items, 'forest');
   Object.assign(state.player, { gold: 55, x: 100.4, y: 50 });
   state.player.stats.thirst = 0;
   for (let i = 0; i < 4; i++) {

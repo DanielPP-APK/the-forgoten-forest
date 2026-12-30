@@ -60,6 +60,12 @@ export function craft(slots, recipe, items) {
   return 'ok';
 }
 
+/** Would all of these fit in at once? */
+export function fits(slots, things, items) {
+  const trial = slots.map((slot) => slot && { ...slot });
+  return things.every(({ id, qty }) => addItem(trial, id, qty, items) === 0);
+}
+
 /** Turn a list of possible yields into actual amounts. */
 export function rollYields(yields, random = Math.random) {
   return yields

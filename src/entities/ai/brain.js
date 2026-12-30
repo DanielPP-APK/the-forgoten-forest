@@ -1,14 +1,16 @@
 // What every enemy does: idle, patrol, notice the player, give up, and go home.
-// Attacking itself differs per enemy, see wolf.js, boar.js and slime.js.
+// Attacking itself differs per enemy, see the other files here.
 import { EventBus } from '../../core/EventBus.js';
 import { session } from '../../core/session.js';
 import { playSound } from '../../core/sfx.js';
+import { bear } from './bear.js';
 import { boar } from './boar.js';
+import { goblin } from './goblin.js';
 import { angleTo, distance, steer, stop } from './moves.js';
 import { slime } from './slime.js';
 import { wolf } from './wolf.js';
 
-const BEHAVIORS = { boar, slime, wolf };
+const BEHAVIORS = { bear, boar, goblin, slime, wolf };
 const CHEST = 9; // blows are aimed and measured this far above the player's feet
 
 const STATES = {
@@ -102,8 +104,9 @@ const STATES = {
 
 /** Has the player come close enough to be seen? */
 function notices(enemy, world) {
-  if (session.dead || distance(enemy, world.player) > enemy.def.detect) return false;
+  if (session.dead || distance(enemy, world.player) > enemy.def.detect * world.sight) return false;
   alarm(enemy);
+  rally(enemy, world);
   return true;
 }
 
@@ -112,6 +115,15 @@ function alarm(enemy) {
   enemy.enter('alert', 0.35);
   playSound(enemy.def.sound);
   EventBus.emit('enemy:alert', { enemy });
+}
+
+/** Goblins warn each other. */
+export function rally(enemy, world) {
+  if (!enemy.def.calls) return;
+  for (const other of world.enemies) {
+    const calm = other.state === 'idle' || other.state === 'patrol';
+    if (other !== enemy && other.type === enemy.type && calm && distance(enemy, other) < enemy.def.calls) alarm(other);
+  }
 }
 
 export function think(enemy, world, seconds) {

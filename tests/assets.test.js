@@ -58,7 +58,12 @@ for (const [id, zone] of Object.entries(zones.zones)) {
         .filter((tile) => tile.properties?.some((p) => p.name === 'solid' && p.value))
         .map((tile) => tile.id + map.tilesets[0].firstgid)
     );
-    const blocked = layer('solid').data.map((tile) => solid.has(tile));
+    // Gates count as open: this checks that the way behind them is not blocked by something else.
+    const gates = layer('objects').objects.filter((object) => object.type === 'gate');
+    const inGate = (x, y) => gates.some((g) => x >= g.x && y >= g.y && x < g.x + g.width && y < g.y + g.height);
+    const blocked = layer('solid').data.map(
+      (tile, i) => solid.has(tile) && !inGate((i % map.width) * 16, Math.floor(i / map.width) * 16)
+    );
     const start = Math.floor(spawn.y / 16) * map.width + Math.floor(spawn.x / 16);
     assert.ok(!blocked[start], 'start point is inside something solid');
 

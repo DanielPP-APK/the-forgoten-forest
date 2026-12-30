@@ -1,0 +1,10 @@
+{
+  "forest_bridge": {
+    "label": "Repair bridge", "needs": {"wood": 20, "fiber": 10}, "floor": "planks",
+    "missing": "The bridge needs more wood and fiber", "done": "The bridge holds. The village is east of here."
+  },
+  "village_gate": {
+    "label": "Unlock gate", "needs": {"gate_key": 1},
+    "missing": "Locked. Goblins raided this place: maybe they took the key.", "done": "The gate swings open. Cold air comes in."
+  }
+}

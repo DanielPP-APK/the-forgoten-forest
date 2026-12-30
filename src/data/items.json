@@ -20,10 +20,10 @@
   "copper_ore": {"name": "Copper Ore", "category": "resource", "stack": 50, "icon": 21, "description": "Green on the outside. Melt it at a campfire."},
   "copper_bar": {"name": "Copper Bar", "category": "resource", "stack": 50, "icon": 22, "description": "Soft, warm-colored metal."},
   "copper_sword": {"name": "Copper Sword", "category": "weapon", "rarity": "uncommon", "stack": 1, "icon": 23, "description": "Quick and well balanced.", "weapon": {"hand": "main", "type": "melee", "damage": 14, "reach": 26, "arc": 110, "cooldownMs": 440, "stamina": 12, "knockback": 110}},
-  "hide_cap": {"name": "Hide Cap", "category": "armor", "stack": 1, "icon": 25, "description": "Warm ears, thicker skull.", "equip": "head", "stats": {"armor": 4}},
-  "hide_coat": {"name": "Hide Coat", "category": "armor", "stack": 1, "icon": 26, "description": "Heavy enough to stop a tooth.", "equip": "body", "stats": {"armor": 8}},
-  "hide_trousers": {"name": "Hide Trousers", "category": "armor", "stack": 1, "icon": 27, "description": "They creak when you run.", "equip": "legs", "stats": {"armor": 5}},
-  "hide_boots": {"name": "Hide Boots", "category": "armor", "stack": 1, "icon": 28, "description": "Soft soles for long paths.", "equip": "feet", "stats": {"armor": 3, "speed": 0.02}},
+  "hide_cap": {"name": "Hide Cap", "category": "armor", "stack": 1, "icon": 25, "description": "Warm ears, thicker skull.", "equip": "head", "stats": {"armor": 4, "warmth": 2}},
+  "hide_coat": {"name": "Hide Coat", "category": "armor", "stack": 1, "icon": 26, "description": "Heavy enough to stop a tooth.", "equip": "body", "stats": {"armor": 8, "warmth": 5}},
+  "hide_trousers": {"name": "Hide Trousers", "category": "armor", "stack": 1, "icon": 27, "description": "They creak when you run.", "equip": "legs", "stats": {"armor": 5, "warmth": 3}},
+  "hide_boots": {"name": "Hide Boots", "category": "armor", "stack": 1, "icon": 28, "description": "Soft soles for long paths.", "equip": "feet", "stats": {"armor": 3, "speed": 0.02, "warmth": 2}},
   "copper_helmet": {"name": "Copper Helmet", "category": "armor", "rarity": "uncommon", "stack": 1, "icon": 24, "description": "Rings like a bell when hit.", "equip": "head", "stats": {"armor": 8}},
   "fang_necklace": {"name": "Fang Necklace", "category": "accessory", "rarity": "uncommon", "stack": 1, "icon": 29, "description": "It reminds you where to bite.", "equip": "acc", "stats": {"crit": 0.04, "melee": 0.05}},
   "tusk_charm": {"name": "Tusk Charm", "category": "accessory", "rarity": "uncommon", "stack": 1, "icon": 30, "description": "As stubborn as its first owner.", "equip": "acc", "stats": {"health": 15, "armor": 2}},
@@ -36,5 +36,8 @@
   "skewer": {"name": "Redcap Skewer", "category": "food", "stack": 20, "icon": 35, "description": "Smoky and soft.", "restore": {"hunger": 22, "health": 8}},
   "cooked_meat": {"name": "Cooked Meat", "category": "food", "stack": 20, "icon": 34, "description": "Crisp outside, tender inside.", "restore": {"hunger": 35, "health": 5}, "gives": "well_fed"},
   "stew": {"name": "Hunter's Stew", "category": "food", "rarity": "uncommon", "stack": 10, "icon": 36, "description": "Thick, hot, and better than it looks.", "restore": {"hunger": 55, "thirst": 20, "health": 10}, "gives": "well_fed"},
-  "salve": {"name": "Slime Salve", "category": "tool", "stack": 10, "icon": 37, "description": "Cold, green, and it works.", "restore": {"health": 40}}
+  "salve": {"name": "Slime Salve", "category": "tool", "stack": 10, "icon": 37, "description": "Cold, green, and it works.", "restore": {"health": 40}},
+  "bear_pelt": {"name": "Bear Pelt", "category": "resource", "rarity": "uncommon", "stack": 20, "icon": 38, "description": "Heavier than it looks. Nothing is warmer."},
+  "fur_coat": {"name": "Fur Coat", "category": "armor", "rarity": "uncommon", "stack": 1, "icon": 39, "description": "Made for the highlands. Too warm for a sunny day.", "equip": "body", "stats": {"armor": 10, "warmth": 18}},
+  "gate_key": {"name": "Gate Key", "category": "quest", "stack": 1, "icon": 40, "description": "Old iron with a village crest. It fits the north gate."}
 }

@@ -1,5 +1,6 @@
 import { emptyEquipment } from '../systems/equipmentRules.js';
 import { removeItem } from '../systems/inventoryRules.js';
+import { moveToForest } from './moveToForest.js';
 import { SAVE_VERSION } from './state.js';
 
 const PREFIX = 'forgotten-forest:';
@@ -29,7 +30,9 @@ const migrations = {
     state.player.equipment = equipment;
     for (const zone of Object.values(state.world.zones)) zone.placed = [];
     return state;
-  }
+  },
+  // Stage 5 replaced the test map with real zones, and added weather and temperature.
+  3: moveToForest
 };
 
 function checksum(text) {
@@ -52,12 +55,13 @@ function isValid(state, { items, zones }) {
       ['level', 'exp', 'points'].every((name) => number(player[name])) &&
       ['strength', 'agility', 'vitality', 'endurance'].every((name) => number(player.attributes?.[name])) &&
       Object.keys(emptyEquipment()).every((name) => gear(player.equipment?.[name])) && player.effects && Array.isArray(player.discovered) &&
-      ['health', 'stamina', 'hunger', 'thirst'].every((name) => number(player.stats?.[name])) &&
+      ['health', 'stamina', 'hunger', 'thirst', 'temperature'].every((name) => number(player.stats?.[name])) &&
       Array.isArray(inventory) && inventory.every(slot) && Array.isArray(quickSlots) &&
-      number(state.playSeconds) && number(world.minutes) && Array.isArray(world.graves) &&
+      number(state.playSeconds) && number(world.minutes) &&
+      ['clear', 'rain', 'fog'].includes(world.weather?.kind) && number(world.weather.until) && Array.isArray(world.graves) &&
       world.graves.every((grave) => Array.isArray(grave.items) && grave.items.every(slot)) &&
       world.zones && typeof world.zones === 'object' &&
-      Object.values(world.zones).every((zone) => Array.isArray(zone.placed) && zone.placed.every(built))
+      Object.values(world.zones).every((zone) => Array.isArray(zone.opened) && Array.isArray(zone.placed) && zone.placed.every(built))
   );
 }
 
@@ -128,7 +132,7 @@ export class SaveManager {
       if (version > SAVE_VERSION) return { status: 'newer' };
       if (checksum(JSON.stringify(state)) !== expected) return { status: 'damaged' };
       let current = state;
-      for (let v = version; v < SAVE_VERSION; v++) current = migrations[v](current);
+      for (let v = version; v < SAVE_VERSION; v++) current = migrations[v](current, this.content.items);
       if (!isValid(current, this.content)) return { status: 'damaged' };
       return { status: 'ok', savedAt, state: current };
     } catch {

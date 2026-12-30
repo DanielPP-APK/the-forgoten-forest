@@ -2,10 +2,10 @@
 const clamp = (value, max) => Math.max(0, Math.min(max, value));
 
 /** Advance the player's stats by a number of real seconds. */
-export function tickVitals(stats, seconds, running, max, rules, thrift = 0, recovery = 1) {
+export function tickVitals(stats, seconds, running, max, rules, thrift = 0, recovery = 1, thirst = 1) {
   const need = (1 - thrift) * (seconds / 60);
   stats.hunger = clamp(stats.hunger - rules.hungerPerMinute * need, max.hunger);
-  stats.thirst = clamp(stats.thirst - rules.thirstPerMinute * need, max.thirst);
+  stats.thirst = clamp(stats.thirst - rules.thirstPerMinute * thirst * need, max.thirst);
 
   const emptyBars = Number(stats.hunger === 0) + Number(stats.thirst === 0);
   stats.health = clamp(stats.health - emptyBars * rules.emptyDamagePerSecond * seconds, max.health);

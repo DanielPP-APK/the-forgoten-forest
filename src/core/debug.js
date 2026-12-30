@@ -1,5 +1,6 @@
 // Testing shortcuts for the browser console. Only loaded by `npm run dev`.
 import { EventBus } from './EventBus.js';
+import { travel } from './flow.js';
 import { giveItem, session } from './session.js';
 
 window.debug = {
@@ -15,5 +16,9 @@ window.debug = {
   give: (id, qty = 1) => giveItem(id, qty),
   /** debug.exp(200) */
   exp: (amount) => EventBus.emit('exp:gained', { amount }),
+  /** debug.weather('rain'), also 'fog' and 'clear' */
+  weather: (kind) => EventBus.emit('weather:set', { kind }),
+  /** debug.go('wilderness') travels there */
+  go: (zone) => travel(window.game.scene.getScene('Zone'), zone, 'spawn'),
   state: () => session.state
 };

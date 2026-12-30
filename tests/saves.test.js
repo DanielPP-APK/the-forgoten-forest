@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { SaveManager } from '../src/core/SaveManager.js';
+import { moveToForest } from '../src/core/moveToForest.js';
 import { createState, zoneMemory } from '../src/core/state.js';
+import { countItem } from '../src/systems/inventoryRules.js';
 
 const data = (name) => JSON.parse(fs.readFileSync(new URL(`../src/data/${name}.json`, import.meta.url)));
 const [items, balance, { zones }] = ['items', 'balance', 'zones'].map(data);
@@ -15,7 +17,7 @@ function setup() {
     setItem: (key, value) => map.set(key, value),
     removeItem: (key) => map.delete(key)
   };
-  return { map, storage, saves: new SaveManager(storage, { items, zones }), state: createState(balance, items, 'test') };
+  return { map, storage, saves: new SaveManager(storage, { items, zones }), state: createState(balance, items, 'forest') };
 }
 
 test('a save comes back exactly as it was', () => {
@@ -71,7 +73,7 @@ test('valid files with impossible contents are refused', () => {
 test('saves from a newer game are left alone', () => {
   const { map, saves, state } = setup();
   saves.save('1', state);
-  map.set(KEY, map.get(KEY).replace('"version":3', '"version":99'));
+  map.set(KEY, map.get(KEY).replace('"version":4', '"version":99'));
   assert.equal(saves.load('1').status, 'newer');
 });
 
@@ -96,8 +98,8 @@ test('a stage 2 save is upgraded and keeps its contents', () => {
   assert.equal(state.player.level, 1);
   assert.deepEqual(state.inventory[1], { id: 'wood', qty: 12 });
   assert.ok(state.player.discovered.includes('wood'));
-  assert.deepEqual(state.world.zones.test.spawns, {});
-  assert.equal(state.world.zones.test.campfires.length, 1);
+  assert.deepEqual(Object.keys(state.world.zones), ['forest']);
+  assert.equal(state.world.zones.forest.placed[0].items[0].id, 'campfire');
 });
 
 test('a stage 3 save keeps worn weapons, but no longer in the bag', () => {
@@ -110,13 +112,41 @@ test('a stage 3 save keeps worn weapons, but no longer in the bag', () => {
   const ids = state.inventory.filter(Boolean).map(({ id }) => id);
   assert.ok(!ids.includes('club') && !ids.includes('bow') && ids.includes('arrow'));
   assert.deepEqual([state.player.level, state.player.attributes.strength], [4, 4]);
-  assert.deepEqual(state.world.zones.test.placed, []);
-  assert.equal(state.world.zones.test.spawns['2:0'], 1300);
+  assert.equal(state.player.zone, 'forest');
+});
+
+test('a stage 4 save moves to the forest with everything that was built or stored', () => {
+  const { map, saves } = setup();
+  map.set(KEY, fs.readFileSync(new URL('./fixtures/save-v3.json', import.meta.url), 'utf8').trim());
+  const { status, state } = saves.load('1');
+  assert.equal(status, 'ok');
+  const { player, world, inventory } = state;
+  assert.deepEqual([player.zone, player.x, player.level, player.equipment.main], ['forest', null, 7, 'copper_sword']);
+  assert.equal(countItem(inventory, 'wood'), 20);
+  assert.deepEqual([world.respawn, world.graves.length, world.weather.kind], [null, 0, 'clear']);
+  const { placed } = world.zones.forest;
+  assert.deepEqual(placed.map(({ type }) => type), ['chest']);
+  const stored = (id) => countItem(placed[0].items, id);
+  assert.deepEqual(
+    ['copper_bar', 'hide', 'workbench', 'shelter', 'campfire', 'fang', 'chest'].map(stored),
+    [9, 61, 1, 1, 1, 4, 0]
+  );
+});
+
+test('many chests are moved without losing anything', () => {
+  const old = JSON.parse(fs.readFileSync(new URL('./fixtures/save-v3.json', import.meta.url), 'utf8')).state;
+  const chest = () => ({ type: 'chest', x: 1, y: 1, items: Array.from({ length: 24 }, () => ({ id: 'wood', qty: 50 })) });
+  old.world.zones.test.placed = [chest(), chest(), chest(), { type: 'chest', x: 1, y: 1, items: new Array(24).fill(null) }];
+  const { placed } = moveToForest(old, items).world.zones.forest;
+  const total = (id) => placed.reduce((sum, { items: stored }) => sum + countItem(stored, id), 0);
+  assert.equal(total('wood'), 3 * 24 * 50);
+  assert.equal(new Set(placed.map(({ x, y }) => `${x},${y}`)).size, placed.length);
+  assert.ok(placed.length + total('chest') >= 4);
 });
 
 test('chests are saved, and a damaged chest is noticed', () => {
   const { saves, state } = setup();
-  const zone = zoneMemory(state, 'test');
+  const zone = zoneMemory(state, 'forest');
   zone.placed.push({ type: 'chest', x: 5, y: 6, items: [{ id: 'wood', qty: 3 }, null] });
   saves.save('1', state);
   assert.deepEqual(saves.load('1').state, state);

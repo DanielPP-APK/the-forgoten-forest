@@ -1,10 +1,27 @@
 {
-  "start": "test",
+  "start": "forest",
   "zones": {
-    "test": {
-      "name": "Test Clearing",
-      "map": { "key": "map_test", "file": "assets/maps/map_test.json" },
-      "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" }
+    "forest": {
+      "name": "Whispering Forest",
+      "map": { "key": "map_forest", "file": "assets/maps/map_forest.json" },
+      "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" },
+      "temperature": 55,
+      "weather": { "clear": 6, "rain": 2, "fog": 2 }
+    },
+    "village": {
+      "name": "Hollow Village",
+      "map": { "key": "map_village", "file": "assets/maps/map_village.json" },
+      "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" },
+      "temperature": 55,
+      "weather": { "clear": 7, "rain": 2, "fog": 1 },
+      "safe": true
+    },
+    "wilderness": {
+      "name": "Frozen Highlands",
+      "map": { "key": "map_wilderness", "file": "assets/maps/map_wilderness.json" },
+      "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" },
+      "temperature": 25,
+      "weather": { "clear": 5, "rain": 2, "fog": 3 }
     }
   }
 }

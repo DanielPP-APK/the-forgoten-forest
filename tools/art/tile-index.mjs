@@ -13,23 +13,36 @@ export const TILE = {
   flower: 17,
   mushroom: 18,
   pebbles: 19,
+  frost: 20, // four variants: 20 to 23
   rock: 24,
   thicket: 25, // two variants: 25 and 26
   stump: 27,
   wall: 28,
   wallTop: 29,
   copper: 30,
+  well: 31,
   trunk: 32,
   bush: 40,
   bushEmpty: 41,
+  houseWall: 42,
+  houseWindow: 43,
+  houseDoor: 44,
+  roof: 45,
+  fence: 46,
+  gate: 47,
+  bridgeBroken: 56,
+  tent: 57, // two wide, two high: 57, 58, 73 and 74
+  cliff: 59, // two variants: 59 and 60
+  stakes: 61,
+  pine: 37, // three wide, two high: 37 to 39 and 53 to 55
   canopy: 34 // three wide, two high: 34 to 36 and 50 to 52
 };
 
-const SOLID = [7, 8, 9, 24, 25, 26, 27, 28, 29, 30, 32, 40, 41];
-const CANOPY = [34, 35, 36, 50, 51, 52];
+const SOLID = [7, 8, 9, 24, 25, 26, 27, 28, 29, 30, 31, 32, 40, 41, 42, 43, 44, 45, 46, 47, 56, 57, 58, 59, 60, 61, 73, 74];
+const CANOPY = [34, 35, 36, 37, 38, 39, 50, 51, 52, 53, 54, 55];
 
 /** Tiles the player can gather from. The value names an entry in src/data/nodes.json. */
-const NODES = { 8: 'water', 9: 'water', 16: 'tuft', 18: 'mushroom', 24: 'rock', 30: 'copper', 32: 'tree', 40: 'bush' };
+const NODES = { 8: 'water', 9: 'water', 16: 'tuft', 18: 'mushroom', 24: 'rock', 30: 'copper', 31: 'well', 32: 'tree', 40: 'bush' };
 
 /** Tile properties in Tiled's format. */
 export function tileProperties() {

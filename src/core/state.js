@@ -1,7 +1,7 @@
 import { emptyEquipment } from '../systems/equipmentRules.js';
 import { addItem } from '../systems/inventoryRules.js';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** A new game. The result is plain data, because it is exactly what gets saved. */
 export function createState(balance, items, startZone) {
@@ -26,11 +26,11 @@ export function createState(balance, items, startZone) {
     },
     inventory,
     quickSlots: ['berries', ...new Array(balance.inventory.quickSlots - 1).fill(null)],
-    world: { minutes: balance.clock.startMinute, torchUntil: 0, respawn: null, graves: [], zones: {} }
+    world: { minutes: balance.clock.startMinute, torchUntil: 0, respawn: null, graves: [], zones: {}, weather: { kind: 'clear', until: balance.clock.startMinute + balance.weather.firstClearMinutes } }
   };
 }
 
 /** Per-zone memory, created the first time it is needed. */
 export function zoneMemory(state, zoneId) {
-  return (state.world.zones[zoneId] ??= { nodes: {}, campfires: [], spawns: {}, placed: [] });
+  return (state.world.zones[zoneId] ??= { nodes: {}, campfires: [], spawns: {}, placed: [], opened: [] });
 }

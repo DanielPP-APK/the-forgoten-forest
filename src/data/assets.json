@@ -7,7 +7,9 @@
     "player_attack": {"file": "assets/sprites/player_attack.png", "frameWidth": 16, "frameHeight": 24},
     "enemy_slime": {"file": "assets/sprites/enemy_slime.png", "frameWidth": 16, "frameHeight": 16},
     "enemy_wolf": {"file": "assets/sprites/enemy_wolf.png", "frameWidth": 32, "frameHeight": 24},
-    "enemy_boar": {"file": "assets/sprites/enemy_boar.png", "frameWidth": 32, "frameHeight": 24}
+    "enemy_boar": {"file": "assets/sprites/enemy_boar.png", "frameWidth": 32, "frameHeight": 24},
+    "enemy_goblin": {"file": "assets/sprites/enemy_goblin.png", "frameWidth": 16, "frameHeight": 24},
+    "enemy_bear": {"file": "assets/sprites/enemy_bear.png", "frameWidth": 40, "frameHeight": 32}
   },
   "images": {
     "fx_shadow": "assets/sprites/fx_shadow.png",
@@ -63,6 +65,28 @@
         "hurt": {"from": 9, "count": 1, "fps": 1}
       }
     },
+    "enemy_goblin": {
+      "columns": 10,
+      "rows": ["down", "up", "right"],
+      "actions": {
+        "idle": {"from": 0, "count": 2, "fps": 2},
+        "walk": {"from": 2, "count": 4, "fps": 9},
+        "windup": {"from": 6, "count": 1, "fps": 1},
+        "attack": {"from": 7, "count": 2, "fps": 10},
+        "hurt": {"from": 9, "count": 1, "fps": 1}
+      }
+    },
+    "enemy_bear": {
+      "columns": 10,
+      "rows": ["down", "up", "right"],
+      "actions": {
+        "idle": {"from": 0, "count": 2, "fps": 2},
+        "walk": {"from": 2, "count": 4, "fps": 6},
+        "windup": {"from": 6, "count": 1, "fps": 1},
+        "attack": {"from": 7, "count": 2, "fps": 10},
+        "hurt": {"from": 9, "count": 1, "fps": 1}
+      }
+    },
     "enemy_slime": {
       "columns": 10,
       "rows": ["any"],
@@ -80,6 +104,8 @@
     "campfire_lit": {"sheet": "campfire", "from": 0, "count": 4, "fps": 8, "loop": true},
     "enemy_wolf_die": {"sheet": "enemy_wolf", "from": 30, "count": 3, "fps": 7, "loop": false},
     "enemy_boar_die": {"sheet": "enemy_boar", "from": 30, "count": 3, "fps": 7, "loop": false},
+    "enemy_goblin_die": {"sheet": "enemy_goblin", "from": 30, "count": 3, "fps": 7, "loop": false},
+    "enemy_bear_die": {"sheet": "enemy_bear", "from": 30, "count": 3, "fps": 7, "loop": false},
     "enemy_slime_die": {"sheet": "enemy_slime", "from": 10, "count": 3, "fps": 8, "loop": false}
   }
 }

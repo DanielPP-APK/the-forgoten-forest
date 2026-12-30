@@ -59,6 +59,12 @@ export function stop(enemy, action = 'idle') {
   enemy.animate(action);
 }
 
+/** Is another of its kind already attacking? */
+export const packBusy = (enemy, world) =>
+  [...world.enemies].some(
+    (other) => other !== enemy && other.type === enemy.type && (other.state === 'windup' || other.state === 'strike')
+  );
+
 /** Start an attack. The wind-up is what gives the player time to react. */
 export function windUp(enemy) {
   enemy.enter('windup', enemy.def.windupMs / 1000);

@@ -12,6 +12,7 @@ export const DEPTH = {
   shadow: 9,
   entities: 10,
   above: 100,
+  weather: 150,
   darkness: 200,
   glow: 201,
   marker: 210

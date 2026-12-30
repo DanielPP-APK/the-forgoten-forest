@@ -45,7 +45,7 @@ export class CharacterPanel extends Panel {
       ['Bow', bow ? Math.round(bow.damage * (1 + stats.ranged)) : 'none'],
       ['Critical', percent(stats.crit)],
       ['Armor', stats.armor],
-      ['Speed', `+${percent(stats.speed)}`]
+      ['Speed', `${stats.speed < 0 ? '' : '+'}${percent(stats.speed)}`]
     ];
     this.box(284, 25, 124, 141, 'black', 'stone_dark');
     rows.forEach(([label, value], i) => {

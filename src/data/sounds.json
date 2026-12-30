@@ -7,6 +7,8 @@
     "hurt": { "wave": "sawtooth", "from": 260, "to": 80, "ms": 200, "gain": 0.6 },
     "shoot": { "wave": "triangle", "from": 700, "to": 220, "ms": 110, "gain": 0.6 },
     "growl": { "wave": "sawtooth", "from": 95, "to": 60, "ms": 420, "gain": 0.7 },
+    "cackle": { "wave": "square", "from": 420, "to": 260, "ms": 200, "gain": 0.35 },
+    "roar": { "wave": "sawtooth", "from": 120, "to": 45, "ms": 650, "gain": 0.9 },
     "snort": { "wave": "noise", "from": 500, "to": 160, "ms": 320, "gain": 0.9 },
     "squelch": { "wave": "sine", "from": 160, "to": 330, "ms": 180, "gain": 0.7 },
     "thud": { "wave": "sine", "from": 120, "to": 40, "ms": 200, "gain": 1 },

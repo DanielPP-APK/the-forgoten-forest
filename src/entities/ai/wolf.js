@@ -1,4 +1,4 @@
-import { distance, launch, nearFire, steer, windUp } from './moves.js';
+import { distance, launch, nearFire, packBusy, steer, windUp } from './moves.js';
 
 const CIRCLE = 58; // how far away it circles
 
@@ -22,10 +22,7 @@ export const wolf = {
     const pull = Math.max(-1, Math.min(1, (gap - CIRCLE) / 16));
     steer(enemy, world, -dy * memory.side + dx * pull, dx * memory.side + dy * pull, def.speed * 0.75, seconds);
 
-    const packBusy = [...world.enemies].some(
-      (other) => other !== enemy && other.type === enemy.type && (other.state === 'windup' || other.state === 'strike')
-    );
-    if (memory.wait > 0 || packBusy || nearFire(player, world)) return;
+    if (memory.wait > 0 || packBusy(enemy, world) || nearFire(player, world)) return;
     memory.wait = undefined;
     memory.side = undefined;
     windUp(enemy);

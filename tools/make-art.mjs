@@ -1,6 +1,7 @@
 // Writes the placeholder art. Existing files are kept unless you pass --force:
 //   npm run make:art -- --force
 import { writeGenerated } from './art/canvas.mjs';
+import { drawBear, drawGoblin } from './art/enemies-large.mjs';
 import { drawBoar, drawSlime, drawWolf } from './art/enemies.mjs';
 import { drawFont } from './art/font.mjs';
 import { drawProps } from './art/gear.mjs';
@@ -14,6 +15,8 @@ writeGenerated('public/assets/sprites/player_attack.png', drawPlayerAttack().toP
 writeGenerated('public/assets/sprites/enemy_slime.png', drawSlime().toPng());
 writeGenerated('public/assets/sprites/enemy_wolf.png', drawWolf().toPng());
 writeGenerated('public/assets/sprites/enemy_boar.png', drawBoar().toPng());
+writeGenerated('public/assets/sprites/enemy_goblin.png', drawGoblin().toPng());
+writeGenerated('public/assets/sprites/enemy_bear.png', drawBear().toPng());
 writeGenerated('public/assets/sprites/fx_arrow.png', drawArrow().toPng());
 writeGenerated('public/assets/sprites/fx_shadow.png', drawShadow().toPng());
 writeGenerated('public/assets/sprites/fx_marker.png', drawMarker().toPng());

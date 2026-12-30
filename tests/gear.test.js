@@ -61,7 +61,7 @@ test('two different accessories fit, but not the same one twice', () => {
 });
 
 test('a full hide set blocks 29% of damage, as designed', () => {
-  const { player } = createState(balance, items, 'test');
+  const { player } = createState(balance, items, 'forest');
   for (const id of ['hide_cap', 'hide_coat', 'hide_trousers', 'hide_boots']) player.equipment[items[id].equip] = id;
   const { armor } = deriveStats(player, balance, attributes, items);
   assert.equal(armor, 20);
@@ -85,7 +85,7 @@ test('sleep ends at 06:00, heals, and never starves anyone', () => {
   assert.equal(canSleep(23 * 60, balance.clock), true);
   const { max } = { max: balance.player.maxStats };
   for (const [from, to] of [[1440 + 1300, 2880 + 360], [1440 + 60, 1440 + 360]]) {
-    const state = createState(balance, items, 'test');
+    const state = createState(balance, items, 'forest');
     state.world.minutes = from;
     Object.assign(state.player.stats, { health: 9, hunger: 60, thirst: 12 });
     state.player.effects = { bleeding: 3 };

@@ -3,8 +3,8 @@
     "walkSpeed": 70,
     "runSpeed": 115,
     "body": { "width": 10, "height": 6 },
-    "maxStats": { "health": 100, "stamina": 100, "hunger": 100, "thirst": 100 },
-    "startStats": { "health": 100, "stamina": 100, "hunger": 80, "thirst": 70 },
+    "maxStats": { "health": 100, "stamina": 100, "hunger": 100, "thirst": 100, "temperature": 100 },
+    "startStats": { "health": 100, "stamina": 100, "hunger": 80, "thirst": 70, "temperature": 50 },
     "startItems": [{ "id": "berries", "qty": 3 }]
   },
   "camera": { "followSpeed": 8 },
@@ -27,12 +27,24 @@
     "dusk": 1200,
     "night": 1296
   },
+  "temperature": {
+    "freezing": 10, "cold": 25, "hot": 80,
+    "coldSlow": 0.1, "freezingDamagePerSecond": 0.5, "hotThirst": 2,
+    "night": -20, "noon": 10, "noonFrom": 660, "noonTo": 960,
+    "fire": 45, "fireLimit": 65, "warmPerSecond": 3, "coolPerSecond": 0.8
+  },
+  "weather": {
+    "firstClearMinutes": 480,
+    "clear": { "hours": { "min": 6, "max": 14 }, "temperature": 0, "sight": 1, "message": "The sky clears" },
+    "rain": { "hours": { "min": 2, "max": 5 }, "temperature": -12, "sight": 0.85, "message": "It starts to rain" },
+    "fog": { "hours": { "min": 2, "max": 5 }, "temperature": -5, "sight": 0.6, "message": "Fog creeps in. You are harder to see." }
+  },
   "light": { "maxDarkness": 0.9, "playerRadius": 36, "torchRadius": 80, "campfireRadius": 104 },
   "torch": { "burnMinutes": 216 },
   "campfire": { "burnMinutes": 360, "woodMinutes": 120, "maxMinutes": 720, "ashMinutes": 720 },
   "gathering": { "swingMs": 450, "reach": 16 },
   "inventory": { "slots": 24, "quickSlots": 6 },
-  "death": { "goldLoss": 0.1, "minHunger": 50, "minThirst": 50, "maxGraves": 3 },
+  "death": { "goldLoss": 0.1, "minHunger": 50, "minThirst": 50, "maxGraves": 3, "temperature": 50 },
   "combat": {
     "armorConstant": 50,
     "spread": 0.1,
@@ -50,13 +62,13 @@
     "well_fed": { "name": "Well fed", "good": true, "healPerSecond": 0.5, "seconds": 180, "message": "Well fed: you slowly heal" },
     "rested": { "name": "Rested", "good": true, "seconds": 300, "expBonus": 0.1, "staminaBonus": 0.1 }
   },
-  "sleep": { "wakeMinute": 360, "hunger": 25, "thirst": 30, "minimum": 5, "enemyDistance": 140, "fadeMs": 700 },
+  "sleep": { "wakeMinute": 360, "temperature": 50, "hunger": 25, "thirst": 30, "minimum": 5, "enemyDistance": 140, "fadeMs": 700 },
   "stationReach": 44,
   "progression": {
     "levelCap": 30, "expBase": 50, "expPower": 1.5, "discoveryExp": 5,
     "pointsPerLevel": 2, "attributeCap": 30
   },
-  "enemies": { "maxActive": 25, "spawnDistance": 150, "fireSafety": 0.62 },
+  "enemies": { "maxActive": 25, "spawnDistance": 150, "activeDistance": 540, "fireSafety": 0.62 },
   "loot": { "pickupRadius": 16, "lifeSeconds": 300 },
   "autosaveSeconds": 180
 }

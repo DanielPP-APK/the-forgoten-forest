@@ -23,13 +23,14 @@ export function spendPoint(player, attribute, rules) {
 
 /** Everything the attributes and worn items add up to. */
 export function deriveStats(player, balance, attributes, items) {
-  const total = { melee: 0, ranged: 0, knockback: 0, crit: 0, speed: 0, health: 0, stamina: 0, resist: 0, thrift: 0, armor: 0 };
+  const total = { melee: 0, ranged: 0, knockback: 0, crit: 0, speed: 0, health: 0, stamina: 0, resist: 0, thrift: 0, armor: 0, warmth: 0 };
   for (const [name, { perPoint }] of Object.entries(attributes)) {
     for (const [stat, amount] of Object.entries(perPoint)) total[stat] += amount * player.attributes[name];
   }
   for (const id of Object.values(player.equipment)) {
     for (const [stat, amount] of Object.entries(items[id]?.stats ?? {})) total[stat] += amount;
   }
+  if (player.stats.temperature < balance.temperature.cold) total.speed -= balance.temperature.coldSlow;
   const base = balance.player.maxStats;
   return {
     ...total,

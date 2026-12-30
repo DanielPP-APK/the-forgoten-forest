@@ -1,16 +1,16 @@
 import balance from '../data/balance.json';
 import enemies from '../data/enemies.json';
 import { listen } from '../core/EventBus.js';
+import { objectsOf, property } from '../core/mapObjects.js';
 import { Pool } from '../core/Pool.js';
 import { zoneMemory } from '../core/state.js';
 import { Enemy } from '../entities/Enemy.js';
-import { think } from '../entities/ai/brain.js';
+import { rally, think } from '../entities/ai/brain.js';
 import { distance, nearFire } from '../entities/ai/moves.js';
 import { phaseAt } from './clockRules.js';
 
 const SLEEP_MARGIN = 100; // enemies further than this outside the view stand still
 const CALM = new Set(['idle', 'patrol', 'return']);
-const property = (object, name) => object.properties?.find((entry) => entry.name === name)?.value;
 
 /**
  * Keeps the zone populated. In Tiled, a point of type "enemies" on the objects layer is a
@@ -19,6 +19,7 @@ const property = (object, name) => object.properties?.find((entry) => entry.name
 export class EnemySystem {
   constructor(context) {
     Object.assign(this, context);
+    this.context = context; // for how far they can see, which the weather changes
     this.memory = zoneMemory(this.state, this.zoneId).spawns;
     this.pool = new Pool(() => {
       const enemy = new Enemy(this.scene);
@@ -30,9 +31,8 @@ export class EnemySystem {
     /** Is anything hunting the player right now? */
     context.inCombat = () => [...this.enemies].some((enemy) => enemy.alive && !CALM.has(enemy.state));
 
-    this.points = this.map
-      .getObjectLayer('objects')
-      .objects.filter((object) => object.type === 'enemies' && enemies[property(object, 'enemy')])
+    this.points = objectsOf(this.map, 'enemies')
+      .filter((object) => enemies[property(object, 'enemy')])
       .flatMap((object) =>
         Array.from({ length: property(object, 'count') ?? 1 }, (_, i) => ({
           key: `${object.id}:${i}`, x: object.x, y: object.y,
@@ -41,7 +41,7 @@ export class EnemySystem {
       );
     this.populated = new Set();
     this.nextCheck = 0;
-    this.world = { player: this.player, enemies: this.enemies, fires: [] };
+    this.world = { player: this.player, enemies: this.enemies, fires: [], sight: 1 };
 
     listen(this.scene, 'enemy:hit', ({ enemy }) => this.react(enemy));
     listen(this.scene, 'enemy:died', ({ enemy }) => this.onDeath(enemy));
@@ -50,6 +50,7 @@ export class EnemySystem {
   react(enemy) {
     if (enemy.def.fearsFire && nearFire(this.player, this.world)) enemy.enter('flee', 2.5);
     else if (CALM.has(enemy.state)) enemy.enter('chase', 0);
+    rally(enemy, this.world);
   }
 
   onDeath(enemy) {
@@ -64,8 +65,8 @@ export class EnemySystem {
     }
   }
 
-  freeSpot(x, y) {
-    const blocked = [[-7, -8], [7, -8], [-7, 0], [7, 0]].some(([dx, dy]) =>
+  freeSpot(x, y, half = 7) {
+    const blocked = [[-half, -8], [half, -8], [-half, 0], [half, 0]].some(([dx, dy]) =>
       this.layers.solid.getTileAtWorldXY(x + dx, y + dy)
     );
     return blocked || !this.layers.ground.getTileAtWorldXY(x, y) ? null : { x, y };
@@ -77,17 +78,22 @@ export class EnemySystem {
     for (const point of this.points) {
       if (this.populated.has(point.key) || (point.night && !isNight)) continue;
       if (minutes < (this.memory[point.key] ?? 0) || this.enemies.size >= balance.enemies.maxActive) continue;
-      if (distance(point, this.player) < balance.enemies.spawnDistance) continue; // never pop up beside the player
-      const place = this.freeSpot(point.x + (Math.random() - 0.5) * 50, point.y + (Math.random() - 0.5) * 50);
+      const gap = distance(point, this.player);
+      // Never pop up beside the player, and leave the far side of the map empty.
+      if (gap < balance.enemies.spawnDistance || gap > balance.enemies.activeDistance) continue;
+      const half = Math.ceil(enemies[point.type].body.width / 2);
+      const place = this.freeSpot(point.x + (Math.random() - 0.5) * 50, point.y + (Math.random() - 0.5) * 50, half);
       if (!place) continue; // tries again at the next check
       delete this.memory[point.key];
       this.populated.add(point.key);
       const enemy = this.pool.take().spawn(point.type, place.x, place.y, point.key);
       enemy.nightOnly = point.night;
     }
-    if (isNight) return;
+    const { activeDistance } = balance.enemies;
     for (const enemy of [...this.enemies]) {
-      if (enemy.nightOnly && CALM.has(enemy.state) && !this.inView(enemy, 0)) this.remove(enemy);
+      if (!CALM.has(enemy.state) || this.inView(enemy, 0)) continue;
+      const far = distance(enemy, this.player) > activeDistance + 100;
+      if (far || (enemy.nightOnly && !isNight)) this.remove(enemy);
     }
   }
 
@@ -113,6 +119,7 @@ export class EnemySystem {
       this.populate();
     }
 
+    this.world.sight = this.context.sight;
     this.world.fires = [...this.lights]
       .filter((light) => light.glow && light.radius > 0)
       .map((light) => ({ x: light.x, y: light.y, safe: light.radius * balance.enemies.fireSafety }));

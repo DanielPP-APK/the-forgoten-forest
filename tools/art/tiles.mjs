@@ -1,8 +1,10 @@
 import { Canvas, makeRandom } from './canvas.mjs';
+import { drawWorldTiles } from './world-tiles.mjs';
 import { COLUMNS, ROWS, TILE } from './tile-index.mjs';
 
 const SIZE = 16;
 
+/** Scatter single pixels. */
 function speckle(cell, random, count, names) {
   for (let i = 0; i < count; i++) {
     cell.set(
@@ -123,8 +125,8 @@ export function drawForestTiles() {
     for (let x = row % 2 ? 3 : 7; x < 16; x += 8) wall.rect(x, row * 4, 1, 3, 'slate_dark');
   }
   wall.rect(0, 0, 16, 1, 'stone_light');
-  wallTop.rect(0, 0, 16, 16, 'slate');
-  speckle(wallTop, random, 14, ['stone_dark', 'slate_dark']);
+  wallTop.rect(0, 0, 16, 16, 'stone_dark');
+  speckle(wallTop, random, 14, ['stone', 'slate']);
 
   const trunk = at(TILE.trunk);
   trunk.rect(4, 0, 8, 14, 'bark');
@@ -150,7 +152,6 @@ export function drawForestTiles() {
     colors: ['forest_black', 'forest_dark', 'forest', 'grass_dark', 'grass_light']
   });
 
-
   // Copper: a rock with green and orange veins. Drawn last, so the other tiles stay the same.
   const copper = at(TILE.copper);
   blob(copper, random, {
@@ -162,5 +163,6 @@ export function drawForestTiles() {
     copper.set(x, y, 'flame');
     copper.set(x + width - 1, y + 1, 'water_light');
   }
+  drawWorldTiles({ at, random, speckle, blob });
   return sheet;
 }
