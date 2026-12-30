@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+import { SaveManager } from '../src/core/SaveManager.js';
+import { createState } from '../src/core/state.js';
+
+const data = (name) => JSON.parse(fs.readFileSync(new URL(`../src/data/${name}.json`, import.meta.url)));
+const [items, balance, { zones }] = ['items', 'balance', 'zones'].map(data);
+const KEY = 'forgotten-forest:1';
+
+function setup() {
+  const map = new Map();
+  const storage = {
+    getItem: (key) => map.get(key) ?? null,
+    setItem: (key, value) => map.set(key, value),
+    removeItem: (key) => map.delete(key)
+  };
+  return { map, storage, saves: new SaveManager(storage, { items, zones }), state: createState(balance, items, 'test') };
+}
+
+test('a save comes back exactly as it was', () => {
+  const { saves, state } = setup();
+  state.player.x = 12.5;
+  assert.equal(saves.save('1', state), true);
+  const loaded = saves.load('1');
+  assert.equal(loaded.status, 'ok');
+  assert.deepEqual(loaded.state, state);
+  assert.equal(saves.load('2').status, 'empty');
+});
+
+test('damaged saves are reported, and the previous one can be restored', () => {
+  const { map, saves, state } = setup();
+  saves.save('1', state);
+  state.player.gold = 9;
+  saves.save('1', state);
+  for (const broken of ['{oops', 'null', '{}', map.get(KEY).replace('"gold":9', '"gold":999')]) {
+    map.set(KEY, broken);
+    const result = saves.load('1');
+    assert.equal(result.status, 'damaged', broken.slice(0, 20));
+    assert.equal(result.hasBackup, true);
+  }
+  assert.equal(saves.restoreBackup('1'), true);
+  assert.equal(saves.load('1').state.player.gold, 0);
+});
+
+test('a damaged save never replaces a good backup', () => {
+  const { map, saves, state } = setup();
+  saves.save('1', state);
+  saves.save('1', state);
+  map.set(KEY, 'broken');
+  saves.save('1', state);
+  map.set(KEY, 'broken');
+  assert.equal(saves.load('1').hasBackup, true);
+});
+
+test('valid files with impossible contents are refused', () => {
+  const { saves, state } = setup();
+  for (const spoil of [
+    (s) => (s.player.zone = 'nowhere'),
+    (s) => (s.inventory[0] = { id: 'unknown', qty: 1 }),
+    (s) => delete s.world.graves,
+    (s) => (s.player.stats.health = null)
+  ]) {
+    const bad = structuredClone(state);
+    spoil(bad);
+    saves.save('1', bad);
+    assert.equal(saves.load('1').status, 'damaged');
+  }
+});
+
+test('saves from a newer game are left alone', () => {
+  const { map, saves, state } = setup();
+  saves.save('1', state);
+  map.set(KEY, map.get(KEY).replace('"version":1', '"version":99'));
+  assert.equal(saves.load('1').status, 'newer');
+});
+
+test('blocked or full storage does not crash', () => {
+  const fail = () => {
+    throw new Error('blocked');
+  };
+  const saves = new SaveManager({ getItem: fail, setItem: fail, removeItem: fail }, { items, zones });
+  const warn = console.warn;
+  console.warn = () => {};
+  assert.equal(saves.save('1', {}), false);
+  assert.equal(saves.load('1').status, 'empty');
+  saves.remove('1');
+  console.warn = warn;
+});

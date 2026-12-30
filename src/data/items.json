@@ -1,0 +1,10 @@
+{
+  "wood": { "name": "Wood", "category": "resource", "stack": 50, "icon": 0, "description": "Dry branches. Burns well." },
+  "stone": { "name": "Stone", "category": "resource", "stack": 50, "icon": 1, "description": "A fist-sized rock." },
+  "fiber": { "name": "Plant Fiber", "category": "resource", "stack": 50, "icon": 2, "description": "Tough grass, good for binding." },
+  "flint": { "name": "Flint", "category": "resource", "stack": 50, "icon": 3, "description": "Sharp when split. It will be useful later." },
+  "berries": { "name": "Berries", "category": "food", "stack": 20, "icon": 4, "description": "Tart and juicy.", "restore": { "hunger": 6, "thirst": 3, "health": 1 } },
+  "mushroom": { "name": "Redcap", "category": "food", "stack": 20, "icon": 5, "description": "Safe to eat, whatever it looks like.", "restore": { "hunger": 10, "health": 4 } },
+  "torch": { "name": "Torch", "category": "tool", "stack": 10, "icon": 6, "description": "Lights your way for a while.", "use": "torch" },
+  "campfire": { "name": "Campfire", "category": "tool", "stack": 5, "icon": 7, "description": "Place it on open ground. Feed it wood to keep it burning.", "use": "campfire" }
+}

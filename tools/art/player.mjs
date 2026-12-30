@@ -2,7 +2,7 @@ import { Canvas } from './canvas.mjs';
 
 // Sheet layout, one row per direction (down, up, right), 16x24 frames:
 // idle 0-1, walk 2-5, run 6-9, gather 10-13, hurt 14. Row 4 holds die 0-3.
-// Gather, hurt and die stay empty until the stage that uses them.
+// Hurt stays empty until stage 3.
 const COLUMNS = 15;
 const ROWS = 4;
 
@@ -69,6 +69,29 @@ export function drawPlayer() {
       drawBody(frame(6 + i), side, { ...step, left: step.left * 1.5, right: step.right * 1.5, lean });
     });
   });
+  // Gather: raise both hands, then bring them down.
+  ['down', 'up', 'right'].forEach((side, row) => {
+    [[7, 0], [5, 0], [13, 1], [15, 1]].forEach(([hand, bob], i) => {
+      const cell = sheet.cell((10 + i) * 16, row * 24, 16, 24);
+      drawBody(cell, side, { left: 0, right: 0, bob });
+      if (side === 'right') cell.rect(12, hand, 3, 2, 'skin');
+      else {
+        cell.rect(1, hand, 2, 2, 'skin');
+        cell.rect(13, hand, 2, 2, 'skin');
+      }
+    });
+  });
+
+  // Die: sink to the ground until only the cloak is left.
+  [0, 5, 10].forEach((bob, i) => {
+    drawBody(sheet.cell(i * 16, 72, 16, 23), 'down', { left: 4, right: 4, bob });
+  });
+  const fallen = sheet.cell(48, 72, 16, 24);
+  fallen.rect(1, 18, 14, 5, 'forest');
+  fallen.rect(2, 17, 9, 1, 'grass_light');
+  fallen.rect(10, 16, 5, 6, 'grass_dark');
+  fallen.rect(1, 22, 14, 1, 'forest_dark');
+
   return sheet;
 }
 

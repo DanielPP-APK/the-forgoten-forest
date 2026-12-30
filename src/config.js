@@ -8,9 +8,13 @@ export const DEPTH = {
   ground: 0,
   detail: 1,
   solid: 2,
+  objects: 5,
   shadow: 9,
   entities: 10,
-  above: 100
+  above: 100,
+  darkness: 200,
+  glow: 201,
+  marker: 210
 };
 
 export const FONT = 'font_main';

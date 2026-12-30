@@ -1,0 +1,4 @@
+{
+  "campfire": { "output": { "id": "campfire", "qty": 1 }, "needs": { "wood": 5, "stone": 3 } },
+  "torch": { "output": { "id": "torch", "qty": 1 }, "needs": { "wood": 1, "fiber": 2 } }
+}

@@ -1,0 +1,93 @@
+import Phaser from 'phaser';
+import { actionsFor } from '../core/bindings.js';
+import { EventBus } from '../core/EventBus.js';
+import { session } from '../core/session.js';
+import { CraftingPanel } from '../ui/panels/CraftingPanel.js';
+import { InventoryPanel } from '../ui/panels/InventoryPanel.js';
+import { ConfirmPanel, DeathPanel, PausePanel, SavesPanel, TitlePanel } from '../ui/panels/system.js';
+import { color } from '../ui/theme.js';
+
+const PANELS = {
+  title: TitlePanel,
+  pause: PausePanel,
+  saves: SavesPanel,
+  confirm: ConfirmPanel,
+  death: DeathPanel,
+  inventory: InventoryPanel,
+  crafting: CraftingPanel
+};
+const OPENERS = { inventory: 'inventory', crafting: 'crafting', cancel: 'pause' };
+const MOVES = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+/** Always running, above everything. Shows a stack of panels and pauses the world under them. */
+export class MenuScene extends Phaser.Scene {
+  constructor() {
+    super('Menu');
+  }
+
+  create() {
+    this.stack = [];
+    this.shade = this.add.rectangle(0, 0, 1, 1, color('black'), 0.55).setOrigin(0).setVisible(false);
+    this.input.mouse.disableContextMenu();
+    this.input.on('pointermove', (pointer) => {
+      this.input.setDefaultCursor(this.top?.hover(pointer) ? 'pointer' : 'default');
+    });
+    this.input.on('pointerdown', (pointer) => this.top?.click(pointer));
+    this.input.keyboard.on('keydown', (event) => this.onKey(event));
+    this.scale.on('resize', () => this.top?.redraw());
+    // This scene lives as long as the game, so these are never removed.
+    EventBus.on('menu:open', ({ panel, data }) => this.push(panel, data));
+    EventBus.on('inventory:changed', () => this.top?.redraw());
+  }
+
+  get top() {
+    return this.stack.at(-1);
+  }
+
+  push(name, data) {
+    this.top?.root.setVisible(false);
+    this.stack.push(new PANELS[name](this, data));
+    if (this.scene.isActive('Zone')) this.scene.pause('Zone');
+  }
+
+  close() {
+    this.stack.pop().destroy();
+    if (this.top) {
+      this.top.root.setVisible(true);
+      this.top.redraw();
+    } else if (session.state) {
+      this.scene.resume('Zone');
+    }
+  }
+
+  /** For leaving the current game or menu entirely. The caller starts what comes next. */
+  closeAll() {
+    this.stack.splice(0).forEach((panel) => panel.destroy());
+  }
+
+  onKey(event) {
+    const actions = actionsFor(event.keyCode);
+    if (!this.top) {
+      const opener = actions.map((action) => OPENERS[action]).find(Boolean);
+      if (opener && !event.repeat && session.state && !session.dead && this.scene.isActive('Zone')) {
+        this.push(opener);
+      }
+      return;
+    }
+    this.top.flush(); // choices must exist before a very quick key press uses them
+    for (const action of actions) {
+      if (!this.top) return;
+      if (MOVES[action]) this.top.move(...MOVES[action]);
+      else if (event.repeat) continue;
+      else if (action === 'confirm' || action === 'interact') this.top.confirm();
+      else if (this.top.closable && (action === 'cancel' || action === this.top.hotkey)) this.close();
+      else this.top.key(action);
+    }
+  }
+
+  update() {
+    const { width, height } = this.scale;
+    this.shade.setVisible(Boolean(this.top && session.state)).setSize(width, height);
+    this.top?.flush();
+  }
+}

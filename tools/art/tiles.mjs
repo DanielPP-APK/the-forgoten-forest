@@ -134,6 +134,17 @@ export function drawForestTiles() {
   trunk.rect(3, 14, 3, 1, 'bark_dark');
   trunk.rect(10, 14, 3, 1, 'bark_dark');
 
+  for (const index of [TILE.bush, TILE.bushEmpty]) {
+    blob(at(index), random, {
+      cx: 8, cy: 9, rx: 7.8, ry: 6.8, rough: 0.25,
+      colors: ['forest_black', 'forest', 'grass', 'moss']
+    });
+  }
+  for (const [x, y] of [[4, 7], [8, 5], [11, 8], [6, 11], [10, 12]]) {
+    at(TILE.bush).rect(x, y, 2, 2, 'crimson');
+    at(TILE.bush).set(x, y, 'bone');
+  }
+
   blob(at(TILE.canopy, 3, 2), random, {
     cx: 24, cy: 16, rx: 23, ry: 15.8, rough: 0.16,
     colors: ['forest_black', 'forest_dark', 'forest', 'grass_dark', 'grass_light']

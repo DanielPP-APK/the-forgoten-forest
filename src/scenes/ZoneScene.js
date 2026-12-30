@@ -6,9 +6,23 @@ import { CameraRig } from '../core/CameraRig.js';
 import { EventBus } from '../core/EventBus.js';
 import { Input } from '../core/Input.js';
 import { showMessage } from '../core/message.js';
+import { session } from '../core/session.js';
 import { Player } from '../entities/Player.js';
+import { AutosaveSystem } from '../systems/AutosaveSystem.js';
+import { CampfireSystem } from '../systems/CampfireSystem.js';
+import { ClockSystem } from '../systems/ClockSystem.js';
+import { DeathSystem } from '../systems/DeathSystem.js';
+import { GatheringSystem } from '../systems/GatheringSystem.js';
+import { InteractionSystem } from '../systems/InteractionSystem.js';
+import { ItemUseSystem } from '../systems/ItemUseSystem.js';
+import { LightingSystem } from '../systems/LightingSystem.js';
+import { SurvivalSystem } from '../systems/SurvivalSystem.js';
 
 const LAYERS = ['ground', 'detail', 'solid', 'above'];
+const SYSTEMS = [
+  ClockSystem, SurvivalSystem, GatheringSystem, CampfireSystem, DeathSystem,
+  InteractionSystem, ItemUseSystem, AutosaveSystem
+];
 
 /** Runs any zone. The zone's map and tileset load on entry, not at startup. */
 export class ZoneScene extends Phaser.Scene {
@@ -20,6 +34,7 @@ export class ZoneScene extends Phaser.Scene {
     this.zoneId = zoneId;
     this.zone = zones.zones[zoneId];
     this.failed = false;
+    this.ready = false;
   }
 
   preload() {
@@ -34,15 +49,27 @@ export class ZoneScene extends Phaser.Scene {
       return;
     }
 
+    const { state } = session;
     const map = this.make.tilemap({ key: this.zone.map.key });
     const layers = this.createLayers(map);
-    const spawn = map.findObject('objects', (object) => object.name === 'spawn');
+    const start = map.findObject('objects', (object) => object.name === 'spawn');
+    const at = state.player.x === null ? start : state.player;
 
     this.physics.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
-    this.player = new Player(this, spawn.x, spawn.y);
+    this.player = new Player(this, at.x, at.y, state.player);
     this.physics.add.collider(this.player, layers.solid);
-
     this.controls = new Input(this);
+
+    /** What every system may use. Systems share this, and never each other. */
+    const context = {
+      scene: this, state, zoneId: this.zoneId, map, layers,
+      player: this.player, controls: this.controls,
+      providers: [], // functions that list nearby things to interact with
+      lights: new Set() // { x, y, radius, flicker, glow, dim }
+    };
+    this.systems = SYSTEMS.map((System) => new System(context));
+    this.lighting = new LightingSystem(context);
+
     this.rig = new CameraRig(
       this.cameras.main,
       this.player,
@@ -53,9 +80,12 @@ export class ZoneScene extends Phaser.Scene {
     // Physics moves sprites in its own post-update, which was registered before this one.
     this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.afterPhysics, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.ready = false;
       this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.afterPhysics, this);
     });
 
+    this.ready = true;
+    this.scene.launch('Hud');
     EventBus.emit('zone:entered', { id: this.zoneId, name: this.zone.name });
   }
 
@@ -69,12 +99,15 @@ export class ZoneScene extends Phaser.Scene {
     return layers;
   }
 
-  update() {
-    this.player?.control(this.controls);
+  update(_time, delta) {
+    if (!this.ready) return;
+    this.player.control(this.controls, delta);
+    for (const system of this.systems) system.update?.(delta / 1000);
   }
 
   afterPhysics(_time, delta) {
-    this.player.syncShadow();
+    this.player.afterPhysics();
     this.rig.update(delta);
+    this.lighting.afterCamera();
   }
 }

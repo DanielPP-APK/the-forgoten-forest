@@ -1,0 +1,104 @@
+import { SAVE_VERSION } from './state.js';
+
+const PREFIX = 'forgotten-forest:';
+
+/** migrations[n] turns a version n state into version n + 1. */
+const migrations = {};
+
+function checksum(text) {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
+  return (hash >>> 0).toString(16);
+}
+
+/** Checks the parts the game relies on, so a damaged save is caught here and not mid-game. */
+function isValid(state, { items, zones }) {
+  const number = Number.isFinite;
+  const { player, world, inventory, quickSlots } = state ?? {};
+  const place = (value) => value === null || number(value);
+  const slot = (value) => value === null || (items[value?.id] && number(value.qty) && value.qty > 0);
+  return Boolean(
+    player && world && zones[player.zone] && place(player.x) && place(player.y) && number(player.gold) &&
+      ['health', 'stamina', 'hunger', 'thirst'].every((name) => number(player.stats?.[name])) &&
+      Array.isArray(inventory) && inventory.every(slot) && Array.isArray(quickSlots) &&
+      number(state.playSeconds) && number(world.minutes) && Array.isArray(world.graves) &&
+      world.graves.every((grave) => Array.isArray(grave.items) && grave.items.every(slot)) &&
+      world.zones && typeof world.zones === 'object'
+  );
+}
+
+/** Stores saves in localStorage, or anything with the same three methods. */
+export class SaveManager {
+  constructor(storage, content) {
+    this.storage = storage;
+    this.content = content;
+  }
+
+  /** Returns true if the save was written. The previous good save becomes the backup. */
+  save(slot, state) {
+    try {
+      const key = PREFIX + slot;
+      const previous = this.storage.getItem(key);
+      if (previous && this.parse(previous).status === 'ok') this.storage.setItem(`${key}:backup`, previous);
+      const body = JSON.stringify(state);
+      this.storage.setItem(
+        key,
+        JSON.stringify({ version: SAVE_VERSION, savedAt: Date.now(), checksum: checksum(body), state })
+      );
+      return true;
+    } catch (error) {
+      console.warn('Saving failed:', error);
+      return false;
+    }
+  }
+
+  /** status is "ok", "empty", "damaged" or "newer" (made by a later version of the game). */
+  load(slot) {
+    const main = this.read(PREFIX + slot);
+    const backup = main.status === 'damaged' && this.read(`${PREFIX}${slot}:backup`).status === 'ok';
+    return { slot, ...main, hasBackup: backup };
+  }
+
+  restoreBackup(slot) {
+    try {
+      const backup = this.storage.getItem(`${PREFIX}${slot}:backup`);
+      if (!backup || this.parse(backup).status !== 'ok') return false;
+      this.storage.setItem(PREFIX + slot, backup);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  remove(slot) {
+    try {
+      this.storage.removeItem(PREFIX + slot);
+      this.storage.removeItem(`${PREFIX}${slot}:backup`);
+    } catch (error) {
+      console.warn('Deleting failed:', error);
+    }
+  }
+
+  read(key) {
+    try {
+      const text = this.storage.getItem(key);
+      return text ? this.parse(text) : { status: 'empty' };
+    } catch {
+      return { status: 'empty' }; // storage is blocked, so there is nothing to load
+    }
+  }
+
+  parse(text) {
+    try {
+      const { version, savedAt, checksum: expected, state } = JSON.parse(text);
+      if (version > SAVE_VERSION) return { status: 'newer' };
+      if (checksum(JSON.stringify(state)) !== expected) return { status: 'damaged' };
+      let current = state;
+      for (let v = version; v < SAVE_VERSION; v++) current = migrations[v](current);
+      if (!isValid(current, this.content)) return { status: 'damaged' };
+      return { status: 'ok', savedAt, state: current };
+    } catch {
+      return { status: 'damaged' };
+    }
+  }
+}

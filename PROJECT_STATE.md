@@ -1,39 +1,52 @@
 # Project state
 
-**Current stage:** 1 (Foundation), built and waiting for the player's test.
-**Next stage:** 2 (Survival core): HUD, gathering, inventory, hunger, thirst, stamina, campfire, day and night, death, save and load.
+**Current stage:** 2 (Survival core), built and waiting for the player's test.
+**Next stage:** 3 (Combat): melee, ranged, wolves, boars, slimes, loot, EXP, levels, basic attributes, placeholder sounds. Then stop for the fun check.
 
 ## Finished
-- 8-direction walking and running, tile collision, smooth camera follow
-- Whole-number scaling with a flexible view around 640x360
-- Test map in Tiled format, FPS display, zone title
-- Placeholder art, pixel font and 48-color palette limit
+- Stage 1: movement, collision, camera, whole-number scaling, Tiled map, FPS display
+- Main menu, pause menu, save and load screens, all usable by mouse and keyboard
+- HUD: health, stamina, food, water, clock, status effects, quick slots, messages
+- Gathering from trees, rocks, bushes, redcaps, grass and water; nodes grow back
+- 24-slot bag: stacks, sort, use, discard, quick slot assignment
+- Hunger, thirst, stamina, exhaustion, with warnings before any damage
+- Crafting menu with campfire and torch; fires burn fuel and can be fed
+- Day and night with darkness, firelight, torchlight
+- Death, graves that hold dropped resources, respawn
+- 3 save slots plus autosave, versioned, with checksum and one backup each
 
 ## Files
 | Path | Purpose |
 |---|---|
 | `src/main.js`, `src/config.js` | Startup, technical constants |
-| `src/core/` | EventBus, Input, Scaling, viewSize, CameraRig, message |
-| `src/scenes/` | Boot (loading), Zone (any map), Hud (overlay) |
-| `src/entities/Player.js` | Player sprite and control |
-| `src/systems/movement.js` | Pure movement rules |
-| `src/data/` | balance, controls, zones, assets, palette |
+| `src/core/` | session and state (the running game), flow (start, save, quit), SaveManager and saves, EventBus, Input and bindings, Scaling and viewSize, CameraRig, message, debug |
+| `src/scenes/` | Boot, Title, Zone (any map), Hud, Menu (always running, holds panels) |
+| `src/entities/Player.js` | Player sprite, control and actions |
+| `src/systems/*System.js` | Clock, Survival, Interaction, Gathering, Campfire, ItemUse, Lighting, Death, Autosave |
+| `src/systems/*Rules.js`, `vitals.js`, `movement.js` | Pure rules, covered by tests |
+| `src/ui/` | theme, titleArt, Panel (base class) and `panels/` |
+| `src/data/` | balance, items, recipes, nodes, controls, zones, assets, palette |
 | `tools/` | Placeholder art and map generators |
 | `tests/` | Run with `npm test` |
 
 ## Key decisions
 - Phaser 3.90.0 and Vite 8.4.6, pinned. The full design is in `docs/DESIGN.md`.
-- Each zone is a separate Tiled map, joined by short fades. Menus will pause the game.
-- Placeholders are PNG files on disk, not runtime textures, because Tiled needs the tileset image.
-- Map layers: `ground`, `detail`, `solid`, `above`, and an `objects` layer with a `spawn` point. Tiles with the `solid` property block movement.
-- Physics steps with the display for smooth motion. Steps are capped at 50 ms so nothing passes through walls.
-- The camera scrolls in whole pixels tied to the player's pixel, which prevents jitter.
-- The player sheet reserves frames for gather, hurt and die. Attack will be a separate 32x32 sheet.
+- `session.state` is plain data and is exactly what gets saved. When its shape changes, raise `SAVE_VERSION` in `state.js` and add a migration in `SaveManager.js`.
+- Zone systems get one shared context and never import each other. They talk through EventBus.
+- Anything interactive adds a function to `context.providers`; anything that glows adds to `context.lights`.
+- Resource nodes are map tiles with a `node` property. Phaser does not update a tile's properties when its index changes, so `GatheringSystem.setTile` does.
+- Menus pause the Zone scene. Panels redraw fully on change and check mouse clicks against their own layout.
+- Death changes the saved state at once, so quitting on the death screen can't undo it.
+- The Zone scene restarts from state after loading or dying, so there is one way to enter the world.
+- Physics steps with the display, capped at 50 ms so nothing passes through walls.
+- Placeholders are PNG files on disk. Generators keep existing files unless given `--force`.
 
-## Known bugs
-None known.
+## Known limits
+- Night is dark but not dangerous until stage 3 adds wolves.
+- Pond water is always safe; boiling water comes with cooking in stage 4.
+- Food restores a little health, because nothing else heals before stage 4.
 
 ## Not yet verified
 - Frame rate on the low-end target laptop
 - Opening the map in Tiled itself
-- The Cloudflare Pages deployment
+- Push to GitHub (403 for the signed-in account) and the Cloudflare Pages deployment

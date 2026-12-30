@@ -21,9 +21,16 @@ test('the palette has at most 48 unique colors', () => {
 test('sprite sheets exist and hold every animation frame', () => {
   for (const [key, sheet] of Object.entries(assets.sheets)) {
     const { width, height } = pngSize(sheet.file);
-    const set = assets.animations[key];
-    assert.equal(width, set.columns * sheet.frameWidth, key);
-    assert.ok(height >= set.rows.length * sheet.frameHeight, key);
+    assert.equal(width % sheet.frameWidth, 0, key);
+    const frames = (width / sheet.frameWidth) * (height / sheet.frameHeight);
+    const set = assets.directional[key];
+    if (set) assert.equal(width, set.columns * sheet.frameWidth, key);
+    for (const animation of Object.values(assets.animations)) {
+      if (animation.sheet === key) assert.ok(animation.from + animation.count <= frames, key);
+    }
+    if (key === 'items') {
+      for (const item of Object.values(json('src/data/items.json'))) assert.ok(item.icon < frames);
+    }
   }
   for (const file of Object.values(assets.images)) pngSize(file);
 });

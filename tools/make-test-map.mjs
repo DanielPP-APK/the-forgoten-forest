@@ -1,7 +1,7 @@
 // Writes the stage 1 test map in Tiled JSON format. An existing map is kept unless you
 // pass --force, so edits made in Tiled are safe.
 import { makeRandom, writeGenerated } from './art/canvas.mjs';
-import { COLUMNS, ROWS, SOLID, TILE } from './art/tile-index.mjs';
+import { COLUMNS, ROWS, TILE, tileProperties } from './art/tile-index.mjs';
 
 const WIDTH = 64;
 const HEIGHT = 40;
@@ -89,8 +89,8 @@ for (let attempt = 0; attempt < 1500; attempt++) {
 eachTile((x, y) => {
   if (reserved.has(index(x, y))) return;
   const roll = random();
-  if (roll < 0.03) put('solid', x, y, TILE.rock);
-  else if (roll < 0.04) put('solid', x, y, TILE.stump);
+  if (roll < 0.04) put('solid', x, y, TILE.rock);
+  else if (roll < 0.07) put('solid', x, y, TILE.bush);
   else if (roll < 0.16) put('detail', x, y, TILE.tuft);
   else if (roll < 0.19) put('detail', x, y, TILE.flower);
   else if (roll < 0.21) put('detail', x, y, TILE.mushroom);
@@ -122,7 +122,7 @@ const map = {
     firstgid: 1, name: 'tiles_forest', image: '../tiles/tiles_forest.png',
     imagewidth: COLUMNS * 16, imageheight: ROWS * 16, columns: COLUMNS, tilecount: COLUMNS * ROWS,
     tilewidth: 16, tileheight: 16, margin: 0, spacing: 0,
-    tiles: SOLID.map((id) => ({ id, properties: [{ name: 'solid', type: 'bool', value: true }] }))
+    tiles: tileProperties()
   }]
 };
 

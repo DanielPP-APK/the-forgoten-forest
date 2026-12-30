@@ -1,10 +1,20 @@
 {
-  "hint": "WASD or arrows: move    Shift: run",
   "bindings": {
     "up": ["W", "UP"],
     "down": ["S", "DOWN"],
     "left": ["A", "LEFT"],
     "right": ["D", "RIGHT"],
-    "run": ["SHIFT"]
+    "run": ["SHIFT"],
+    "interact": ["E"],
+    "confirm": ["ENTER"],
+    "inventory": ["I"],
+    "crafting": ["K"],
+    "cancel": ["ESC"],
+    "slot1": ["ONE"],
+    "slot2": ["TWO"],
+    "slot3": ["THREE"],
+    "slot4": ["FOUR"],
+    "slot5": ["FIVE"],
+    "slot6": ["SIX"]
   }
 }

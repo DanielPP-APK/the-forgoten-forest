@@ -2,9 +2,36 @@
   "player": {
     "walkSpeed": 70,
     "runSpeed": 115,
-    "body": { "width": 10, "height": 6 }
+    "body": { "width": 10, "height": 6 },
+    "maxStats": { "health": 100, "stamina": 100, "hunger": 100, "thirst": 100 },
+    "startStats": { "health": 100, "stamina": 100, "hunger": 80, "thirst": 70 },
+    "startItems": [{ "id": "berries", "qty": 3 }]
   },
-  "camera": {
-    "followSpeed": 8
-  }
+  "camera": { "followSpeed": 8 },
+  "survival": {
+    "hungerPerMinute": 2.5,
+    "thirstPerMinute": 4,
+    "emptyDamagePerSecond": 0.25,
+    "warnBelow": 25,
+    "runStaminaPerSecond": 10,
+    "staminaRecoverPerSecond": 25,
+    "staminaRecoverDelay": 0.8,
+    "weakRecoveryFactor": 0.5,
+    "exhaustedUntil": 15
+  },
+  "clock": {
+    "gameMinutesPerSecond": 1.2,
+    "startMinute": 480,
+    "dawn": 300,
+    "day": 360,
+    "dusk": 1200,
+    "night": 1296
+  },
+  "light": { "maxDarkness": 0.9, "playerRadius": 36, "torchRadius": 80, "campfireRadius": 104 },
+  "torch": { "burnMinutes": 216 },
+  "campfire": { "burnMinutes": 360, "woodMinutes": 120, "maxMinutes": 720, "ashMinutes": 720 },
+  "gathering": { "swingMs": 450, "reach": 16 },
+  "inventory": { "slots": 24, "quickSlots": 6 },
+  "death": { "goldLoss": 0.1, "minHunger": 50, "minThirst": 50, "maxGraves": 3 },
+  "autosaveSeconds": 180
 }

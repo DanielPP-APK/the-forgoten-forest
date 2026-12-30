@@ -3,6 +3,8 @@ import { initialView, installScaling } from './core/Scaling.js';
 import { showMessage } from './core/message.js';
 import { BootScene } from './scenes/BootScene.js';
 import { HudScene } from './scenes/HudScene.js';
+import { MenuScene } from './scenes/MenuScene.js';
+import { TitleScene } from './scenes/TitleScene.js';
 import { ZoneScene } from './scenes/ZoneScene.js';
 
 const { width, height } = initialView();
@@ -26,10 +28,13 @@ try {
       arcade: { gravity: { x: 0, y: 0 }, fixedStep: false }
     },
     // Later scenes draw on top of earlier ones.
-    scene: [BootScene, ZoneScene, HudScene]
+    scene: [BootScene, TitleScene, ZoneScene, HudScene, MenuScene]
   });
   game.events.once(Phaser.Core.Events.READY, () => installScaling(game));
-  if (import.meta.env.DEV) window.game = game; // for debugging in the browser console
+  if (import.meta.env.DEV) {
+    window.game = game; // for debugging in the browser console
+    import('./core/debug.js');
+  }
 } catch (error) {
   console.error(error);
   showMessage('The game could not start. Please use a current desktop browser.');

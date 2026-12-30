@@ -1,21 +1,30 @@
 {
   "sheets": {
-    "player": { "file": "assets/sprites/player.png", "frameWidth": 16, "frameHeight": 24 }
+    "player": { "file": "assets/sprites/player.png", "frameWidth": 16, "frameHeight": 24 },
+    "campfire": { "file": "assets/sprites/campfire.png", "frameWidth": 16, "frameHeight": 16 },
+    "items": { "file": "assets/sprites/items.png", "frameWidth": 16, "frameHeight": 16 }
   },
   "images": {
     "fx_shadow": "assets/sprites/fx_shadow.png",
+    "fx_marker": "assets/sprites/fx_marker.png",
+    "grave": "assets/sprites/grave.png",
     "font_main_image": "assets/fonts/font_main.png"
   },
   "font": { "image": "font_main_image", "width": 6, "height": 10, "charsPerRow": 16 },
-  "animations": {
+  "directional": {
     "player": {
       "columns": 15,
       "rows": ["down", "up", "right"],
       "actions": {
         "idle": { "from": 0, "count": 2, "fps": 2 },
         "walk": { "from": 2, "count": 4, "fps": 7 },
-        "run": { "from": 6, "count": 4, "fps": 11 }
+        "run": { "from": 6, "count": 4, "fps": 11 },
+        "gather": { "from": 10, "count": 4, "fps": 9 }
       }
     }
+  },
+  "animations": {
+    "player_die": { "sheet": "player", "from": 45, "count": 4, "fps": 5, "loop": false },
+    "campfire_lit": { "sheet": "campfire", "from": 0, "count": 4, "fps": 8, "loop": true }
   }
 }
