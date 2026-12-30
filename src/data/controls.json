@@ -10,6 +10,7 @@
     "inventory": ["I"],
     "crafting": ["K"],
     "character": ["C"],
+    "quests": ["J"],
     "switch": ["Q"],
     "cancel": ["ESC"],
     "slot1": ["ONE"],

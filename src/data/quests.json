@@ -1,0 +1,73 @@
+{
+  "crossing": {
+    "name": "The Broken Bridge", "kind": "main", "giver": "wren", "end": "maren", "hiddenBy": "stolen_key",
+    "offer": "You don't know your name, do you? I've seen that look before. Maren, the elder of Hollow Village, understands these things. But the bridge east of here is broken, and I can't fix it alone. Bring 20 wood and 10 plant fiber to it, then cross and find Maren.",
+    "active": "Follow the path east until you reach the river. The bridge needs 20 wood and 10 plant fiber. Maren is by the well in the village.",
+    "done": "Wren sent you? And you repaired the bridge with your own hands. Then you are more than an echo. Good. Sit down, there is something you should hear.",
+    "goals": [{"type": "open", "zone": "forest", "name": "forest_bridge", "text": "Repair the bridge in the east"}],
+    "reward": {"exp": 40, "gold": 15}
+  },
+  "stolen_key": {
+    "name": "What the Goblins Took", "kind": "main", "giver": "maren",
+    "offer": "The forest feeds on names, and it took yours. Something in the highlands was built by people who knew why. Our north gate leads there, but goblins raided us and took the key. Their camp is in the forest, north of the path. Get the key back and open the gate.",
+    "active": "The goblin camp is in the forest, at the end of the north path. The key will be in their chest. Then open our north gate.",
+    "done": "The gate is open. I haven't felt that cold air for years. Take this. You will need warm clothes far more than you need gold, but gold is what I have.",
+    "goals": [
+      {"type": "open", "zone": "forest", "name": "goblin_camp", "text": "Open the chest in the goblin camp"},
+      {"type": "open", "zone": "village", "name": "village_gate", "text": "Open the north gate of the village"}
+    ],
+    "reward": {"exp": 80, "gold": 30}
+  },
+  "three_names": {
+    "name": "The Frozen Tower", "kind": "main", "giver": "maren", "after": ["stolen_key"],
+    "offer": "There is a small tower in the northeast of the highlands. The people who built it cut everything they feared to forget into its walls. Find it, search it, and come back and tell me what is written there. Go prepared: the cold kills more people than the bears do.",
+    "active": "The tower stands in the northeast of the Frozen Highlands. Follow the path north, then east. Search the chest inside.",
+    "done": "So there are three. The Briar Matron, in a sunken grove. The Hollow Smith, at a forge deep in the caves. And one whose name is scratched out. They hold every stolen name, and yours. Begin with the Smith. The caves are closed by fallen rock, but rock can be broken.",
+    "goals": [{"type": "open", "zone": "wilderness", "name": "frozen_tower", "text": "Search the tower in the highlands"}],
+    "reward": {"exp": 150, "gold": 60, "items": [{"id": "stew", "qty": 2}]}
+  },
+  "thin_pack": {
+    "name": "Too Many Wolves", "kind": "side", "giver": "bram",
+    "offer": "The wolves come closer every night. Five fewer would give us some quiet. I'd do it myself, but my knee says no. I'll pay you, and you can have some of my arrows.",
+    "active": "Wolves hunt in the east of the forest, and near the paths at night. The highlands have even more of them.",
+    "done": "I slept all night. Do you know how long it has been? Here, you earned this.",
+    "goals": [{"type": "kill", "enemy": "wolf", "count": 5, "text": "Defeat wolves"}],
+    "reward": {"exp": 60, "gold": 25, "items": [{"id": "arrow", "qty": 20}]}
+  },
+  "old_bears": {
+    "name": "The Bears Above", "kind": "side", "giver": "bram", "after": ["thin_pack"],
+    "offer": "You did well with the wolves. Now something bigger. The highland bears are coming down to the gate. Two of them would be enough to scare the others away. Watch how they stand up before they strike.",
+    "active": "Most bears live in the Frozen Highlands. One lives in the northeast of the forest.",
+    "done": "Two! And you still have both arms. Take this pelt, I had been saving it for someone who would know what to do with it.",
+    "goals": [{"type": "kill", "enemy": "bear", "count": 2, "text": "Defeat bears"}],
+    "reward": {"exp": 120, "gold": 60, "items": [{"id": "bear_pelt", "qty": 1}]}
+  },
+  "medicine": {
+    "name": "Bitter Medicine", "kind": "side", "giver": "odile",
+    "offer": "My shelves are empty. For a good salve I need slime gel and redcaps. Six gel and four redcaps would last us through the winter. You may keep some of what I make from it.",
+    "active": "Slimes leave gel behind, and there are many in the west of the forest. Redcaps are the little red mushrooms in the grass.",
+    "done": "Perfect. It smells terrible, which means it is fresh. Here is your share.",
+    "goals": [
+      {"type": "bring", "item": "gel", "count": 6, "text": "Bring slime gel"},
+      {"type": "bring", "item": "mushroom", "count": 4, "text": "Bring redcaps"}
+    ],
+    "reward": {"exp": 40, "gold": 20, "items": [{"id": "salve", "qty": 3}]}
+  },
+  "forge_copper": {
+    "name": "Copper for the Forge", "kind": "side", "giver": "hale",
+    "offer": "I have orders for hinges, nails and one very ugly bell, and no copper. Bring me four copper bars and I'll pay more than Pell ever would.",
+    "active": "Two pieces of ore and one wood make a bar, at any burning campfire. Look for rocks with orange spots.",
+    "done": "Clean bars, no slag. You have a good hand for this. Here, and don't tell Pell what I paid.",
+    "goals": [{"type": "bring", "item": "copper_bar", "count": 4, "text": "Bring copper bars"}],
+    "reward": {"exp": 60, "gold": 120}
+  },
+  "letter": {
+    "name": "A Letter for Wren", "kind": "side", "giver": "pell", "end": "wren",
+    "offer": "You came over the bridge? Then you know Wren, who stands on the far side pretending to have sore feet. I wrote a letter. It isn't important. Well, it is a little important. Would you take it?",
+    "active": "Wren is in the west of the forest, by the path near the place where you woke.",
+    "done": "A letter? From Pell? ...Oh. Oh, that is kind. It says there is a room for me, whenever I'm ready to cross. Thank you. Please take this, I was saving it for the ferry.",
+    "gives": [{"id": "letter", "qty": 1}],
+    "goals": [{"type": "bring", "item": "letter", "count": 1, "text": "Carry the letter to Wren"}],
+    "reward": {"exp": 40, "gold": 25}
+  }
+}

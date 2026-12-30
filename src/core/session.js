@@ -58,6 +58,11 @@ export function swapItem(from, to) {
   return true;
 }
 
+export function giveGold(amount) {
+  session.state.player.gold += amount;
+  notice(`+${amount} gold`, 'warn');
+}
+
 export function takeItem(id, qty) {
   const taken = removeItem(session.state.inventory, id, qty);
   if (taken) EventBus.emit('inventory:changed');

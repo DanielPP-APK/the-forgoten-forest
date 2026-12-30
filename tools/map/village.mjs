@@ -22,7 +22,7 @@ function field(map, x, y, width, height) {
   });
 }
 
-// A safe place. The people arrive in stage 6.
+// A safe place, where people live.
 export function buildVillage() {
   const map = new MapBuilder(64, 52, 233);
   map.base(TILE.grass, TILE.thicket);
@@ -62,5 +62,10 @@ export function buildVillage() {
   map.scatter([
     [0.01, 'solid', TILE.bush], [0.08, 'detail', TILE.tuft], [0.06, 'detail', TILE.flower], [0.01, 'detail', TILE.pebbles]
   ]);
+  map.npc('maren', 35, 27);
+  map.npc('hale', 41, 22);
+  map.npc('pell', 28, 26);
+  map.npc('odile', 19, 39);
+  map.npc('bram', 44, 40);
   map.write('public/assets/maps/map_village.json');
 }

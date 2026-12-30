@@ -50,12 +50,18 @@ export function canCraft(slots, recipe) {
   return Object.entries(recipe.needs).every(([id, qty]) => countItem(slots, id) >= qty);
 }
 
-/** Craft once. Changes nothing unless the materials are there and the result fits. */
-export function craft(slots, recipe, items) {
-  if (!canCraft(slots, recipe)) return 'missing';
+/** Craft once. */
+export const craft = (slots, { needs, output }, items) => exchange(slots, needs, [output], items);
+
+/**
+ * Give { id: qty } and get [{ id, qty }]. Returns "ok", "missing" or "full", and changes
+ * nothing unless everything is there and everything fits.
+ */
+export function exchange(slots, needs, gets, items) {
+  if (!canCraft(slots, { needs })) return 'missing';
   const trial = slots.map((slot) => slot && { ...slot });
-  for (const [id, qty] of Object.entries(recipe.needs)) removeItem(trial, id, qty);
-  if (addItem(trial, recipe.output.id, recipe.output.qty, items) > 0) return 'full';
+  for (const [id, qty] of Object.entries(needs)) removeItem(trial, id, qty);
+  if (gets.some(({ id, qty }) => addItem(trial, id, qty, items) > 0)) return 'full';
   trial.forEach((slot, i) => (slots[i] = slot));
   return 'ok';
 }

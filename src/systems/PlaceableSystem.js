@@ -1,6 +1,7 @@
 import items from '../data/items.json';
 import placeables from '../data/placeables.json';
 import { DEPTH } from '../config.js';
+import { blockTile } from '../core/blockTile.js';
 import { EventBus, listen } from '../core/EventBus.js';
 import { playSound } from '../core/sfx.js';
 import { giveItem, notice, session, takeItem } from '../core/session.js';
@@ -17,10 +18,6 @@ export class PlaceableSystem {
     this.memory = zoneMemory(this.state, this.zoneId);
     this.placed = this.memory.placed;
     this.sprites = new Map();
-
-    const [tileset] = this.map.tilesets;
-    const [id] = Object.entries(tileset.tileProperties).find(([, { name }]) => name === 'blocked');
-    this.blockedTile = Number(id) + tileset.firstgid;
 
     this.placed.forEach((thing) => this.show(thing));
     this.freePlayer();
@@ -57,12 +54,7 @@ export class PlaceableSystem {
     const { frame, tiles } = placeables[thing.type];
     const sprite = this.scene.add.image(thing.x * 16, thing.y * 16 + 16, 'props', frame).setOrigin(0, 1);
     this.sprites.set(thing, sprite.setDepth(DEPTH.objects));
-    for (let i = 0; i < tiles; i++) {
-      // An invisible solid tile, so walking, arrows and enemies all respect it.
-      const tile = this.layers.solid.putTileAt(this.blockedTile, thing.x + i, thing.y);
-      tile.properties = { solid: true };
-      tile.setCollision(true);
-    }
+    for (let i = 0; i < tiles; i++) blockTile(this.map, this.layers, thing.x + i, thing.y);
   }
 
   isFree(x, y) {

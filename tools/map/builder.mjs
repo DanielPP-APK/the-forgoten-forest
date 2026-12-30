@@ -188,6 +188,13 @@ export class MapBuilder {
     this.point(name, 'cache', x, y);
   }
 
+  /** A villager from npcs.json. Call this last: it changes nothing else on the map. */
+  npc(name, x, y) {
+    const i = this.index(x, y);
+    if (this.layers.solid[i] || this.layers.above[i]) throw new Error(`${name} would stand inside something`);
+    this.point(name, 'npc', x, y);
+  }
+
   write(file) {
     const { width, height, layers, objects } = this;
     const tileLayers = Object.entries(layers).map(([name, data], i) => ({

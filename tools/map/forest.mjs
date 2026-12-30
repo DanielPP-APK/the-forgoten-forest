@@ -53,5 +53,6 @@ export function buildForest() {
     [0.03, 'detail', TILE.flower], [0.02, 'detail', TILE.mushroom], [0.03, 'detail', TILE.pebbles]
   ]);
   map.copper(9, (x) => x > 44 && x < 77);
+  map.npc('wren', 17, 46);
   map.write('public/assets/maps/map_forest.json');
 }

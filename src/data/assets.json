@@ -3,6 +3,7 @@
     "player": {"file": "assets/sprites/player.png", "frameWidth": 16, "frameHeight": 24},
     "campfire": {"file": "assets/sprites/campfire.png", "frameWidth": 16, "frameHeight": 16},
     "items": {"file": "assets/sprites/items.png", "frameWidth": 16, "frameHeight": 16},
+    "npcs": {"file": "assets/sprites/npcs.png", "frameWidth": 16, "frameHeight": 24},
     "props": {"file": "assets/sprites/props.png", "frameWidth": 32, "frameHeight": 24},
     "player_attack": {"file": "assets/sprites/player_attack.png", "frameWidth": 16, "frameHeight": 24},
     "enemy_slime": {"file": "assets/sprites/enemy_slime.png", "frameWidth": 16, "frameHeight": 16},
@@ -100,6 +101,12 @@
     }
   },
   "animations": {
+    "npc_wren": {"sheet": "npcs", "from": 0, "count": 2, "fps": 1.4, "loop": true},
+    "npc_maren": {"sheet": "npcs", "from": 2, "count": 2, "fps": 1.4, "loop": true},
+    "npc_hale": {"sheet": "npcs", "from": 4, "count": 2, "fps": 1.4, "loop": true},
+    "npc_pell": {"sheet": "npcs", "from": 6, "count": 2, "fps": 1.4, "loop": true},
+    "npc_odile": {"sheet": "npcs", "from": 8, "count": 2, "fps": 1.4, "loop": true},
+    "npc_bram": {"sheet": "npcs", "from": 10, "count": 2, "fps": 1.4, "loop": true},
     "player_die": {"sheet": "player", "from": 45, "count": 4, "fps": 5, "loop": false},
     "campfire_lit": {"sheet": "campfire", "from": 0, "count": 4, "fps": 8, "loop": true},
     "enemy_wolf_die": {"sheet": "enemy_wolf", "from": 30, "count": 3, "fps": 7, "loop": false},

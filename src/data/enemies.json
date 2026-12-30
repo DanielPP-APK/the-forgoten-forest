@@ -35,7 +35,7 @@
     "health": 50, "damage": 12, "armor": 10, "exp": 30, "windupMs": 450, "aimLockMs": 150,
     "detect": 140, "lose": 240, "leash": 340, "speed": 88, "patrolSpeed": 35,
     "radius": 7, "height": 18, "body": { "width": 10, "height": 6 },
-    "respawnHours": 48, "loot": "goblin", "sound": "cackle", "calls": 130
+    "respawnHours": 48, "loot": "goblin", "gold": { "min": 3, "max": 8 }, "sound": "cackle", "calls": 130
   },
   "bear": {
     "name": "Bear", "sheet": "enemy_bear", "behavior": "bear", "directions": 3,

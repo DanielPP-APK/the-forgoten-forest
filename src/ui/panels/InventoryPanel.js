@@ -35,6 +35,8 @@ export class InventoryPanel extends Panel {
     this.window(488, 184, 'Equipment');
     this.text(BAG, 5, `Bag ${used}/${inventory.length}`, 'gold');
 
+    this.text(INFO, 5, `Gold ${session.state.player.gold}`, 'gold');
+
     // The bag comes first, so it has the focus when the screen opens.
     inventory.forEach((slot, i) => {
       const x = BAG + (i % COLUMNS) * CELL;

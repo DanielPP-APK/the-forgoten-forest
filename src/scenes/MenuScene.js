@@ -6,7 +6,10 @@ import { CharacterPanel } from '../ui/panels/CharacterPanel.js';
 import { ChestPanel } from '../ui/panels/ChestPanel.js';
 import { CraftingPanel } from '../ui/panels/CraftingPanel.js';
 import { InventoryPanel } from '../ui/panels/InventoryPanel.js';
+import { QuestPanel } from '../ui/panels/QuestPanel.js';
 import { ShelterPanel } from '../ui/panels/ShelterPanel.js';
+import { ShopPanel } from '../ui/panels/ShopPanel.js';
+import { TalkPanel } from '../ui/panels/TalkPanel.js';
 import { ConfirmPanel, DeathPanel, PausePanel, SavesPanel, TitlePanel } from '../ui/panels/system.js';
 import { color } from '../ui/theme.js';
 
@@ -20,9 +23,12 @@ const PANELS = {
   crafting: CraftingPanel,
   character: CharacterPanel,
   chest: ChestPanel,
-  shelter: ShelterPanel
+  shelter: ShelterPanel,
+  quests: QuestPanel,
+  shop: ShopPanel,
+  talk: TalkPanel
 };
-const OPENERS = { inventory: 'inventory', crafting: 'crafting', character: 'character', cancel: 'pause' };
+const OPENERS = { inventory: 'inventory', crafting: 'crafting', character: 'character', quests: 'quests', cancel: 'pause' };
 const MOVES = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 /** Always running, above everything. Shows a stack of panels and pauses the world under them. */

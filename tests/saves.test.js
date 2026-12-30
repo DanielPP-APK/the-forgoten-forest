@@ -73,7 +73,7 @@ test('valid files with impossible contents are refused', () => {
 test('saves from a newer game are left alone', () => {
   const { map, saves, state } = setup();
   saves.save('1', state);
-  map.set(KEY, map.get(KEY).replace('"version":4', '"version":99'));
+  map.set(KEY, map.get(KEY).replace('"version":5', '"version":99'));
   assert.equal(saves.load('1').status, 'newer');
 });
 
@@ -131,6 +131,32 @@ test('a stage 4 save moves to the forest with everything that was built or store
     ['copper_bar', 'hide', 'workbench', 'shelter', 'campfire', 'fang', 'chest'].map(stored),
     [9, 61, 1, 1, 1, 4, 0]
   );
+});
+
+test('a stage 5 save keeps the opened world and gets an empty quest list', () => {
+  const { map, saves } = setup();
+  map.set(KEY, fs.readFileSync(new URL('./fixtures/save-v4.json', import.meta.url), 'utf8').trim());
+  const { status, state } = saves.load('1');
+  assert.equal(status, 'ok');
+  assert.deepEqual([state.quests, state.shops, state.trackedQuest], [{}, {}, null]);
+  assert.deepEqual([state.player.zone, state.player.level, state.world.weather.kind], ['village', 9, 'rain']);
+  assert.ok(state.world.zones.forest.opened.includes('forest_bridge'));
+  assert.equal(state.world.zones.village.placed.length, 1);
+});
+
+test('damaged quests and shops are noticed', () => {
+  const { saves, state } = setup();
+  for (const spoil of [
+    (s) => delete s.quests,
+    (s) => (s.quests.letter = { status: 'active' }),
+    (s) => (s.shops.pell = { day: 1, gold: 5, stock: { unknown: 1 } }),
+    (s) => (s.shops.pell = { day: 1, gold: 5 })
+  ]) {
+    const bad = structuredClone(state);
+    spoil(bad);
+    saves.save('1', bad);
+    assert.equal(saves.load('1').status, 'damaged');
+  }
 });
 
 test('many chests are moved without losing anything', () => {

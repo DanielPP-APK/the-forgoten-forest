@@ -1,7 +1,7 @@
 import { emptyEquipment } from '../systems/equipmentRules.js';
 import { addItem } from '../systems/inventoryRules.js';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 /** A new game. The result is plain data, because it is exactly what gets saved. */
 export function createState(balance, items, startZone) {
@@ -25,6 +25,9 @@ export function createState(balance, items, startZone) {
       stats: { ...balance.player.startStats, staminaDelay: 0, exhausted: false }
     },
     inventory,
+    quests: {}, // id: { status, counts }, see questRules.js
+    trackedQuest: null, // the quest shown on the HUD
+    shops: {}, // id: { day, gold, stock }, see shopRules.js
     quickSlots: ['berries', ...new Array(balance.inventory.quickSlots - 1).fill(null)],
     world: { minutes: balance.clock.startMinute, torchUntil: 0, respawn: null, graves: [], zones: {}, weather: { kind: 'clear', until: balance.clock.startMinute + balance.weather.firstClearMinutes } }
   };

@@ -14,6 +14,7 @@ window.debug = {
   },
   /** debug.give('wood', 10) */
   give: (id, qty = 1) => giveItem(id, qty),
+  gold: (amount) => (session.state.player.gold += amount),
   /** debug.exp(200) */
   exp: (amount) => EventBus.emit('exp:gained', { amount }),
   /** debug.weather('rain'), also 'fog' and 'clear' */

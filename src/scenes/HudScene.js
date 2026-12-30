@@ -9,6 +9,7 @@ import { session } from '../core/session.js';
 import { dayOf, timeText } from '../systems/clockRules.js';
 import { countItem } from '../systems/inventoryRules.js';
 import { expToNext } from '../systems/progressionRules.js';
+import { currentGoal } from '../ui/questText.js';
 import { TONES, addText, color } from '../ui/theme.js';
 
 const MARGIN = 6;
@@ -35,6 +36,8 @@ export class HudScene extends Phaser.Scene {
     this.bars = BARS.map((bar, i) => this.createBar(bar, MARGIN, MARGIN + i * 12));
     this.status = addText(this, MARGIN, MARGIN + 62, '', 'crimson');
     this.boons = addText(this, MARGIN, MARGIN + 74, '', 'moss_light');
+    this.goalName = addText(this, MARGIN, MARGIN + 90, '', 'gold');
+    this.goal = addText(this, MARGIN, MARGIN + 101, '', 'bone');
     this.clock = addText(this, 0, 0, '').setOrigin(0.5, 0);
     this.fps = addText(this, 0, 0, '', 'moss_light').setOrigin(1, 0);
     this.title = addText(this, 0, 0, '').setOrigin(0.5, 0);
@@ -57,6 +60,8 @@ export class HudScene extends Phaser.Scene {
     this.time.addEvent({
       delay: 500, loop: true, callback: () => this.fps.setText(`${Math.round(this.game.loop.actualFps)} FPS`)
     });
+    this.time.addEvent({ delay: 250, loop: true, callback: () => this.showGoal() });
+    this.showGoal();
     this.drawSlots();
     this.showTitle(zones.zones[state.player.zone].name);
     if (state.playSeconds < 5) this.showHelp();
@@ -76,6 +81,13 @@ export class HudScene extends Phaser.Scene {
     this.addNotice({ text: 'You wake in a larger forest', tone: 'info', stay: 14000 });
     this.addNotice({ text: 'Everything you built or stored', tone: 'info', stay: 14000 });
     this.addNotice({ text: 'is in the chests just south of you', tone: 'info', stay: 14000 });
+  }
+
+  showGoal() {
+    if (!session.state) return;
+    const goal = currentGoal();
+    this.setText(this.goalName, goal?.name ?? '');
+    this.setText(this.goal, goal?.text ?? '');
   }
 
   createBar({ stat, label, fill }, x, y) {

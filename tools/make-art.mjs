@@ -6,6 +6,7 @@ import { drawBoar, drawSlime, drawWolf } from './art/enemies.mjs';
 import { drawFont } from './art/font.mjs';
 import { drawProps } from './art/gear.mjs';
 import { drawArrow, drawCampfire, drawGrave, drawItems, drawMarker } from './art/objects.mjs';
+import { drawNpcs } from './art/npcs.mjs';
 import { drawPlayer, drawPlayerAttack, drawShadow } from './art/player.mjs';
 import { drawForestTiles } from './art/tiles.mjs';
 
@@ -17,6 +18,7 @@ writeGenerated('public/assets/sprites/enemy_wolf.png', drawWolf().toPng());
 writeGenerated('public/assets/sprites/enemy_boar.png', drawBoar().toPng());
 writeGenerated('public/assets/sprites/enemy_goblin.png', drawGoblin().toPng());
 writeGenerated('public/assets/sprites/enemy_bear.png', drawBear().toPng());
+writeGenerated('public/assets/sprites/npcs.png', drawNpcs().toPng());
 writeGenerated('public/assets/sprites/fx_arrow.png', drawArrow().toPng());
 writeGenerated('public/assets/sprites/fx_shadow.png', drawShadow().toPng());
 writeGenerated('public/assets/sprites/fx_marker.png', drawMarker().toPng());

@@ -40,7 +40,7 @@ function waterskin(cell, water) {
   if (water) cell.rect(6, 9, 4, 4, water);
 }
 
-/** Icons 18 to 40 of items.png. */
+/** Icons 18 to 41 of items.png. */
 export function drawGearIcons(at) {
   rects(at(18), [[1, 5, 14, 3, 'wood_light'], [1, 8, 14, 1, 'bark'], [2, 9, 2, 6, 'wood'], [12, 9, 2, 6, 'wood'], [4, 2, 4, 2, 'stone_light'], [5, 4, 2, 1, 'wood']]);
   rects(at(19), [[2, 4, 12, 10, 'bark'], [3, 5, 10, 3, 'wood_light'], [3, 9, 10, 4, 'wood'], [7, 7, 2, 3, 'gold']]);
@@ -73,5 +73,6 @@ export function drawGearIcons(at) {
   rects(at(37), [[4, 6, 8, 8, 'moss'], [3, 8, 10, 5, 'moss'], [4, 4, 8, 2, 'wood_light'], [5, 8, 2, 4, 'moss_light']]);
   rects(at(38), [[3, 3, 10, 11, 'bark'], [1, 2, 3, 3, 'bark'], [12, 2, 3, 3, 'bark'], [1, 12, 3, 3, 'bark'], [12, 12, 3, 3, 'bark'], [5, 5, 6, 7, 'wood'], [6, 6, 2, 4, 'wood_light']]);
   rects(at(39), [[4, 3, 8, 11, 'bark'], [1, 4, 3, 8, 'bark'], [12, 4, 3, 8, 'bark'], [4, 2, 8, 3, 'sand'], [7, 5, 2, 9, 'sand'], [5, 7, 1, 6, 'wood'], [1, 11, 3, 1, 'sand'], [12, 11, 3, 1, 'sand']]);
+  rects(at(41), [[2, 4, 12, 9, 'bone'], [2, 4, 12, 1, 'sand'], [2, 12, 12, 1, 'sand'], [3, 5, 2, 1, 'sand'], [5, 6, 2, 1, 'sand'], [11, 5, 2, 1, 'sand'], [9, 6, 2, 1, 'sand'], [7, 7, 2, 1, 'sand'], [6, 8, 4, 4, 'blood'], [7, 9, 2, 2, 'crimson']]);
   rects(at(40), [[3, 3, 5, 5, 'gold'], [4, 4, 3, 3, 'ink'], [7, 7, 2, 2, 'gold'], [9, 9, 2, 2, 'gold'], [11, 11, 2, 2, 'gold'], [11, 9, 2, 1, 'flame'], [13, 11, 1, 2, 'flame']]);
 }

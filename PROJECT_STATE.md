@@ -1,7 +1,7 @@
 # Project state
 
-**Current stage:** 5 (World), built and waiting for the player's test.
-**Next stage:** 6 (People and economy): villagers, quests, dialogue, shops.
+**Current stage:** 6 (People and economy), built and waiting for the player's test.
+**Next stage:** 7 (Depth): caves, ruins, skeletons, elites, skill trees.
 **Fun check after stage 3:** the player said combat feels fine, so its numbers were kept.
 
 ## Finished
@@ -26,25 +26,29 @@
 - Cooking, waterskins, boiled water; raw meat and pond water can make you sick; good meals heal slowly
 - Workbench, storage chest and shelter can be placed and packed up again
 - Sleeping from dusk to 06:00, with the shelter as the place to wake after death
-- Three zones: Whispering Forest (start), Hollow Village (safe, no people yet), Frozen Highlands (cold)
+- Three zones: Whispering Forest (start), Hollow Village (safe), Frozen Highlands (cold)
 - Travel between zones at map edges, with a fade and an autosave
 - Rope bridge (wood and fiber) and village gate (key from the goblin camp); four chests with fixed contents
 - Goblins (camps, warn each other, not afraid of fire) and bears (rear up, then a heavy blow)
 - Weather: clear, rain, fog. Temperature bar: cold slows, freezing hurts, heat doubles thirst
 - Warmth on clothes, bear pelt and fur coat; fires and shelters protect from the cold; clean water from the well
+- Six villagers with conversations: Wren (forest, near the start), Maren, Hale, Pell, Odile, Bram
+- Three main story quests, ending with the clue to the caves, and five side quests
+- Quest screen (J), the tracked quest on the HUD, "!" and "?" signs above villagers
+- Gold from quests, goblins and selling; shops of Hale, Pell and Odile with daily goods and gold
 
 ## Files
 | Path | Purpose |
 |---|---|
 | `src/main.js`, `src/config.js` | Startup, technical constants |
-| `src/core/` | session and state (the running game), flow (start, save, quit), SaveManager and saves, EventBus, Input and bindings, Scaling and viewSize, CameraRig, message, debug, playerStats, sfx (sounds), Pool, mapObjects (reads Tiled objects), moveToForest (upgrade from the old test map) |
+| `src/core/` | session and state (the running game), flow (start, save, quit), SaveManager and saves, EventBus, Input and bindings, Scaling and viewSize, CameraRig, message, debug, playerStats, sfx (sounds), Pool, mapObjects (reads Tiled objects), blockTile (invisible solid tile), moveToForest (upgrade from the old test map) |
 | `src/scenes/` | Boot, Title, Zone (any map), Hud, Menu (always running, holds panels) |
 | `src/entities/Player.js` | Player sprite, control and actions |
 | `src/entities/Enemy.js`, `src/entities/ai/` | Pooled enemy; brain (shared states), moves (steering), one file per behavior |
-| `src/systems/*System.js` | Clock, Survival, Interaction, Gathering, Campfire, ItemUse, Lighting, Death, Autosave, Enemy, Combat, Projectile, Loot, Progression, Effects, Fx, Equipment, Placeable, Sleep, Gate (gates and found chests), Travel, Weather, Temperature |
+| `src/systems/*System.js` | Clock, Survival, Interaction, Gathering, Campfire, ItemUse, Lighting, Death, Autosave, Enemy, Combat, Projectile, Loot, Progression, Effects, Fx, Equipment, Placeable, Sleep, Gate (gates and found chests), Travel, Weather, Temperature, Npc, Quest |
 | `src/systems/*Rules.js`, `vitals.js`, `movement.js` | Pure rules, covered by tests |
-| `src/ui/` | theme, itemText (item descriptions), titleArt, Panel (base class) and `panels/` |
-| `src/data/` | balance, items, recipes, placeables, enemies, loot, attributes, sounds, nodes, controls, zones, gates, caches (contents of found chests), assets, palette |
+| `src/ui/` | theme, itemText (item descriptions), questText (goals and rewards), titleArt, Panel (base class) and `panels/` |
+| `src/data/` | balance, items, recipes, placeables, enemies, loot, attributes, sounds, nodes, controls, zones, gates, caches (contents of found chests), npcs (villagers and what they say), quests, shops, assets, palette |
 | `tools/` | Placeholder art (`npm run make:art`) and maps (`npm run make:map`, one file per zone in `tools/map/`) |
 | `tests/` | Run with `npm test` |
 
@@ -70,13 +74,19 @@
 - Weather is one repeating picture per kind. It lowers `context.sight`, which is how far enemies notice the player.
 - Each zone's base temperature and weather odds are in zones.json; everything else about them is in balance.json.
 - Being near a lit fire or a shelter comes from `session.nearStations()`, like crafting.
-- Items of category `quest` can't be discarded.
+- Items of category `quest` can't be discarded, and have no price.
+- Villagers are map points of type `npc`, named after an entry in npcs.json. Their order there is the order of rows in npcs.png.
+- Quest goals: `kill` counts from acceptance, `bring` is taken when finished, `open` reads gates and chests, so earlier deeds count. `hiddenBy` hides a quest once another has started.
+- Prices are `price` in items.json; merchants pay `shops.sellFactor` of it. A test fails if anything sells for more than 90% of the cheapest way to get it.
+- `exchange()` in inventoryRules is the one way to swap items for items: all or nothing.
+- Adding things to a finished map: use calls that need no random numbers, at the end of its file in `tools/map/`, so trees and rocks stay where saves expect them.
 - Maximums and bonuses always come from `playerStats()`, never straight from balance.json.
 - An enemy's aim locks `aimLockMs` before it strikes. That is what makes stepping aside work.
-- `SAVE_VERSION` is 4. `tests/fixtures/` holds saves made with the code of stages 2, 3 and 4, used to test the upgrades.
+- `SAVE_VERSION` is 5. `tests/fixtures/` holds saves made with the code of stages 2 to 5, used to test the upgrades.
 
 ## Known limits
-- House doors do not open and the village is empty until stage 6.
+- House doors do not open. The caves that the story points to come in stage 7.
+- A shop window shows at most 24 kinds of goods.
 - Someone who dies without a shelter wakes at the start point of the zone they died in.
 - Loot lying on the ground is not saved.
 

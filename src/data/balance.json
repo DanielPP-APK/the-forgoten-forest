@@ -63,6 +63,7 @@
     "rested": { "name": "Rested", "good": true, "seconds": 300, "expBonus": 0.1, "staminaBonus": 0.1 }
   },
   "sleep": { "wakeMinute": 360, "temperature": 50, "hunger": 25, "thirst": 30, "minimum": 5, "enemyDistance": 140, "fadeMs": 700 },
+  "shops": { "sellFactor": 0.25 },
   "stationReach": 44,
   "progression": {
     "levelCap": 30, "expBase": 50, "expPower": 1.5, "discoveryExp": 5,

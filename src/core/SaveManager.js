@@ -32,7 +32,9 @@ const migrations = {
     return state;
   },
   // Stage 5 replaced the test map with real zones, and added weather and temperature.
-  3: moveToForest
+  3: moveToForest,
+  // Stage 6 added quests and shops.
+  4: (state) => Object.assign(state, { quests: {}, trackedQuest: null, shops: {} })
 };
 
 function checksum(text) {
@@ -50,7 +52,11 @@ function isValid(state, { items, zones }) {
   const gear = (value) => value === null || Boolean(items[value]);
   const built = (value) =>
     items[value?.type]?.place && number(value.x) && number(value.y) && (!value.items || value.items.every(slot));
+  const quest = (value) => ['active', 'done'].includes(value?.status) && Array.isArray(value.counts) && value.counts.every(number);
+  const goods = (stock) => stock && Object.entries(stock).every(([id, qty]) => items[id] && number(qty));
+  const shop = (value) => number(value?.day) && number(value.gold) && goods(value.stock);
   return Boolean(
+    state?.quests && Object.values(state.quests).every(quest) && state.shops && Object.values(state.shops).every(shop) &&
     player && world && zones[player.zone] && place(player.x) && place(player.y) && number(player.gold) &&
       ['level', 'exp', 'points'].every((name) => number(player[name])) &&
       ['strength', 'agility', 'vitality', 'endurance'].every((name) => number(player.attributes?.[name])) &&
