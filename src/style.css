@@ -1,0 +1,27 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #0b0d12;
+}
+
+#game canvas {
+  position: absolute;
+  image-rendering: pixelated;
+}
+
+#message {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 3em;
+  padding: 0 1em;
+  text-align: center;
+  color: #e6dcc0;
+  font: 16px/1.5 monospace;
+}
+
+#message[hidden] {
+  display: none;
+}

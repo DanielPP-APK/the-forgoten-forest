@@ -1,0 +1,21 @@
+{
+  "sheets": {
+    "player": { "file": "assets/sprites/player.png", "frameWidth": 16, "frameHeight": 24 }
+  },
+  "images": {
+    "fx_shadow": "assets/sprites/fx_shadow.png",
+    "font_main_image": "assets/fonts/font_main.png"
+  },
+  "font": { "image": "font_main_image", "width": 6, "height": 10, "charsPerRow": 16 },
+  "animations": {
+    "player": {
+      "columns": 15,
+      "rows": ["down", "up", "right"],
+      "actions": {
+        "idle": { "from": 0, "count": 2, "fps": 2 },
+        "walk": { "from": 2, "count": 4, "fps": 7 },
+        "run": { "from": 6, "count": 4, "fps": 11 }
+      }
+    }
+  }
+}

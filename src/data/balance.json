@@ -1,0 +1,10 @@
+{
+  "player": {
+    "walkSpeed": 70,
+    "runSpeed": 115,
+    "body": { "width": 10, "height": 6 }
+  },
+  "camera": {
+    "followSpeed": 8
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "hint": "WASD or arrows: move    Shift: run",
+  "bindings": {
+    "up": ["W", "UP"],
+    "down": ["S", "DOWN"],
+    "left": ["A", "LEFT"],
+    "right": ["D", "RIGHT"],
+    "run": ["SHIFT"]
+  }
+}

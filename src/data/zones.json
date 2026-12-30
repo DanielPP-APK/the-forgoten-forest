@@ -1,0 +1,10 @@
+{
+  "start": "test",
+  "zones": {
+    "test": {
+      "name": "Test Clearing",
+      "map": { "key": "map_test", "file": "assets/maps/map_test.json" },
+      "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" }
+    }
+  }
+}
