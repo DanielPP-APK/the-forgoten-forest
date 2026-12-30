@@ -3,7 +3,22 @@ import { SAVE_VERSION } from './state.js';
 const PREFIX = 'forgotten-forest:';
 
 /** migrations[n] turns a version n state into version n + 1. */
-const migrations = {};
+const migrations = {
+  // Stage 3 added levels, attributes, weapons, status effects and enemies.
+  1: (state) => {
+    Object.assign(state.player, {
+      level: 1,
+      exp: 0,
+      points: 0,
+      attributes: { strength: 0, agility: 0, vitality: 0, endurance: 0 },
+      equipment: { main: null, off: null },
+      effects: {},
+      discovered: [...new Set(state.inventory.filter(Boolean).map(({ id }) => id))]
+    });
+    for (const zone of Object.values(state.world.zones)) zone.spawns = {};
+    return state;
+  }
+};
 
 function checksum(text) {
   let hash = 0x811c9dc5;
@@ -19,6 +34,9 @@ function isValid(state, { items, zones }) {
   const slot = (value) => value === null || (items[value?.id] && number(value.qty) && value.qty > 0);
   return Boolean(
     player && world && zones[player.zone] && place(player.x) && place(player.y) && number(player.gold) &&
+      ['level', 'exp', 'points'].every((name) => number(player[name])) &&
+      ['strength', 'agility', 'vitality', 'endurance'].every((name) => number(player.attributes?.[name])) &&
+      player.equipment && player.effects && Array.isArray(player.discovered) &&
       ['health', 'stamina', 'hunger', 'thirst'].every((name) => number(player.stats?.[name])) &&
       Array.isArray(inventory) && inventory.every(slot) && Array.isArray(quickSlots) &&
       number(state.playSeconds) && number(world.minutes) && Array.isArray(world.graves) &&

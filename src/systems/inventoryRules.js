@@ -66,3 +66,6 @@ export function rollYields(yields, random = Math.random) {
     .filter(({ chance = 1 }) => random() < chance)
     .map(({ id, min, max }) => ({ id, qty: min + Math.floor(random() * (max - min + 1)) }));
 }
+
+/** Can this be used from a quick slot? */
+export const isUsable = (item) => Boolean(item.use || item.restore || item.weapon);

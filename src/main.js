@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { initialView, installScaling } from './core/Scaling.js';
+import { initSound } from './core/sfx.js';
 import { showMessage } from './core/message.js';
 import { BootScene } from './scenes/BootScene.js';
 import { HudScene } from './scenes/HudScene.js';
@@ -30,7 +31,10 @@ try {
     // Later scenes draw on top of earlier ones.
     scene: [BootScene, TitleScene, ZoneScene, HudScene, MenuScene]
   });
-  game.events.once(Phaser.Core.Events.READY, () => installScaling(game));
+  game.events.once(Phaser.Core.Events.READY, () => {
+    installScaling(game);
+    initSound(game);
+  });
   if (import.meta.env.DEV) {
     window.game = game; // for debugging in the browser console
     import('./core/debug.js');

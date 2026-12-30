@@ -4,6 +4,8 @@ import { DEPTH } from '../config.js';
 import { EventBus, listen } from '../core/EventBus.js';
 import { AUTO } from '../core/saves.js';
 import { saveTo } from '../core/flow.js';
+import { playerStats } from '../core/playerStats.js';
+import { playSound } from '../core/sfx.js';
 import { giveItem, notice, session } from '../core/session.js';
 import { applyDeath } from './deathRules.js';
 
@@ -34,7 +36,8 @@ export class DeathSystem {
     if (session.dead) return;
     session.dead = true;
     this.player.die();
-    const result = applyDeath(this.state, items, balance.player.maxStats, balance.death);
+    playSound('die');
+    const result = applyDeath(this.state, items, playerStats().max, balance.death);
     saveTo(AUTO);
     this.scene.time.delayedCall(1500, () => EventBus.emit('menu:open', { panel: 'death', data: result }));
   }

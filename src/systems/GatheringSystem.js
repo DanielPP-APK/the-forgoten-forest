@@ -1,7 +1,9 @@
 import balance from '../data/balance.json';
 import nodes from '../data/nodes.json';
 import { EventBus, listen } from '../core/EventBus.js';
-import { giveItem, notice, session } from '../core/session.js';
+import { giveItem, noticeOnce, session } from '../core/session.js';
+import { playerStats } from '../core/playerStats.js';
+import { playSound } from '../core/sfx.js';
 import { zoneMemory } from '../core/state.js';
 import { rollYields } from './inventoryRules.js';
 import { restore, spendStamina } from './vitals.js';
@@ -66,23 +68,16 @@ export class GatheringSystem {
     const tile = this.nodeAt(x, y);
     const node = nodes[tile.properties.node];
     const { stats } = this.state.player;
-    if (node.restore && !restore({ ...stats }, node.restore, balance.player.maxStats)) {
-      this.refuse('You are not thirsty');
+    if (node.restore && !restore({ ...stats }, node.restore, playerStats().max)) {
+      noticeOnce('You are not thirsty');
       return;
     }
     if (!spendStamina(stats, node.stamina, balance.survival)) {
-      this.refuse('Too tired. Rest a moment.');
+      noticeOnce('Too tired. Rest a moment.');
       return;
     }
     this.player.face(x * 16 + 8, y * 16 + 8);
     this.player.act('gather', balance.gathering.swingMs, () => this.hit(x, y));
-  }
-
-  /** Say why nothing happens, without repeating it on every frame the key is held. */
-  refuse(text) {
-    if (this.scene.time.now < (this.quietUntil ?? 0)) return;
-    this.quietUntil = this.scene.time.now + 1500;
-    notice(text, 'warn');
   }
 
   hit(x, y) {
@@ -95,27 +90,18 @@ export class GatheringSystem {
 
     if (this.hits.key !== key) this.hits = { key, count: 0 };
     this.hits.count += 1;
-    this.shake(tile);
+    playSound('chop');
+    EventBus.emit('fx:hit', { x: x * 16 + 8, y: y * 16 + 8 });
     if (this.hits.count < node.hits) return;
 
     this.hits = { key: null, count: 0 };
-    if (node.restore) restore(this.state.player.stats, node.restore, balance.player.maxStats);
+    if (node.restore) restore(this.state.player.stats, node.restore, playerStats().max);
     for (const { id, qty } of rollYields(node.yields)) giveItem(id, qty);
     if (!node.endless) {
       this.memory[key] = Math.round(this.state.world.minutes + node.respawnHours * 60);
       this.deplete(tile);
     }
     EventBus.emit('resource:gathered', { type });
-  }
-
-  /** A puff of the tile itself, so each hit is felt. */
-  shake(tile) {
-    const frame = this.scene.add
-      .image(tile.x * 16 + 8, tile.y * 16 + 8, 'fx_hit')
-      .setDepth(this.player.depth + 1);
-    this.scene.tweens.add({
-      targets: frame, scale: 1.8, alpha: 0, duration: 180, onComplete: () => frame.destroy()
-    });
   }
 
   deplete(tile) {

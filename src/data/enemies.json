@@ -1,0 +1,33 @@
+{
+  "slime": {
+    "name": "Slime", "sheet": "enemy_slime", "behavior": "slime", "directions": 1,
+    "health": 20, "damage": 6, "armor": 0, "exp": 8, "windupMs": 600, "aimLockMs": 350,
+    "detect": 80, "lose": 160, "leash": 260, "speed": 95, "patrolSpeed": 40,
+    "radius": 6, "height": 10, "body": { "width": 10, "height": 6 },
+    "respawnHours": 12, "loot": "slime", "sound": "squelch",
+    "split": { "into": "slime_small", "count": 2 }
+  },
+  "slime_small": {
+    "name": "Slimelet", "sheet": "enemy_slime", "behavior": "slime", "directions": 1, "scale": 0.65,
+    "health": 10, "damage": 4, "armor": 0, "exp": 2, "windupMs": 600, "aimLockMs": 350,
+    "detect": 120, "lose": 160, "leash": 260, "speed": 105, "patrolSpeed": 45,
+    "radius": 4, "height": 7, "body": { "width": 10, "height": 6 },
+    "respawnHours": 12, "loot": "slime_small", "sound": "squelch"
+  },
+  "wolf": {
+    "name": "Wolf", "sheet": "enemy_wolf", "behavior": "wolf", "directions": 3,
+    "health": 30, "damage": 8, "armor": 0, "exp": 15, "windupMs": 450, "aimLockMs": 150,
+    "detect": 120, "lose": 220, "leash": 360, "speed": 100, "patrolSpeed": 35,
+    "radius": 8, "height": 14, "body": { "width": 14, "height": 7 },
+    "respawnHours": 24, "loot": "wolf", "sound": "growl",
+    "fearsFire": true, "bleedChance": 0.15
+  },
+  "boar": {
+    "name": "Wild Boar", "sheet": "enemy_boar", "behavior": "boar", "directions": 3,
+    "health": 45, "damage": 14, "armor": 5, "exp": 20, "windupMs": 700, "aimLockMs": 150,
+    "detect": 90, "lose": 200, "leash": 320, "speed": 65, "patrolSpeed": 30,
+    "radius": 9, "height": 14, "body": { "width": 14, "height": 8 },
+    "respawnHours": 24, "loot": "boar", "sound": "snort",
+    "fearsFire": true
+  }
+}

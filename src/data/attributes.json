@@ -1,0 +1,6 @@
+{
+  "strength": { "name": "Strength", "text": "+2% melee damage, +1% knockback", "perPoint": { "melee": 0.02, "knockback": 0.01 } },
+  "agility": { "name": "Agility", "text": "+2% bow, +0.4% crit, +0.3% speed", "perPoint": { "ranged": 0.02, "crit": 0.004, "speed": 0.003 } },
+  "vitality": { "name": "Vitality", "text": "+5 health, 1% shorter bleeding", "perPoint": { "health": 5, "resist": 0.01 } },
+  "endurance": { "name": "Endurance", "text": "+3 stamina, -1% hunger and thirst", "perPoint": { "stamina": 3, "thrift": 0.01 } }
+}

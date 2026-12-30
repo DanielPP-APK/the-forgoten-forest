@@ -1,10 +1,20 @@
 {
-  "wood": { "name": "Wood", "category": "resource", "stack": 50, "icon": 0, "description": "Dry branches. Burns well." },
-  "stone": { "name": "Stone", "category": "resource", "stack": 50, "icon": 1, "description": "A fist-sized rock." },
-  "fiber": { "name": "Plant Fiber", "category": "resource", "stack": 50, "icon": 2, "description": "Tough grass, good for binding." },
-  "flint": { "name": "Flint", "category": "resource", "stack": 50, "icon": 3, "description": "Sharp when split. It will be useful later." },
-  "berries": { "name": "Berries", "category": "food", "stack": 20, "icon": 4, "description": "Tart and juicy.", "restore": { "hunger": 6, "thirst": 3, "health": 1 } },
-  "mushroom": { "name": "Redcap", "category": "food", "stack": 20, "icon": 5, "description": "Safe to eat, whatever it looks like.", "restore": { "hunger": 10, "health": 4 } },
-  "torch": { "name": "Torch", "category": "tool", "stack": 10, "icon": 6, "description": "Lights your way for a while.", "use": "torch" },
-  "campfire": { "name": "Campfire", "category": "tool", "stack": 5, "icon": 7, "description": "Place it on open ground. Feed it wood to keep it burning.", "use": "campfire" }
+  "wood": {"name": "Wood", "category": "resource", "stack": 50, "icon": 0, "description": "Dry branches. Burns well."},
+  "stone": {"name": "Stone", "category": "resource", "stack": 50, "icon": 1, "description": "A fist-sized rock."},
+  "fiber": {"name": "Plant Fiber", "category": "resource", "stack": 50, "icon": 2, "description": "Tough grass, good for binding."},
+  "flint": {"name": "Flint", "category": "resource", "stack": 50, "icon": 3, "description": "Sharp when split. It will be useful later."},
+  "berries": {"name": "Berries", "category": "food", "stack": 20, "icon": 4, "description": "Tart and juicy.", "restore": {"hunger": 6, "thirst": 3, "health": 1}},
+  "mushroom": {"name": "Redcap", "category": "food", "stack": 20, "icon": 5, "description": "Safe to eat, whatever it looks like.", "restore": {"hunger": 10, "health": 4}},
+  "torch": {"name": "Torch", "category": "tool", "stack": 10, "icon": 6, "description": "Lights your way for a while.", "use": "torch"},
+  "campfire": {"name": "Campfire", "category": "tool", "stack": 5, "icon": 7, "description": "Place it on open ground. Feed it wood to keep it burning.", "use": "campfire"},
+  "bandage": {"name": "Bandage", "category": "tool", "stack": 10, "icon": 12, "description": "Stops bleeding and closes small wounds.", "restore": {"health": 20}, "cures": ["bleeding"]},
+  "club": {"name": "Wooden Club", "category": "weapon", "stack": 1, "icon": 8, "description": "Heavy at one end. Wide swings.", "weapon": {"hand": "main", "type": "melee", "damage": 8, "reach": 22, "arc": 130, "cooldownMs": 480, "stamina": 12, "knockback": 130}},
+  "spear": {"name": "Flint Spear", "category": "weapon", "stack": 1, "icon": 9, "description": "Keeps teeth at a distance.", "weapon": {"hand": "main", "type": "melee", "damage": 11, "reach": 34, "arc": 50, "cooldownMs": 560, "stamina": 12, "knockback": 100}},
+  "bow": {"name": "Hunting Bow", "category": "weapon", "stack": 1, "icon": 10, "description": "Right mouse button to shoot. Needs arrows.", "weapon": {"hand": "off", "type": "ranged", "damage": 10, "range": 230, "speed": 270, "cooldownMs": 750, "stamina": 8, "knockback": 70, "ammo": "arrow"}},
+  "arrow": {"name": "Arrow", "category": "ammo", "stack": 50, "icon": 11, "description": "Stone tipped and nearly straight."},
+  "meat": {"name": "Raw Meat", "category": "food", "stack": 20, "icon": 13, "description": "Chewy. It would be better cooked.", "restore": {"hunger": 12}},
+  "hide": {"name": "Hide", "category": "resource", "stack": 50, "icon": 14, "description": "Thick fur. It will make warm clothes later."},
+  "gel": {"name": "Slime Gel", "category": "resource", "stack": 50, "icon": 15, "description": "It wobbles when nobody moves it."},
+  "fang": {"name": "Wolf Fang", "category": "resource", "stack": 50, "icon": 16, "description": "Still sharp."},
+  "tusk": {"name": "Boar Tusk", "category": "resource", "stack": 50, "icon": 17, "description": "Curved and very hard."}
 }

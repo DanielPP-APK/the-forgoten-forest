@@ -1,30 +1,84 @@
 {
   "sheets": {
-    "player": { "file": "assets/sprites/player.png", "frameWidth": 16, "frameHeight": 24 },
-    "campfire": { "file": "assets/sprites/campfire.png", "frameWidth": 16, "frameHeight": 16 },
-    "items": { "file": "assets/sprites/items.png", "frameWidth": 16, "frameHeight": 16 }
+    "player": {"file": "assets/sprites/player.png", "frameWidth": 16, "frameHeight": 24},
+    "campfire": {"file": "assets/sprites/campfire.png", "frameWidth": 16, "frameHeight": 16},
+    "items": {"file": "assets/sprites/items.png", "frameWidth": 16, "frameHeight": 16},
+    "player_attack": {"file": "assets/sprites/player_attack.png", "frameWidth": 16, "frameHeight": 24},
+    "enemy_slime": {"file": "assets/sprites/enemy_slime.png", "frameWidth": 16, "frameHeight": 16},
+    "enemy_wolf": {"file": "assets/sprites/enemy_wolf.png", "frameWidth": 32, "frameHeight": 24},
+    "enemy_boar": {"file": "assets/sprites/enemy_boar.png", "frameWidth": 32, "frameHeight": 24}
   },
   "images": {
     "fx_shadow": "assets/sprites/fx_shadow.png",
     "fx_marker": "assets/sprites/fx_marker.png",
     "grave": "assets/sprites/grave.png",
-    "font_main_image": "assets/fonts/font_main.png"
+    "font_main_image": "assets/fonts/font_main.png",
+    "fx_arrow": "assets/sprites/fx_arrow.png"
   },
-  "font": { "image": "font_main_image", "width": 6, "height": 10, "charsPerRow": 16 },
+  "font": {
+    "image": "font_main_image",
+    "width": 6,
+    "height": 10,
+    "charsPerRow": 16
+  },
   "directional": {
     "player": {
       "columns": 15,
       "rows": ["down", "up", "right"],
       "actions": {
-        "idle": { "from": 0, "count": 2, "fps": 2 },
-        "walk": { "from": 2, "count": 4, "fps": 7 },
-        "run": { "from": 6, "count": 4, "fps": 11 },
-        "gather": { "from": 10, "count": 4, "fps": 9 }
+        "idle": {"from": 0, "count": 2, "fps": 2},
+        "walk": {"from": 2, "count": 4, "fps": 7},
+        "run": {"from": 6, "count": 4, "fps": 11},
+        "gather": {"from": 10, "count": 4, "fps": 9},
+        "hurt": {"from": 14, "count": 1, "fps": 1}
+      }
+    },
+    "player_attack": {
+      "columns": 4,
+      "rows": ["down", "up", "right"],
+      "actions": {
+        "swing": {"from": 0, "count": 4, "fps": 14, "loop": false}
+      }
+    },
+    "enemy_wolf": {
+      "columns": 10,
+      "rows": ["down", "up", "right"],
+      "actions": {
+        "idle": {"from": 0, "count": 2, "fps": 2},
+        "walk": {"from": 2, "count": 4, "fps": 9},
+        "windup": {"from": 6, "count": 1, "fps": 1},
+        "attack": {"from": 7, "count": 2, "fps": 10},
+        "hurt": {"from": 9, "count": 1, "fps": 1}
+      }
+    },
+    "enemy_boar": {
+      "columns": 10,
+      "rows": ["down", "up", "right"],
+      "actions": {
+        "idle": {"from": 0, "count": 2, "fps": 2},
+        "walk": {"from": 2, "count": 4, "fps": 9},
+        "windup": {"from": 6, "count": 1, "fps": 1},
+        "attack": {"from": 7, "count": 2, "fps": 10},
+        "hurt": {"from": 9, "count": 1, "fps": 1}
+      }
+    },
+    "enemy_slime": {
+      "columns": 10,
+      "rows": ["any"],
+      "actions": {
+        "idle": {"from": 0, "count": 2, "fps": 2},
+        "walk": {"from": 2, "count": 4, "fps": 9},
+        "windup": {"from": 6, "count": 1, "fps": 1},
+        "attack": {"from": 7, "count": 2, "fps": 10},
+        "hurt": {"from": 9, "count": 1, "fps": 1}
       }
     }
   },
   "animations": {
-    "player_die": { "sheet": "player", "from": 45, "count": 4, "fps": 5, "loop": false },
-    "campfire_lit": { "sheet": "campfire", "from": 0, "count": 4, "fps": 8, "loop": true }
+    "player_die": {"sheet": "player", "from": 45, "count": 4, "fps": 5, "loop": false},
+    "campfire_lit": {"sheet": "campfire", "from": 0, "count": 4, "fps": 8, "loop": true},
+    "enemy_wolf_die": {"sheet": "enemy_wolf", "from": 30, "count": 3, "fps": 7, "loop": false},
+    "enemy_boar_die": {"sheet": "enemy_boar", "from": 30, "count": 3, "fps": 7, "loop": false},
+    "enemy_slime_die": {"sheet": "enemy_slime", "from": 10, "count": 3, "fps": 8, "loop": false}
   }
 }

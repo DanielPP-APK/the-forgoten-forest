@@ -45,6 +45,17 @@ export function drawMarker() {
   return sheet;
 }
 
+/** Points right, so the game can turn it to any angle. */
+export function drawArrow() {
+  const sheet = new Canvas(12, 5);
+  sheet.rect(1, 2, 9, 1, 'wood_light');
+  sheet.rect(9, 1, 2, 3, 'stone_light');
+  sheet.set(11, 2, 'white');
+  sheet.rect(0, 1, 2, 1, 'bone');
+  sheet.rect(0, 3, 2, 1, 'bone');
+  return sheet;
+}
+
 /** 60 item icons, 10 across. The order matches "icon" in items.json. */
 export function drawItems() {
   const sheet = new Canvas(10 * 16, 6 * 16);
@@ -101,5 +112,56 @@ export function drawItems() {
   fire.rect(5, 6, 6, 5, 'ember');
   fire.rect(6, 3, 3, 8, 'flame');
   fire.rect(7, 8, 2, 3, 'gold');
+
+  // Weapons point to the upper right; the game turns them while swinging.
+  const club = at(8);
+  for (let i = 0; i < 11; i++) club.rect(2 + i, 13 - i, i > 5 ? 4 : 2, i > 5 ? 3 : 2, i > 5 ? 'wood' : 'bark');
+  for (let i = 6; i < 11; i++) club.set(2 + i, 13 - i, 'wood_light');
+
+  const spear = at(9);
+  for (let i = 0; i < 11; i++) spear.rect(1 + i, 13 - i, 2, 1, 'wood_light');
+  spear.rect(11, 2, 3, 3, 'stone_light');
+  spear.rect(13, 1, 2, 2, 'white');
+  spear.rect(9, 4, 2, 2, 'moss');
+
+  const bow = at(10);
+  for (const [x, y] of [[4, 2], [6, 2], [8, 3], [10, 4], [11, 6], [12, 8], [13, 10], [13, 11]]) bow.rect(x, y, 2, 2, 'wood');
+  for (let i = 0; i < 9; i++) bow.set(4 + i, 4 + i, 'bone');
+
+  const arrow = at(11);
+  for (let i = 0; i < 10; i++) arrow.rect(3 + i, 12 - i, 1, 1, 'wood_light');
+  arrow.rect(11, 2, 3, 3, 'stone_light');
+  arrow.rect(2, 11, 2, 3, 'bone');
+
+  const bandage = at(12);
+  bandage.rect(3, 5, 10, 7, 'bone');
+  bandage.rect(3, 10, 10, 2, 'fog');
+  bandage.rect(6, 7, 4, 2, 'blood');
+  bandage.rect(7, 6, 2, 4, 'blood');
+
+  const meat = at(13);
+  meat.rect(3, 5, 9, 7, 'blood');
+  meat.rect(4, 4, 7, 7, 'crimson');
+  meat.rect(6, 6, 3, 2, 'bone');
+  meat.rect(11, 10, 3, 2, 'white');
+
+  const hide = at(14);
+  hide.rect(3, 4, 10, 9, 'wood');
+  hide.rect(1, 3, 3, 3, 'wood');
+  hide.rect(12, 3, 3, 3, 'wood');
+  hide.rect(5, 6, 6, 5, 'wood_light');
+
+  const gel = at(15);
+  gel.rect(3, 7, 10, 6, 'moss');
+  gel.rect(5, 5, 6, 2, 'moss');
+  gel.rect(5, 6, 3, 2, 'moss_light');
+
+  const fang = at(16);
+  for (let i = 0; i < 9; i++) fang.rect(5 + Math.floor(i / 3), 3 + i, Math.max(1, 5 - Math.floor(i / 2)), 1, 'bone');
+  fang.rect(5, 2, 6, 2, 'fog');
+
+  const tusk = at(17);
+  for (const [x, y, w] of [[3, 11, 4], [5, 10, 4], [8, 8, 3], [10, 5, 3], [11, 3, 2]]) tusk.rect(x, y, w, 3, 'bone');
+  tusk.rect(3, 13, 3, 1, 'sand');
   return sheet;
 }

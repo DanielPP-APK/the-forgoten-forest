@@ -1,5 +1,6 @@
 import balance from '../data/balance.json';
 import { EventBus } from '../core/EventBus.js';
+import { playerStats } from '../core/playerStats.js';
 import { notice, session } from '../core/session.js';
 import { tickVitals } from './vitals.js';
 
@@ -23,7 +24,8 @@ export class SurvivalSystem {
 
   update(seconds) {
     if (session.dead) return;
-    tickVitals(this.stats, seconds, this.player.running, balance.player.maxStats, balance.survival);
+    const { max, thrift } = playerStats();
+    tickVitals(this.stats, seconds, this.player.running, max, balance.survival, thrift);
 
     for (const [name, texts] of Object.entries(WARNINGS)) {
       const level = this.levelOf(name);

@@ -1,0 +1,49 @@
+import balance from '../data/balance.json';
+import items from '../data/items.json';
+import loot from '../data/loot.json';
+import enemies from '../data/enemies.json';
+import { DEPTH } from '../config.js';
+import { listen } from '../core/EventBus.js';
+import { Pool } from '../core/Pool.js';
+import { playSound } from '../core/sfx.js';
+import { giveItem, session } from '../core/session.js';
+import { rollYields } from './inventoryRules.js';
+
+/** Drops loot on the ground and picks it up when the player walks over it. */
+export class LootSystem {
+  constructor({ scene, player }) {
+    this.player = player;
+    this.pool = new Pool(() => scene.add.image(0, 0, 'items', 0).setDepth(DEPTH.objects + 1).setScale(0.75));
+    listen(scene, 'enemy:died', ({ type, x, y }) => {
+      for (const { id, qty } of rollYields(loot[enemies[type].loot])) this.drop(id, qty, x, y);
+    });
+  }
+
+  drop(id, qty, x, y) {
+    const sprite = this.pool.take();
+    sprite.setFrame(items[id].icon).setVisible(true).setAlpha(1);
+    sprite.drop = {
+      id, qty, x: x + (Math.random() - 0.5) * 18, y: y - 4 + (Math.random() - 0.5) * 10,
+      age: 0, wait: 0.5
+    };
+  }
+
+  update(seconds) {
+    for (const sprite of [...this.pool.active]) {
+      const { drop } = sprite;
+      drop.age += seconds;
+      drop.wait -= seconds;
+      sprite.setPosition(drop.x, drop.y + Math.round(Math.sin(drop.age * 4)));
+      const near = Math.hypot(this.player.x - drop.x, this.player.y - drop.y) < balance.loot.pickupRadius;
+      if (near && drop.wait <= 0 && !session.dead) {
+        const left = giveItem(drop.id, drop.qty);
+        if (left < drop.qty) playSound('pickup');
+        drop.qty = left;
+        drop.wait = 3; // with a full bag, don't complain every frame
+      }
+      if (drop.qty > 0 && drop.age < balance.loot.lifeSeconds) continue;
+      sprite.setVisible(false);
+      this.pool.release(sprite);
+    }
+  }
+}

@@ -71,7 +71,7 @@ test('valid files with impossible contents are refused', () => {
 test('saves from a newer game are left alone', () => {
   const { map, saves, state } = setup();
   saves.save('1', state);
-  map.set(KEY, map.get(KEY).replace('"version":1', '"version":99'));
+  map.set(KEY, map.get(KEY).replace('"version":2', '"version":99'));
   assert.equal(saves.load('1').status, 'newer');
 });
 
@@ -86,4 +86,16 @@ test('blocked or full storage does not crash', () => {
   assert.equal(saves.load('1').status, 'empty');
   saves.remove('1');
   console.warn = warn;
+});
+
+test('a stage 2 save is upgraded and keeps its contents', () => {
+  const { map, saves } = setup();
+  map.set(KEY, fs.readFileSync(new URL('./fixtures/save-v1.json', import.meta.url), 'utf8').trim());
+  const { status, state } = saves.load('1');
+  assert.equal(status, 'ok');
+  assert.equal(state.player.level, 1);
+  assert.deepEqual(state.inventory[1], { id: 'wood', qty: 12 });
+  assert.ok(state.player.discovered.includes('wood'));
+  assert.deepEqual(state.world.zones.test.spawns, {});
+  assert.equal(state.world.zones.test.campfires.length, 1);
 });

@@ -2,7 +2,7 @@ import { Canvas } from './canvas.mjs';
 
 // Sheet layout, one row per direction (down, up, right), 16x24 frames:
 // idle 0-1, walk 2-5, run 6-9, gather 10-13, hurt 14. Row 4 holds die 0-3.
-// Hurt stays empty until stage 3.
+// Attack poses are a sheet of their own: player_attack, 4 frames per direction.
 const COLUMNS = 15;
 const ROWS = 4;
 
@@ -82,6 +82,10 @@ export function drawPlayer() {
     });
   });
 
+  ['down', 'up', 'right'].forEach((side, row) => {
+    drawBody(sheet.cell(14 * 16, row * 24, 16, 24), side, { left: 1, right: 0, bob: 2, lean: side === 'right' ? -1 : 0 });
+  });
+
   // Die: sink to the ground until only the cloak is left.
   [0, 5, 10].forEach((bob, i) => {
     drawBody(sheet.cell(i * 16, 72, 16, 23), 'down', { left: 4, right: 4, bob });
@@ -92,6 +96,25 @@ export function drawPlayer() {
   fallen.rect(10, 16, 5, 6, 'grass_dark');
   fallen.rect(1, 22, 14, 1, 'forest_dark');
 
+  return sheet;
+}
+
+/** Wind up, swing, follow through, settle. The weapon itself is drawn by the game. */
+export function drawPlayerAttack() {
+  const sheet = new Canvas(4 * 16, 3 * 24);
+  const poses = [
+    { left: 0, right: 0, bob: 1, lean: -1, hand: [3, 9] },
+    { left: 0, right: 1, bob: 0, lean: 1, hand: [13, 11] },
+    { left: 0, right: 2, bob: 1, lean: 1, hand: [13, 14] },
+    { left: 0, right: 0, bob: 1, lean: 0, hand: [12, 15] }
+  ];
+  ['down', 'up', 'right'].forEach((side, row) => {
+    poses.forEach(({ hand: [x, y], ...pose }, i) => {
+      const cell = sheet.cell(i * 16, row * 24, 16, 24);
+      drawBody(cell, side, side === 'right' ? pose : { ...pose, lean: 0 });
+      cell.rect(x, y, 2, 2, 'skin');
+    });
+  });
   return sheet;
 }
 

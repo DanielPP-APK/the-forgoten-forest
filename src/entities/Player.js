@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import balance from '../data/balance.json';
 import { DEPTH } from '../config.js';
+import { playerStats } from '../core/playerStats.js';
 import { session } from '../core/session.js';
 import { facingFor, velocityFor } from '../systems/movement.js';
 
@@ -16,7 +17,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.saved = saved;
     this.facing = saved.facing;
     this.running = false;
-    this.action = null; // { name, left, done }
+    this.action = null; // { name, left, done, moveFactor }
+    this.knock = { x: 0, y: 0, left: 0 };
     this.setOrigin(0.5, 1).setDepth(DEPTH.entities);
     this.body.setSize(body.width, body.height, false);
     this.body.setOffset((this.width - body.width) / 2, this.height - body.height);
@@ -36,25 +38,38 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (session.dead) return;
     if (this.action) {
       this.action.left -= deltaMs;
-      if (this.action.left > 0) return;
-      const { done } = this.action;
-      this.action = null;
-      done();
+      if (this.action.left <= 0) {
+        const { done } = this.action;
+        this.action = null;
+        done?.();
+      }
+    }
+    if (this.knock.left > 0) {
+      this.knock.left -= deltaMs / 1000;
+      this.setVelocity(this.knock.x, this.knock.y);
+      return;
+    }
+
+    const { speed } = playerStats();
+    if (this.action) {
+      const slow = velocityFor(input.direction(), walkSpeed * (1 + speed) * this.action.moveFactor);
+      this.setVelocity(slow.x, slow.y);
+      return;
     }
 
     const direction = input.direction();
     const moving = direction.x !== 0 || direction.y !== 0;
     this.running = moving && input.isDown('run') && !this.saved.stats.exhausted;
-    const velocity = velocityFor(direction, this.running ? runSpeed : walkSpeed);
+    const velocity = velocityFor(direction, (this.running ? runSpeed : walkSpeed) * (1 + speed));
 
     this.setVelocity(velocity.x, velocity.y);
     this.facing = facingFor(direction, this.facing);
     this.animate(!moving ? 'idle' : this.running ? 'run' : 'walk');
   }
 
-  /** Stand still and do something for a while, then call `done`. */
-  act(name, duration, done) {
-    this.action = { name, left: duration, done };
+  /** Do something for a while, then call `done`. A moveFactor above 0 allows slow walking. */
+  act(name, duration, done = null, moveFactor = 0) {
+    this.action = { name, left: duration, done, moveFactor };
     this.running = false;
     this.setVelocity(0, 0);
     this.anims.stop();
@@ -68,10 +83,17 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     else this.facing = dy > 0 ? 'down' : 'up';
   }
 
+  /** Pushed back by a blow. Interrupts gathering, but not a swing already under way. */
+  stagger(angle, force) {
+    if (this.action?.moveFactor === 0) this.action = null;
+    this.knock = { x: Math.cos(angle) * force, y: Math.sin(angle) * force, left: 0.12 };
+    if (!this.action) this.animate('hurt');
+  }
+
   die() {
     this.action = null;
     this.running = false;
-    this.setVelocity(0, 0);
+    this.setVelocity(0, 0).setAlpha(1).clearTint();
     this.play('player_die');
   }
 

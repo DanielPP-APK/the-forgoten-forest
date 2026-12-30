@@ -1,4 +1,9 @@
 {
   "campfire": { "output": { "id": "campfire", "qty": 1 }, "needs": { "wood": 5, "stone": 3 } },
-  "torch": { "output": { "id": "torch", "qty": 1 }, "needs": { "wood": 1, "fiber": 2 } }
+  "torch": { "output": { "id": "torch", "qty": 1 }, "needs": { "wood": 1, "fiber": 2 } },
+  "club": { "output": { "id": "club", "qty": 1 }, "needs": { "wood": 4, "fiber": 2 } },
+  "spear": { "output": { "id": "spear", "qty": 1 }, "needs": { "wood": 3, "flint": 2, "fiber": 3 } },
+  "bow": { "output": { "id": "bow", "qty": 1 }, "needs": { "wood": 4, "fiber": 5 } },
+  "arrow": { "output": { "id": "arrow", "qty": 6 }, "needs": { "wood": 2, "stone": 1, "fiber": 1 } },
+  "bandage": { "output": { "id": "bandage", "qty": 1 }, "needs": { "fiber": 4 } }
 }

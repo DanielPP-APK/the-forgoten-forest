@@ -1,6 +1,6 @@
 import { addItem } from '../systems/inventoryRules.js';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 /** A new game. The result is plain data, because it is exactly what gets saved. */
 export function createState(balance, items, startZone) {
@@ -14,6 +14,13 @@ export function createState(balance, items, startZone) {
       y: null,
       facing: 'down',
       gold: 0,
+      level: 1,
+      exp: 0,
+      points: 0,
+      attributes: { strength: 0, agility: 0, vitality: 0, endurance: 0 },
+      equipment: { main: null, off: null }, // item ids; the items stay in the bag
+      effects: {}, // name: seconds left
+      discovered: [], // item ids found so far
       stats: { ...balance.player.startStats, staminaDelay: 0, exhausted: false }
     },
     inventory,
@@ -24,5 +31,5 @@ export function createState(balance, items, startZone) {
 
 /** Per-zone memory, created the first time it is needed. */
 export function zoneMemory(state, zoneId) {
-  return (state.world.zones[zoneId] ??= { nodes: {}, campfires: [] });
+  return (state.world.zones[zoneId] ??= { nodes: {}, campfires: [], spawns: {} });
 }

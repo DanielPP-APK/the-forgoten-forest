@@ -1,6 +1,7 @@
 import balance from '../data/balance.json';
 import { EventBus } from '../core/EventBus.js';
 import { notice } from '../core/session.js';
+import { playSound } from '../core/sfx.js';
 import { dayOf, phaseAt } from './clockRules.js';
 
 const MESSAGES = {
@@ -26,6 +27,7 @@ export class ClockSystem {
     this.phase = phase;
     if (phase === 'day') notice(`Day ${dayOf(state.world.minutes)}`, 'good');
     else notice(...MESSAGES[phase]);
+    if (phase === 'dusk') playSound('dusk');
     EventBus.emit('time:phase', { phase });
   }
 }

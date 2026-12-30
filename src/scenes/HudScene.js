@@ -4,9 +4,11 @@ import items from '../data/items.json';
 import zones from '../data/zones.json';
 import { keyLabel } from '../core/bindings.js';
 import { listen } from '../core/EventBus.js';
+import { playerStats } from '../core/playerStats.js';
 import { session } from '../core/session.js';
 import { dayOf, timeText } from '../systems/clockRules.js';
 import { countItem } from '../systems/inventoryRules.js';
+import { expToNext } from '../systems/progressionRules.js';
 import { TONES, addText, color } from '../ui/theme.js';
 
 const MARGIN = 6;
@@ -34,6 +36,7 @@ export class HudScene extends Phaser.Scene {
     this.prompt = addText(this, 0, 0, '', 'white').setOrigin(0.5, 1);
     this.slots = state.quickSlots.map((_, i) => this.createSlot(i));
     this.notices = [];
+    this.createExp();
 
     this.layout();
     this.scale.on('resize', this.layout, this);
@@ -58,6 +61,7 @@ export class HudScene extends Phaser.Scene {
     const [bag, craft, use] = ['inventory', 'crafting', 'interact'].map(keyLabel);
     this.addNotice({ text: 'WASD to move, Shift to run', tone: 'info', stay: 14000 });
     this.addNotice({ text: `Hold ${use} to gather or drink`, tone: 'info', stay: 14000 });
+    this.addNotice({ text: 'Click to attack toward the cursor', tone: 'info', stay: 14000 });
     this.addNotice({ text: `${bag} opens your bag, ${craft} is crafting`, tone: 'info', stay: 14000 });
   }
 
@@ -67,7 +71,14 @@ export class HudScene extends Phaser.Scene {
     this.add.rectangle(x + 34, y, BAR_WIDTH, 7, color('slate_dark')).setOrigin(0);
     const bar = this.add.rectangle(x + 34, y, BAR_WIDTH, 7, color(fill)).setOrigin(0);
     const value = addText(this, x + 119, y, '', 'bone');
-    return { stat, bar, value, max: balance.player.maxStats[stat] };
+    return { stat, bar, value };
+  }
+
+  createExp() {
+    this.level = addText(this, 0, 0, '', 'gold');
+    this.points = addText(this, 0, 0, '', 'gold');
+    this.expBack = this.add.rectangle(0, 0, 82, 5, color('black')).setOrigin(0);
+    this.expBar = this.add.rectangle(0, 0, 80, 3, color('gold')).setOrigin(0);
   }
 
   createSlot(i) {
@@ -88,6 +99,10 @@ export class HudScene extends Phaser.Scene {
     this.fps.setPosition(width - MARGIN, MARGIN);
     this.title.setPosition(middle, 40);
     this.prompt.setPosition(middle, height - 40);
+    this.level.setPosition(MARGIN, height - 22);
+    this.points.setPosition(MARGIN, height - 34);
+    this.expBack.setPosition(MARGIN, height - 11);
+    this.expBar.setPosition(MARGIN + 1, height - 10);
     this.slots.forEach(({ frame, icon, number, count }, i) => {
       const x = middle - this.slots.length * 13 + i * 26;
       const y = height - 30;
@@ -99,30 +114,40 @@ export class HudScene extends Phaser.Scene {
   }
 
   drawSlots() {
-    const { quickSlots, inventory } = session.state;
-    this.slots.forEach(({ icon, count }, i) => {
+    const { quickSlots, inventory, player } = session.state;
+    const held = Object.values(player.equipment);
+    this.slots.forEach(({ frame, icon, count }, i) => {
       const id = quickSlots[i];
       const amount = id ? countItem(inventory, id) : 0;
       icon.setVisible(Boolean(id)).setAlpha(amount > 0 ? 1 : 0.35);
       if (id) icon.setFrame(items[id].icon);
-      count.setText(id ? String(amount) : '');
+      // A bow shows its arrows, other weapons need no number.
+      const { weapon } = items[id] ?? {};
+      const shown = weapon?.ammo ? countItem(inventory, weapon.ammo) : amount;
+      count.setText(id && (!weapon || weapon.ammo) ? String(shown) : '');
+      frame.setStrokeStyle(1, color(id && held.includes(id) && amount > 0 ? 'gold' : 'stone'));
     });
   }
 
   update(time) {
     const { state } = session;
     if (!state) return;
-    const { stats } = state.player;
-    for (const { stat, bar, value, max } of this.bars) {
+    const { stats, level, exp, points } = state.player;
+    const { max } = playerStats();
+    for (const { stat, bar, value } of this.bars) {
       // After death the state already holds the next life, so show an empty health bar.
       const shown = stat === 'health' && session.dead ? 0 : stats[stat];
-      bar.width = Math.ceil((shown / max) * BAR_WIDTH);
+      bar.width = Math.ceil((shown / max[stat]) * BAR_WIDTH);
       const low = shown < balance.survival.warnBelow && stat !== 'stamina';
       bar.setAlpha(low && Math.floor(time / 300) % 2 === 0 ? 0.4 : 1);
       const text = String(Math.ceil(shown));
       if (value.text !== text) value.setText(text);
     }
-    const effects = [];
+    this.setText(this.level, `Lv ${level}`);
+    this.setText(this.points, points > 0 ? `[${keyLabel('character')}] ${points} points` : '');
+    const progress = level >= balance.progression.levelCap ? 1 : exp / expToNext(level, balance.progression);
+    this.expBar.width = Math.floor(progress * 80);
+    const effects = Object.keys(state.player.effects).map((name) => balance.effects[name].name);
     if (stats.hunger === 0) effects.push('Starving');
     if (stats.thirst === 0) effects.push('Dehydrated');
     if (stats.exhausted) effects.push('Exhausted');

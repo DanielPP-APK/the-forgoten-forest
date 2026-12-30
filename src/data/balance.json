@@ -33,5 +33,23 @@
   "gathering": { "swingMs": 450, "reach": 16 },
   "inventory": { "slots": 24, "quickSlots": 6 },
   "death": { "goldLoss": 0.1, "minHunger": 50, "minThirst": 50, "maxGraves": 3 },
+  "combat": {
+    "armorConstant": 50,
+    "spread": 0.1,
+    "critMultiplier": 1.5,
+    "critChance": 0.05,
+    "critCap": 0.4,
+    "invulnerableSeconds": 0.6,
+    "playerKnockback": 150,
+    "attackMoveFactor": 0.45,
+    "fists": { "hand": "main", "type": "melee", "damage": 3, "reach": 16, "arc": 100, "cooldownMs": 380, "stamina": 6, "knockback": 70 }
+  },
+  "effects": { "bleeding": { "name": "Bleeding", "damagePerSecond": 2, "seconds": 6 } },
+  "progression": {
+    "levelCap": 30, "expBase": 50, "expPower": 1.5, "discoveryExp": 5,
+    "pointsPerLevel": 2, "attributeCap": 30
+  },
+  "enemies": { "maxActive": 25, "spawnDistance": 150, "fireSafety": 0.62 },
+  "loot": { "pickupRadius": 16, "lifeSeconds": 300 },
   "autosaveSeconds": 180
 }

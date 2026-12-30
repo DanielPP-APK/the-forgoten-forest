@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { actionsFor } from '../core/bindings.js';
 import { EventBus } from '../core/EventBus.js';
 import { session } from '../core/session.js';
+import { CharacterPanel } from '../ui/panels/CharacterPanel.js';
 import { CraftingPanel } from '../ui/panels/CraftingPanel.js';
 import { InventoryPanel } from '../ui/panels/InventoryPanel.js';
 import { ConfirmPanel, DeathPanel, PausePanel, SavesPanel, TitlePanel } from '../ui/panels/system.js';
@@ -14,9 +15,10 @@ const PANELS = {
   confirm: ConfirmPanel,
   death: DeathPanel,
   inventory: InventoryPanel,
-  crafting: CraftingPanel
+  crafting: CraftingPanel,
+  character: CharacterPanel
 };
-const OPENERS = { inventory: 'inventory', crafting: 'crafting', cancel: 'pause' };
+const OPENERS = { inventory: 'inventory', crafting: 'crafting', character: 'character', cancel: 'pause' };
 const MOVES = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 /** Always running, above everything. Shows a stack of panels and pauses the world under them. */
@@ -30,7 +32,7 @@ export class MenuScene extends Phaser.Scene {
     this.shade = this.add.rectangle(0, 0, 1, 1, color('black'), 0.55).setOrigin(0).setVisible(false);
     this.input.mouse.disableContextMenu();
     this.input.on('pointermove', (pointer) => {
-      this.input.setDefaultCursor(this.top?.hover(pointer) ? 'pointer' : 'default');
+      this.input.setDefaultCursor(!this.top ? 'crosshair' : this.top.hover(pointer) ? 'pointer' : 'default');
     });
     this.input.on('pointerdown', (pointer) => this.top?.click(pointer));
     this.input.keyboard.on('keydown', (event) => this.onKey(event));

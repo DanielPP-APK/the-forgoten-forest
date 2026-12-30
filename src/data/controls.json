@@ -9,6 +9,7 @@
     "confirm": ["ENTER"],
     "inventory": ["I"],
     "crafting": ["K"],
+    "character": ["C"],
     "cancel": ["ESC"],
     "slot1": ["ONE"],
     "slot2": ["TWO"],

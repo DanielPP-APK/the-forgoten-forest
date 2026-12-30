@@ -1,7 +1,8 @@
 import items from '../../data/items.json';
 import recipes from '../../data/recipes.json';
 import { EventBus } from '../../core/EventBus.js';
-import { notice, session } from '../../core/session.js';
+import { playSound } from '../../core/sfx.js';
+import { assignQuickSlot, notice, session } from '../../core/session.js';
 import { canCraft, countItem, craft } from '../../systems/inventoryRules.js';
 import { Panel } from '../Panel.js';
 
@@ -13,7 +14,7 @@ export class CraftingPanel extends Panel {
 
   build() {
     const { inventory } = session.state;
-    this.window(400, 170, 'Crafting');
+    this.window(400, Math.max(170, 34 + LIST.length * 24), 'Crafting');
     LIST.forEach((recipe, i) => {
       const y = 27 + i * 24;
       const ready = canCraft(inventory, recipe);
@@ -37,7 +38,7 @@ export class CraftingPanel extends Panel {
     const item = items[output.id];
     this.box(178, 27, 210, 130, 'black', 'stone_dark');
     this.icon(186, 34, item.icon);
-    this.text(208, 38, item.name, 'gold');
+    this.text(208, 38, output.qty > 1 ? `${item.name} x${output.qty}` : item.name, 'gold');
     this.text(186, 56, item.description, 'bone', 194);
     Object.entries(needs).forEach(([id, qty], i) => {
       const have = countItem(inventory, id);
@@ -54,10 +55,10 @@ export class CraftingPanel extends Panel {
     if (result === 'missing') notice('You lack the materials', 'warn');
     if (result === 'full') notice('Your bag is full', 'warn');
     if (result === 'ok') {
-      const { quickSlots } = session.state;
-      const free = quickSlots.indexOf(null);
-      if (free >= 0 && !quickSlots.includes(recipe.output.id)) quickSlots[free] = recipe.output.id;
+      assignQuickSlot(recipe.output.id);
+      playSound('craft');
       notice(`Made: ${name}`, 'good');
+      EventBus.emit('item:gained', { id: recipe.output.id });
       EventBus.emit('inventory:changed');
     }
     this.redraw();

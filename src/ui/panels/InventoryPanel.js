@@ -1,7 +1,7 @@
 import items from '../../data/items.json';
 import { EventBus } from '../../core/EventBus.js';
 import { session } from '../../core/session.js';
-import { sortSlots } from '../../systems/inventoryRules.js';
+import { countItem, isUsable, sortSlots } from '../../systems/inventoryRules.js';
 import { Panel } from '../Panel.js';
 
 const COLUMNS = 6;
@@ -14,7 +14,8 @@ export class InventoryPanel extends Panel {
   discarding = false;
 
   build() {
-    const { inventory, quickSlots } = session.state;
+    const { inventory, quickSlots, player } = session.state;
+    const held = Object.values(player.equipment);
     const used = inventory.filter(Boolean).length;
     this.window(400, 170, `Bag ${used}/${inventory.length}`);
 
@@ -26,6 +27,7 @@ export class InventoryPanel extends Panel {
         this.icon(x + 3, y + 2, items[slot.id].icon);
         const count = String(slot.qty);
         if (slot.qty > 1) this.text(x + 22 - count.length * 6, y + 13, count, 'white');
+        if (held.includes(slot.id)) this.text(x + 2, y + 13, 'E', 'moss_light');
         const quick = quickSlots.indexOf(slot.id);
         if (quick >= 0) this.text(x + 2, y + 1, String(quick + 1), 'gold');
       }
@@ -72,16 +74,22 @@ export class InventoryPanel extends Panel {
       const effects = Object.entries(item.restore).map(([name, amount]) => `${NAMES[name]} +${amount}`);
       this.text(186, 88, effects.join('  '), 'moss_light');
     }
-    const usable = Boolean(item.use || item.restore);
+    if (item.weapon) {
+      const { damage, hand } = item.weapon;
+      this.text(186, 88, `Damage ${damage}   ${hand === 'main' ? 'Left' : 'Right'} mouse button`, 'moss_light');
+    }
+    const usable = isUsable(item);
+    const held = Object.values(session.state.player.equipment).includes(slot.id);
+    const verb = !item.weapon ? 'Use' : held ? 'Put away' : 'Equip';
     if (usable) this.text(186, 108, 'Keys 1-6: set quick slot', 'stone_light');
-    this.button(186, 132, 90, 'Use', () => this.use(), usable);
+    this.button(186, 132, 90, verb, () => this.use(), usable);
     this.button(290, 132, 90, this.discarding ? 'Sure?' : 'Discard', () => this.discard());
   }
 
   use() {
     const slot = session.state.inventory[this.selected];
     const item = slot && items[slot.id];
-    if (!item?.use && !item?.restore) return;
+    if (!item || !isUsable(item)) return;
     // Fires need a place in the world, so go back to it.
     if (item.use === 'campfire') this.menu.close();
     EventBus.emit('item:use', { id: slot.id });
@@ -89,7 +97,12 @@ export class InventoryPanel extends Panel {
 
   discard() {
     if (this.discarding) {
-      session.state.inventory[this.selected] = null;
+      const { inventory, player } = session.state;
+      const { id } = inventory[this.selected];
+      inventory[this.selected] = null;
+      for (const [hand, held] of Object.entries(player.equipment)) {
+        if (held === id && countItem(inventory, id) === 0) player.equipment[hand] = null;
+      }
       EventBus.emit('inventory:changed');
     }
     this.discarding = !this.discarding;
@@ -99,7 +112,7 @@ export class InventoryPanel extends Panel {
   key(action) {
     if (!action.startsWith('slot')) return;
     const slot = session.state.inventory[this.selected];
-    if (!slot || !(items[slot.id].use || items[slot.id].restore)) return;
+    if (!slot || !isUsable(items[slot.id])) return;
     const { quickSlots } = session.state;
     const target = Number(action.slice(4)) - 1;
     const current = quickSlots.indexOf(slot.id);

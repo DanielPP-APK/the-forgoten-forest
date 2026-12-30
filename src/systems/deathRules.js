@@ -26,6 +26,7 @@ export function applyDeath(state, items, max, rules) {
     staminaDelay: 0,
     exhausted: false
   });
+  player.effects = {};
   world.torchUntil = 0;
   if (world.respawn) Object.assign(player, world.respawn);
   else Object.assign(player, { x: null, y: null }); // the zone's own start point

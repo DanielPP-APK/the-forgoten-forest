@@ -7,6 +7,18 @@ const WIDTH = 64;
 const HEIGHT = 40;
 const SPAWN = { x: 14, y: 21 };
 
+// Spawn points. Easy ones near the start, wolves far to the east, and a pack that hunts at night.
+const ENEMIES = [
+  { enemy: 'slime', count: 1, x: 27, y: 23 },
+  { enemy: 'slime', count: 2, x: 35, y: 29 },
+  { enemy: 'slime', count: 1, x: 12, y: 33 },
+  { enemy: 'boar', count: 1, x: 42, y: 9 },
+  { enemy: 'boar', count: 1, x: 25, y: 34 },
+  { enemy: 'wolf', count: 2, x: 56, y: 17 },
+  { enemy: 'wolf', count: 1, x: 56, y: 33 },
+  { enemy: 'wolf', count: 2, x: 27, y: 18, night: true }
+];
+
 const random = makeRandom(77);
 const pick = (first, count) => first + Math.floor(random() * count);
 const index = (x, y) => y * WIDTH + x;
@@ -106,7 +118,7 @@ const map = {
   type: 'map', version: '1.10', tiledversion: '1.10.2', compressionlevel: -1,
   orientation: 'orthogonal', renderorder: 'right-down', infinite: false,
   width: WIDTH, height: HEIGHT, tilewidth: 16, tileheight: 16,
-  nextlayerid: 6, nextobjectid: 2,
+  nextlayerid: 6, nextobjectid: 2 + ENEMIES.length,
   layers: [
     ...tileLayers,
     {
@@ -115,7 +127,15 @@ const map = {
       objects: [{
         id: 1, name: 'spawn', type: 'spawn', point: true, visible: true, rotation: 0,
         x: SPAWN.x * 16 + 8, y: SPAWN.y * 16 + 8, width: 0, height: 0
-      }]
+      }, ...ENEMIES.map(({ enemy, count, night, x, y }, i) => ({
+        id: i + 2, name: night ? `${enemy} (night)` : enemy, type: 'enemies', point: true, visible: true,
+        rotation: 0, x: x * 16 + 8, y: y * 16 + 8, width: 0, height: 0,
+        properties: [
+          { name: 'count', type: 'int', value: count },
+          { name: 'enemy', type: 'string', value: enemy },
+          { name: 'night', type: 'bool', value: Boolean(night) }
+        ]
+      }))]
     }
   ],
   tilesets: [{

@@ -4,12 +4,17 @@ import controls from '../data/controls.json';
 /** Turns physical keys into named actions, so game code never mentions a specific key. */
 export class Input {
   constructor(scene, bindings = controls.bindings) {
+    this.scene = scene;
     this.keys = {};
+    this.mouseReady = false; // a click that closed a menu must not also swing a weapon
     for (const [action, codes] of Object.entries(bindings)) {
       this.keys[action] = codes.map((code) => scene.input.keyboard.addKey(code));
     }
     // Releases that happen while a menu is open never arrive, so forget held keys.
-    const forget = () => scene.input.keyboard.resetKeys();
+    const forget = () => {
+      scene.input.keyboard.resetKeys();
+      this.mouseReady = false;
+    };
     const { RESUME, SHUTDOWN } = Phaser.Scenes.Events;
     scene.events.on(RESUME, forget);
     scene.events.once(SHUTDOWN, () => scene.events.off(RESUME, forget));
@@ -22,6 +27,21 @@ export class Input {
   /** True once per press. */
   justPressed(action) {
     return this.keys[action].filter((key) => Phaser.Input.Keyboard.JustDown(key)).length > 0;
+  }
+
+  /** Is a mouse button held? Button is "left" or "right". */
+  mouse(button) {
+    const pointer = this.scene.input.activePointer;
+    const left = pointer.leftButtonDown();
+    const right = pointer.rightButtonDown();
+    if (!left && !right) this.mouseReady = true;
+    return this.mouseReady && (button === 'left' ? left : right);
+  }
+
+  /** The point in the world under the mouse. */
+  aim() {
+    const { activePointer } = this.scene.input;
+    return this.scene.cameras.main.getWorldPoint(activePointer.x, activePointer.y);
   }
 
   /** Raw direction, each axis -1, 0 or 1. Opposite keys cancel out. */

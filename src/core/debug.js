@@ -1,4 +1,5 @@
 // Testing shortcuts for the browser console. Only loaded by `npm run dev`.
+import { EventBus } from './EventBus.js';
 import { giveItem, session } from './session.js';
 
 window.debug = {
@@ -12,5 +13,7 @@ window.debug = {
   },
   /** debug.give('wood', 10) */
   give: (id, qty = 1) => giveItem(id, qty),
+  /** debug.exp(200) */
+  exp: (amount) => EventBus.emit('exp:gained', { amount }),
   state: () => session.state
 };

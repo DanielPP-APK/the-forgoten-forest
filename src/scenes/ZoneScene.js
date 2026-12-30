@@ -11,17 +11,25 @@ import { Player } from '../entities/Player.js';
 import { AutosaveSystem } from '../systems/AutosaveSystem.js';
 import { CampfireSystem } from '../systems/CampfireSystem.js';
 import { ClockSystem } from '../systems/ClockSystem.js';
+import { CombatSystem } from '../systems/CombatSystem.js';
 import { DeathSystem } from '../systems/DeathSystem.js';
+import { EffectsSystem } from '../systems/EffectsSystem.js';
+import { EnemySystem } from '../systems/EnemySystem.js';
+import { FxSystem } from '../systems/FxSystem.js';
 import { GatheringSystem } from '../systems/GatheringSystem.js';
 import { InteractionSystem } from '../systems/InteractionSystem.js';
 import { ItemUseSystem } from '../systems/ItemUseSystem.js';
 import { LightingSystem } from '../systems/LightingSystem.js';
+import { LootSystem } from '../systems/LootSystem.js';
+import { ProgressionSystem } from '../systems/ProgressionSystem.js';
+import { ProjectileSystem } from '../systems/ProjectileSystem.js';
 import { SurvivalSystem } from '../systems/SurvivalSystem.js';
 
 const LAYERS = ['ground', 'detail', 'solid', 'above'];
 const SYSTEMS = [
-  ClockSystem, SurvivalSystem, GatheringSystem, CampfireSystem, DeathSystem,
-  InteractionSystem, ItemUseSystem, AutosaveSystem
+  ClockSystem, EffectsSystem, SurvivalSystem, GatheringSystem, CampfireSystem, DeathSystem,
+  InteractionSystem, ItemUseSystem, EnemySystem, CombatSystem, ProjectileSystem, LootSystem,
+  ProgressionSystem, FxSystem, AutosaveSystem
 ];
 
 /** Runs any zone. The zone's map and tileset load on entry, not at startup. */
@@ -65,7 +73,9 @@ export class ZoneScene extends Phaser.Scene {
       scene: this, state, zoneId: this.zoneId, map, layers,
       player: this.player, controls: this.controls,
       providers: [], // functions that list nearby things to interact with
-      lights: new Set() // { x, y, radius, flicker, glow, dim }
+      lights: new Set(), // { x, y, radius, flicker, glow, dim }
+      enemies: new Set(), // replaced by EnemySystem
+      inCombat: () => false
     };
     this.systems = SYSTEMS.map((System) => new System(context));
     this.lighting = new LightingSystem(context);
@@ -107,6 +117,7 @@ export class ZoneScene extends Phaser.Scene {
 
   afterPhysics(_time, delta) {
     this.player.afterPhysics();
+    for (const system of this.systems) system.afterPhysics?.();
     this.rig.update(delta);
     this.lighting.afterCamera();
   }
