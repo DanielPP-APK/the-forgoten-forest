@@ -12,7 +12,8 @@ import { canCraft, countItem, fits } from './inventoryRules.js';
 const CLOSED = 1; // frames in props.png
 const OPENED = 3;
 
-/** Things in the world that open once and stay open: gates (gates.json) and found chests (caches.json). */
+/** Things in the world that open once and stay open: gates (gates.json, where
+ * `keep` means the item is only shown and `sealed` that it never opens) and found chests (caches.json). */
 export class GateSystem {
   constructor(context) {
     Object.assign(this, context);
@@ -46,19 +47,20 @@ export class GateSystem {
     ];
   }
 
-  labelOf({ label, needs }) {
+  labelOf({ label, needs, sealed }) {
+    if (sealed) return label;
     const { inventory } = this.state;
     const parts = Object.entries(needs).map(([id, qty]) => `${items[id].name} ${countItem(inventory, id)}/${qty}`);
     return `${label} (${parts.join(', ')})`;
   }
 
   open(gate) {
-    const { needs, missing, done } = gates[gate.name];
-    if (!canCraft(this.state.inventory, { needs })) {
+    const { needs, missing, done, keep, sealed } = gates[gate.name];
+    if (sealed || !canCraft(this.state.inventory, { needs })) {
       notice(missing, 'warn');
       return;
     }
-    for (const [id, qty] of Object.entries(needs)) takeItem(id, qty);
+    if (!keep) for (const [id, qty] of Object.entries(needs)) takeItem(id, qty);
     this.opened.push(gate.name);
     this.clear(gate);
     playSound('craft');

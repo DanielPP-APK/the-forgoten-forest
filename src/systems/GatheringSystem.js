@@ -1,4 +1,5 @@
 import balance from '../data/balance.json';
+import items from '../data/items.json';
 import nodes from '../data/nodes.json';
 import { EventBus, listen } from '../core/EventBus.js';
 import { giveItem, noticeOnce, session, swapItem } from '../core/session.js';
@@ -69,13 +70,22 @@ export class GatheringSystem {
   }
 
   labelOf(node) {
+    if (this.lacksTool(node)) return `${node.label} (needs ${items[node.tool].name})`;
     return this.canFill(node) ? node.fill.label : node.label;
+  }
+
+  lacksTool({ tool }) {
+    return Boolean(tool) && countItem(this.state.inventory, tool) === 0;
   }
 
   swing({ x, y }) {
     const tile = this.nodeAt(x, y);
     const node = nodes[tile.properties.node];
     const { stats } = this.state.player;
+    if (this.lacksTool(node)) {
+      noticeOnce(`You need a ${items[node.tool].name}`);
+      return;
+    }
     if (node.restore && !this.canFill(node) && !restore({ ...stats }, node.restore, playerStats().max)) {
       noticeOnce('You are not thirsty');
       return;
@@ -109,7 +119,9 @@ export class GatheringSystem {
     }
     if (node.restore) restore(this.state.player.stats, node.restore, playerStats().max);
     if (node.risk) EventBus.emit('effect:add', node.risk);
-    for (const { id, qty } of rollYields(node.yields)) giveItem(id, qty);
+    // Skills add to the main yield, which is listed first.
+    const extra = node.bonus ? playerStats()[node.bonus] : 0;
+    rollYields(node.yields).forEach(({ id, qty }) => giveItem(id, qty + (id === node.yields[0].id ? extra : 0)));
     if (!node.endless) {
       this.memory[key] = Math.round(this.state.world.minutes + node.respawnHours * 60);
       this.deplete(tile);

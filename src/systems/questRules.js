@@ -19,7 +19,10 @@ export function progressOf(quest, id, state) {
     if (goal.type === 'kill') have = state.quests[id]?.counts[i] ?? 0;
     if (goal.type === 'bring') have = countItem(state.inventory, goal.item);
     // Read from the world itself, so what was opened before the quest began also counts.
-    if (goal.type === 'open') have = Number(state.world.zones[goal.zone]?.opened.includes(goal.name) ?? false);
+    if (goal.type === 'open') {
+      const opened = state.world.zones[goal.zone]?.opened ?? [];
+      have = (goal.names ?? [goal.name]).filter((name) => opened.includes(name)).length;
+    }
     return { text, count, have: Math.min(have, count) };
   });
 }
@@ -27,13 +30,14 @@ export function progressOf(quest, id, state) {
 export const isReady = (quest, id, state) =>
   isActive(state, id) && progressOf(quest, id, state).every(({ have, count }) => have >= count);
 
-/** Count a kill for every active quest that wants it. Returns the ids that moved forward. */
-export function recordKill(quests, state, enemy) {
+/** Count a kill for every active quest that wants it. A goal names an enemy, or wants any elite. Returns the ids that moved forward. */
+export function recordKill(quests, state, enemy, elite = false) {
   const moved = [];
   for (const [id, { status, counts }] of Object.entries(state.quests)) {
     if (status !== 'active' || !quests[id]) continue;
     quests[id].goals.forEach((goal, i) => {
-      if (goal.type !== 'kill' || goal.enemy !== enemy || counts[i] >= goal.count) return;
+      const wanted = goal.elite ? elite : goal.enemy === enemy;
+      if (goal.type !== 'kill' || !wanted || counts[i] >= goal.count) return;
       counts[i] += 1;
       moved.push(id);
     });

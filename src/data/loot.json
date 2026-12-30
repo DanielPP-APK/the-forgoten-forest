@@ -21,5 +21,15 @@
     { "id": "bear_pelt", "min": 1, "max": 1 },
     { "id": "meat", "min": 2, "max": 4 },
     { "id": "hide", "min": 1, "max": 2, "chance": 0.6 }
-  ]
+  ],
+  "slime_venom": [
+    { "id": "gel", "min": 1, "max": 3 },
+    { "id": "glowcap", "min": 1, "max": 1, "chance": 0.4 }
+  ],
+  "skeleton": [
+    { "id": "bone", "min": 1, "max": 3 },
+    { "id": "iron_ore", "min": 1, "max": 2, "chance": 0.5 },
+    { "id": "arrow", "min": 2, "max": 6, "chance": 0.3 }
+  ],
+  "skeleton_frail": [{ "id": "bone", "min": 1, "max": 1, "chance": 0.4 }]
 }

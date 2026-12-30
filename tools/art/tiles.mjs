@@ -1,4 +1,5 @@
 import { Canvas, makeRandom } from './canvas.mjs';
+import { drawCaveTiles } from './cave-tiles.mjs';
 import { drawWorldTiles } from './world-tiles.mjs';
 import { COLUMNS, ROWS, TILE } from './tile-index.mjs';
 
@@ -164,5 +165,6 @@ export function drawForestTiles() {
     copper.set(x + width - 1, y + 1, 'water_light');
   }
   drawWorldTiles({ at, random, speckle, blob });
+  drawCaveTiles({ at, random, speckle, blob });
   return sheet;
 }

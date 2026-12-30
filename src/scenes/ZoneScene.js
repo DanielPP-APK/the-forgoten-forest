@@ -15,7 +15,9 @@ import { CampfireSystem } from '../systems/CampfireSystem.js';
 import { ClockSystem } from '../systems/ClockSystem.js';
 import { CombatSystem } from '../systems/CombatSystem.js';
 import { DeathSystem } from '../systems/DeathSystem.js';
+import { DodgeSystem } from '../systems/DodgeSystem.js';
 import { EffectsSystem } from '../systems/EffectsSystem.js';
+import { EliteSystem } from '../systems/EliteSystem.js';
 import { EnemySystem } from '../systems/EnemySystem.js';
 import { EquipmentSystem } from '../systems/EquipmentSystem.js';
 import { FxSystem } from '../systems/FxSystem.js';
@@ -23,6 +25,7 @@ import { GateSystem } from '../systems/GateSystem.js';
 import { GatheringSystem } from '../systems/GatheringSystem.js';
 import { InteractionSystem } from '../systems/InteractionSystem.js';
 import { ItemUseSystem } from '../systems/ItemUseSystem.js';
+import { LampSystem } from '../systems/LampSystem.js';
 import { LightingSystem } from '../systems/LightingSystem.js';
 import { LootSystem } from '../systems/LootSystem.js';
 import { NpcSystem } from '../systems/NpcSystem.js';
@@ -38,8 +41,8 @@ import { WeatherSystem } from '../systems/WeatherSystem.js';
 
 const LAYERS = ['ground', 'detail', 'solid', 'above'];
 const SYSTEMS = [
-  ClockSystem, EffectsSystem, SurvivalSystem, GatheringSystem, GateSystem, NpcSystem, CampfireSystem, PlaceableSystem, DeathSystem,
-  InteractionSystem, EquipmentSystem, ItemUseSystem, SleepSystem, EnemySystem, CombatSystem, ProjectileSystem, LootSystem,
+  ClockSystem, EffectsSystem, SurvivalSystem, GatheringSystem, GateSystem, LampSystem, NpcSystem, CampfireSystem, PlaceableSystem, DeathSystem,
+  InteractionSystem, EquipmentSystem, ItemUseSystem, SleepSystem, EnemySystem, EliteSystem, DodgeSystem, CombatSystem, ProjectileSystem, LootSystem,
   ProgressionSystem, QuestSystem, FxSystem, WeatherSystem, TemperatureSystem, TravelSystem, AutosaveSystem
 ];
 

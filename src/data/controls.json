@@ -5,6 +5,7 @@
     "left": ["A", "LEFT"],
     "right": ["D", "RIGHT"],
     "run": ["SHIFT"],
+    "dodge": ["SPACE"],
     "interact": ["E"],
     "confirm": ["ENTER"],
     "inventory": ["I"],

@@ -7,7 +7,7 @@ import { goalText, rewardText } from '../questText.js';
 import { Panel } from '../Panel.js';
 
 const ROW = 18;
-const HEIGHT = 230;
+const HEIGHT = 254;
 const INFO = 200;
 
 /** Active and finished quests on the left, the chosen one on the right. */

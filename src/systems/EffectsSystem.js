@@ -14,10 +14,12 @@ export class EffectsSystem {
   /** `chance` is for things that only sometimes go wrong, such as raw meat. */
   add({ effect, chance = 1 }) {
     if (Math.random() >= chance) return;
+    const { noSick, resist } = playerStats();
+    if (effect === 'sick' && noSick) return;
     const { effects } = this.state.player;
     const { seconds, message, good } = balance.effects[effect];
     if (!effects[effect] && message) notice(message, good ? 'good' : 'bad');
-    effects[effect] = seconds;
+    effects[effect] = good ? seconds : seconds * (1 - resist);
   }
 
   update(seconds) {

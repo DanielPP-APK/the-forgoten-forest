@@ -2,19 +2,21 @@ import items from '../../data/items.json';
 import recipes from '../../data/recipes.json';
 import { keyLabel } from '../../core/bindings.js';
 import { EventBus } from '../../core/EventBus.js';
+import { playerStats } from '../../core/playerStats.js';
 import { playSound } from '../../core/sfx.js';
 import { assignQuickSlot, notice, session } from '../../core/session.js';
-import { canCraft, countItem, craft } from '../../systems/inventoryRules.js';
+import { addItem, canCraft, countItem, craft } from '../../systems/inventoryRules.js';
 import { effectLines, rarityColor } from '../itemText.js';
 import { Panel } from '../Panel.js';
 
 const TABS = [
   { id: 'hand', label: 'By hand' },
   { id: 'workbench', label: 'Workbench', missing: 'Stand near a workbench' },
+  { id: 'metal', label: 'Metal', station: 'workbench', missing: 'Stand near a workbench' },
   { id: 'campfire', label: 'Campfire', missing: 'Stand near a burning campfire' }
 ];
 const ROW = 18;
-const listFor = (tab) => Object.values(recipes).filter(({ station = 'hand' }) => station === tab);
+const listFor = (tab) => Object.values(recipes).filter(({ station = 'hand', list = station }) => list === tab);
 const HEIGHT = 58 + ROW * Math.max(9, ...TABS.map(({ id }) => listFor(id).length));
 
 export class CraftingPanel extends Panel {
@@ -25,7 +27,8 @@ export class CraftingPanel extends Panel {
   build() {
     const { inventory } = session.state;
     this.list = listFor(this.tab);
-    this.near = this.tab === 'hand' || session.nearStations().has(this.tab);
+    const { station = this.tab } = TABS.find(({ id }) => id === this.tab);
+    this.near = this.tab === 'hand' || session.nearStations().has(station);
     this.window(424, HEIGHT, 'Crafting');
 
     // The recipes come first, so the first one has the focus when the screen opens.
@@ -40,10 +43,10 @@ export class CraftingPanel extends Panel {
       this.choice(12, y, 170, ROW - 1, () => this.make(i), { recipe: i });
     });
     TABS.forEach(({ id, label }, i) => {
-      this.button(12 + i * 84, 24, 80, label, () => this.show(id));
-      if (id === this.tab) this.box(12 + i * 84, 41, 80, 2, 'gold');
+      this.button(12 + i * 78, 24, 74, label, () => this.show(id));
+      if (id === this.tab) this.box(12 + i * 78, 41, 74, 2, 'gold');
     });
-    this.text(270, 29, `[${keyLabel('switch')}] next list`, 'stone_light');
+    this.text(342, 29, `[${keyLabel('switch')}] next`, 'stone_light');
     this.details(this.list[this.selected], inventory);
   }
 
@@ -107,6 +110,10 @@ export class CraftingPanel extends Panel {
     if (result === 'full') notice('Your bag is full', 'warn');
     if (result !== 'ok') return;
     const { id } = recipe.output;
+    if (Math.random() < playerStats().thrifty) {
+      for (const [need, qty] of Object.entries(recipe.needs)) addItem(session.state.inventory, need, qty, items);
+      notice('Thrifty: nothing was used up', 'good');
+    }
     assignQuickSlot(id);
     playSound('craft');
     notice(`Made: ${items[id].name}`, 'good');

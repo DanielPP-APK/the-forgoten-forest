@@ -9,6 +9,7 @@ import { session } from '../core/session.js';
 import { dayOf, timeText } from '../systems/clockRules.js';
 import { countItem } from '../systems/inventoryRules.js';
 import { expToNext } from '../systems/progressionRules.js';
+import { skillPoints } from '../systems/skillRules.js';
 import { currentGoal } from '../ui/questText.js';
 import { TONES, addText, color } from '../ui/theme.js';
 
@@ -171,7 +172,7 @@ export class HudScene extends Phaser.Scene {
       if (value.text !== text) value.setText(text);
     }
     this.setText(this.level, `Lv ${level}`);
-    this.setText(this.points, points > 0 ? `[${keyLabel('character')}] ${points} points` : '');
+    this.setText(this.points, this.pointsText(points, skillPoints(state.player, balance.skills)));
     const progress = level >= balance.progression.levelCap ? 1 : exp / expToNext(level, balance.progression);
     this.expBar.width = Math.floor(progress * 80);
     const active = Object.entries(state.player.effects);
@@ -189,6 +190,11 @@ export class HudScene extends Phaser.Scene {
     const { minutes } = state.world;
     this.setText(this.clock, `Day ${dayOf(minutes)}  ${timeText(minutes)}`);
     this.placeNotices();
+  }
+
+  pointsText(points, skills) {
+    const parts = [...(points ? [`${points} points`] : []), ...(skills ? [`${skills} skill${skills > 1 ? 's' : ''}`] : [])];
+    return parts.length ? `[${keyLabel('character')}] ${parts.join(', ')}` : '';
   }
 
   warmthColor(value) {

@@ -9,6 +9,7 @@ import { InventoryPanel } from '../ui/panels/InventoryPanel.js';
 import { QuestPanel } from '../ui/panels/QuestPanel.js';
 import { ShelterPanel } from '../ui/panels/ShelterPanel.js';
 import { ShopPanel } from '../ui/panels/ShopPanel.js';
+import { SkillPanel } from '../ui/panels/SkillPanel.js';
 import { TalkPanel } from '../ui/panels/TalkPanel.js';
 import { ConfirmPanel, DeathPanel, PausePanel, SavesPanel, TitlePanel } from '../ui/panels/system.js';
 import { color } from '../ui/theme.js';
@@ -26,6 +27,7 @@ const PANELS = {
   shelter: ShelterPanel,
   quests: QuestPanel,
   shop: ShopPanel,
+  skills: SkillPanel,
   talk: TalkPanel
 };
 const OPENERS = { inventory: 'inventory', crafting: 'crafting', character: 'character', quests: 'quests', cancel: 'pause' };

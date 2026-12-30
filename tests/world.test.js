@@ -36,7 +36,7 @@ function reachable(id, from, open = []) {
   return (object) => {
     for (let y = Math.floor(object.y / 16) - 1; y <= (object.y + object.height) / 16; y++) {
       for (let x = Math.floor(object.x / 16) - 1; x <= (object.x + object.width) / 16; x++) {
-        if (seen.has(y * map.width + x)) return true;
+        if (x >= 0 && x < map.width && seen.has(y * map.width + x)) return true;
       }
     }
     return false;
@@ -81,7 +81,28 @@ test('the gates really block the way, and the world can be opened in order', () 
   assert.equal(reachable('village', spawn('village'))(toHighlands), false);
   assert.equal(reachable('village', spawn('village'), ['village_gate'])(toHighlands), true);
   const highlands = reachable('wilderness', spawn('wilderness'));
-  for (const thing of [...objects('wilderness', 'cache'), ...objects('wilderness', 'exit')]) assert.ok(highlands(thing));
+  const [toCaves] = objects('wilderness', 'exit').filter((exit) => value(exit, 'to') === 'caves');
+  assert.equal(highlands(toCaves), false);
+  assert.ok(highlands(objects('wilderness', 'exit')[0]) && objects('wilderness', 'cache').every(highlands));
+  assert.equal(reachable('wilderness', spawn('wilderness'), ['rockfall'])(toCaves), true);
+
+  // All three shards lie on this side of the door they open.
+  const deep = reachable('caves', spawn('caves'));
+  const toRuins = objects('caves', 'exit').find((exit) => value(exit, 'to') === 'ruins');
+  assert.equal(deep(toRuins), false);
+  const shards = objects('caves', 'cache').filter(deep).flatMap(({ name }) => caches[name]).filter(({ id }) => id === 'rune_shard');
+  assert.equal(shards.length, gates.rune_door.needs.rune_shard);
+  assert.equal(reachable('caves', spawn('caves'), ['rune_door'])(toRuins), true);
+  const halls = reachable('ruins', spawn('ruins'));
+  assert.ok([...objects('ruins', 'cache'), ...objects('ruins', 'exit')].every(halls));
+  // Nothing dangerous waits at an entrance.
+  for (const id of ['caves', 'ruins']) {
+    for (const arrival of [...objects(id, 'arrival'), spawn(id)]) {
+      for (const point of objects(id, 'enemies')) {
+        assert.ok(Math.hypot(point.x - arrival.x, point.y - arrival.y) > 110, `${id}: ${point.name} too close to ${arrival.name}`);
+      }
+    }
+  }
 });
 
 test('weather follows the odds of the zone', () => {

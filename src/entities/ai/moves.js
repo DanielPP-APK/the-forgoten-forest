@@ -8,8 +8,8 @@ export const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 /** Is this place inside the light of a fire that keeps animals out? */
 export const nearFire = (place, world) => world.fires.some((fire) => distance(place, fire) < fire.safe);
 
-/** Walk in a direction, stepping around trees, other enemies and, for animals, fire. */
-export function steer(enemy, world, dx, dy, speed, seconds) {
+/** Walk in a direction, stepping around trees, other enemies and, for animals, fire. `face` is where it looks meanwhile. */
+export function steer(enemy, world, dx, dy, speed, seconds, face = null) {
   const { body } = enemy;
   if (body.blocked.left || body.blocked.right || body.blocked.up || body.blocked.down) {
     if (enemy.avoid <= 0) {
@@ -50,7 +50,7 @@ export function steer(enemy, world, dx, dy, speed, seconds) {
   const length = Math.hypot(x, y);
   if (length < 0.05) return stop(enemy);
   enemy.setVelocity((x / length) * speed, (y / length) * speed);
-  enemy.faceAngle(Math.atan2(y, x));
+  enemy.faceAngle(face ?? Math.atan2(y, x));
   enemy.animate('walk');
 }
 

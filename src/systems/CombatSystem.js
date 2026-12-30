@@ -21,6 +21,7 @@ export class CombatSystem {
     this.invulnerable = 0;
 
     listen(this.scene, 'player:struck', (blow) => this.takeBlow(blow));
+    listen(this.scene, 'player:dodge', ({ seconds }) => (this.invulnerable = Math.max(this.invulnerable, seconds)));
     listen(this.scene, 'projectile:hit', ({ enemy, weapon, angle }) =>
       this.strike(enemy, weapon, angle, playerStats().ranged)
     );
@@ -109,28 +110,34 @@ export class CombatSystem {
 
   strike(enemy, weapon, angle, bonus) {
     if (!enemy.alive) return;
-    const { crit, knockback } = playerStats();
-    const result = rollDamage({ damage: weapon.damage, bonus, critChance: crit, armor: enemy.def.armor }, rules);
+    const { crit, critDamage, knockback } = playerStats();
+    const blocked = enemy.blocks(angle);
+    const multiplier = blocked ? enemy.def.guard.damage : 1;
+    const result = rollDamage(
+      { damage: weapon.damage, multiplier, bonus, critChance: blocked ? 0 : crit, critDamage, armor: enemy.def.armor }, rules
+    );
     EventBus.emit('fx:number', {
-      x: enemy.x, y: enemy.y - enemy.def.height, text: `${result.amount}${result.crit ? '!' : ''}`,
+      x: enemy.x, y: enemy.y - enemy.def.height, text: blocked ? `${result.amount} blocked` : `${result.amount}${result.crit ? '!' : ''}`,
       tone: result.crit ? 'warn' : 'info'
     });
     EventBus.emit('fx:hit', { x: enemy.x, y: enemy.middleY });
-    playSound(result.crit ? 'crit' : 'hit');
-    if (enemy.takeHit(result.amount, angle, weapon.knockback * (1 + knockback))) playSound('death');
+    playSound(blocked ? 'block' : result.crit ? 'crit' : 'hit');
+    if (enemy.takeHit(result.amount, angle, weapon.knockback * (1 + knockback) * (blocked ? 0.3 : 1))) playSound('death');
   }
 
-  takeBlow({ damage, angle, bleedChance }) {
+  takeBlow({ damage, angle, bleedChance, poisonChance = 0 }) {
     if (this.invulnerable > 0 || session.dead) return;
     const { player } = session.state;
-    const { amount, crit } = rollDamage({ damage, critChance: rules.critChance, armor: playerStats().armor }, rules);
+    const { armor, guard, steady } = playerStats();
+    const { amount, crit } = rollDamage({ damage, multiplier: 1 - guard, critChance: rules.critChance, armor }, rules);
     player.stats.health = Math.max(0, player.stats.health - amount);
     this.invulnerable = rules.invulnerableSeconds;
-    this.player.stagger(angle, rules.playerKnockback);
+    this.player.stagger(angle, rules.playerKnockback * (1 - steady));
     this.scene.cameras.main.shake(110, 0.004);
     playSound('hurt');
     EventBus.emit('fx:number', { x: this.player.x, y: this.player.y - 24, text: `-${amount}`, tone: 'bad' });
     if (crit || Math.random() < bleedChance) this.bleed(player, bleedChance);
+    EventBus.emit('effect:add', { effect: 'poisoned', chance: poisonChance });
   }
 
   /** Only enemies with teeth cause bleeding. */

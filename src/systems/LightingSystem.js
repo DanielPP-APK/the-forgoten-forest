@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import balance from '../data/balance.json';
+import zones from '../data/zones.json';
 import { DEPTH } from '../config.js';
 import { color } from '../ui/theme.js';
 import { darknessAt } from './clockRules.js';
@@ -7,14 +8,15 @@ import { darknessAt } from './clockRules.js';
 const SHRINK = 4; // the darkness is drawn at a quarter size, which is cheap on weak GPUs
 const TEXTURE_RADIUS = 64;
 
-/** Covers the world in darkness at night and cuts holes where there is light. */
+/** Covers the world in darkness, at night or underground, and cuts holes where there is light. */
 export class LightingSystem {
-  constructor({ scene, state, player, lights }) {
+  constructor({ scene, state, player, lights, zoneId }) {
     Object.assign(this, { scene, state, player, lights });
+    this.alwaysDark = Boolean(zones.zones[zoneId].dark);
     this.playerLight = { x: 0, y: 0, radius: balance.light.playerRadius, dim: 0.55 };
     lights.add(this.playerLight);
 
-    this.brush = scene.make.image({ key: 'fx_light', add: false });
+    this.brushes = []; // one per light in view, reused every frame
     this.glows = new Map();
     this.createCover();
     const resize = () => {
@@ -24,7 +26,7 @@ export class LightingSystem {
     scene.scale.on('resize', resize);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       scene.scale.off('resize', resize);
-      this.brush.destroy();
+      this.brushes.forEach((brush) => brush.destroy());
     });
   }
 
@@ -42,7 +44,7 @@ export class LightingSystem {
 
   /** Runs after the camera has moved, so light never lags behind the world. */
   afterCamera() {
-    const darkness = darknessAt(this.state.world.minutes, balance.clock);
+    const darkness = this.alwaysDark ? 1 : darknessAt(this.state.world.minutes, balance.clock);
     this.cover.setVisible(darkness > 0);
     this.playerLight.x = this.player.x;
     this.playerLight.y = this.player.y - 10;
@@ -50,6 +52,7 @@ export class LightingSystem {
 
     const camera = this.scene.cameras.main;
     const now = this.scene.time.now;
+    const holes = [];
     for (const light of this.lights) {
       const flicker = light.flicker ? 1 + Math.sin(now / 90) * 0.015 + Math.sin(now / 37) * 0.01 : 1;
       const radius = light.radius * flicker;
@@ -59,9 +62,12 @@ export class LightingSystem {
         radius > 0 && x > -radius && y > -radius && x < camera.width + radius && y < camera.height + radius;
       if (light.glow) this.updateGlow(light, seen ? radius : 0, darkness);
       if (!seen || darkness === 0) continue;
-      this.brush.setScale(radius / TEXTURE_RADIUS / SHRINK).setAlpha(light.dim ?? 1);
-      this.cover.erase(this.brush, x / SHRINK + 1, y / SHRINK + 1);
+      const brush = (this.brushes[holes.length] ??= this.scene.make.image({ key: 'fx_light', add: false }));
+      brush.setScale(radius / TEXTURE_RADIUS / SHRINK).setAlpha(light.dim ?? 1);
+      holes.push(brush.setPosition(x / SHRINK + 1, y / SHRINK + 1));
     }
+    // All at once: one pass for each light would be slow in places with many lamps.
+    if (holes.length > 0) this.cover.erase(holes);
     for (const [light, glow] of this.glows) {
       if (this.lights.has(light)) continue;
       glow.destroy();

@@ -22,6 +22,22 @@
       "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" },
       "temperature": 25,
       "weather": { "clear": 5, "rain": 2, "fog": 3 }
+    },
+    "caves": {
+      "name": "The Hollow Deep",
+      "map": { "key": "map_caves", "file": "assets/maps/map_caves.json" },
+      "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" },
+      "temperature": 38,
+      "weather": { "clear": 1 },
+      "dark": true
+    },
+    "ruins": {
+      "name": "The Sunken Halls",
+      "map": { "key": "map_ruins", "file": "assets/maps/map_ruins.json" },
+      "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" },
+      "temperature": 40,
+      "weather": { "clear": 1 },
+      "dark": true
     }
   }
 }

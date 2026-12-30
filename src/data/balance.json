@@ -58,6 +58,7 @@
   },
   "effects": {
     "bleeding": { "name": "Bleeding", "damagePerSecond": 2, "seconds": 6 },
+    "poisoned": { "name": "Poisoned", "damagePerSecond": 1, "seconds": 10, "message": "You are poisoned. An antidote stops it." },
     "sick": { "name": "Sick", "damagePerSecond": 0.5, "seconds": 20, "message": "Your stomach turns. Cook meat and boil water." },
     "well_fed": { "name": "Well fed", "good": true, "healPerSecond": 0.5, "seconds": 180, "message": "Well fed: you slowly heal" },
     "rested": { "name": "Rested", "good": true, "seconds": 300, "expBonus": 0.1, "staminaBonus": 0.1 }
@@ -68,6 +69,20 @@
   "progression": {
     "levelCap": 30, "expBase": 50, "expPower": 1.5, "discoveryExp": 5,
     "pointsPerLevel": 2, "attributeCap": 30
+  },
+  "skills": { "levelsPerPoint": 2, "tierNeeds": [0, 1, 3], "lastStandBelow": 0.25 },
+  "dodge": { "speed": 270, "seconds": 0.16, "safeSeconds": 0.3, "stamina": 20, "cooldown": 0.7 },
+  "elites": {
+    "chance": 0.06, "fromLevel": 5,
+    "health": 2.5, "damage": 1.4, "armor": 10, "exp": 4, "scale": 1.15, "lootRolls": 2,
+    "gold": { "min": 10, "max": 20 },
+    "loot": [{ "id": "essence", "min": 1, "max": 2 }],
+    "abilities": {
+      "call": { "color": "gold", "text": "HOWL", "below": 1 },
+      "summon": { "color": "orchid", "text": "RISE", "below": 0.7 },
+      "rage": { "color": "crimson", "text": "RAGE", "below": 0.5, "speed": 1.3, "windup": 0.8 },
+      "trail": { "color": "poison", "every": 0.45, "lasts": 5, "radius": 11 }
+    }
   },
   "enemies": { "maxActive": 25, "spawnDistance": 150, "activeDistance": 540, "fireSafety": 0.62 },
   "loot": { "pickupRadius": 16, "lifeSeconds": 300 },

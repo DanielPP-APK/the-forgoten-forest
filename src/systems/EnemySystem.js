@@ -1,6 +1,7 @@
 import balance from '../data/balance.json';
 import enemies from '../data/enemies.json';
-import { listen } from '../core/EventBus.js';
+import zones from '../data/zones.json';
+import { EventBus, listen } from '../core/EventBus.js';
 import { objectsOf, property } from '../core/mapObjects.js';
 import { Pool } from '../core/Pool.js';
 import { zoneMemory } from '../core/state.js';
@@ -9,12 +10,14 @@ import { rally, think } from '../entities/ai/brain.js';
 import { distance, nearFire } from '../entities/ai/moves.js';
 import { phaseAt } from './clockRules.js';
 
+const NOTHING_IN_THE_WAY = () => true;
 const SLEEP_MARGIN = 100; // enemies further than this outside the view stand still
 const CALM = new Set(['idle', 'patrol', 'return']);
 
 /**
  * Keeps the zone populated. In Tiled, a point of type "enemies" on the objects layer is a
- * spawn point, with properties: enemy (name in enemies.json), count, night (only at night).
+ * spawn point, with properties: enemy (name in enemies.json), count, night (only at night)
+ * and elite (always the stronger kind; others become elite by chance).
  */
 export class EnemySystem {
   constructor(context) {
@@ -36,14 +39,18 @@ export class EnemySystem {
       .flatMap((object) =>
         Array.from({ length: property(object, 'count') ?? 1 }, (_, i) => ({
           key: `${object.id}:${i}`, x: object.x, y: object.y,
-          type: property(object, 'enemy'), night: Boolean(property(object, 'night'))
+          type: property(object, 'enemy'), night: Boolean(property(object, 'night')),
+          elite: Boolean(property(object, 'elite'))
         }))
       );
     this.populated = new Set();
     this.nextCheck = 0;
-    this.world = { player: this.player, enemies: this.enemies, fires: [], sight: 1 };
+    // Only underground, where walls are everywhere. Outside a tree would hide the player too well.
+    const canSee = zones.zones[this.zoneId].dark ? (from, to) => this.clearLine(from, to) : NOTHING_IN_THE_WAY;
+    this.world = { player: this.player, enemies: this.enemies, fires: [], sight: 1, night: false, canSee };
 
     listen(this.scene, 'enemy:hit', ({ enemy }) => this.react(enemy));
+    listen(this.scene, 'enemy:summon', (call) => this.summon(call));
     listen(this.scene, 'enemy:died', ({ enemy }) => this.onDeath(enemy));
   }
 
@@ -63,6 +70,33 @@ export class EnemySystem {
       child.enter('recover', 0.7);
       child.knock = { x: side * 110, y: 0, left: 0.15 };
     }
+  }
+
+  /** Helpers called by an elite. They belong to no spawn point, so they never come back. */
+  summon({ from, type, count }) {
+    for (let i = 0; i < count && this.enemies.size < balance.enemies.maxActive; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const place = { x: from.x + Math.cos(angle) * 26, y: from.y + Math.sin(angle) * 26 };
+      const free = this.freeSpot(place.x, place.y) && this.world.canSee(from, place);
+      const helper = this.pool.take().spawn(type, free ? place.x : from.x, free ? place.y : from.y);
+      helper.enter('alert', 0.8);
+      EventBus.emit('fx:hit', { x: helper.x, y: helper.middleY });
+    }
+  }
+
+  clearLine(from, to) {
+    const steps = Math.ceil(distance(from, to) / 8);
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const tile = this.layers.solid.getTileAtWorldXY(from.x + (to.x - from.x) * t, from.y - 3 + (to.y - from.y) * t);
+      if (tile?.properties.opaque) return false;
+    }
+    return true;
+  }
+
+  isElite({ elite, type }) {
+    const { chance, fromLevel } = balance.elites;
+    return elite || (Boolean(enemies[type].elite) && this.state.player.level >= fromLevel && Math.random() < chance);
   }
 
   freeSpot(x, y, half = 7) {
@@ -86,7 +120,7 @@ export class EnemySystem {
       if (!place) continue; // tries again at the next check
       delete this.memory[point.key];
       this.populated.add(point.key);
-      const enemy = this.pool.take().spawn(point.type, place.x, place.y, point.key);
+      const enemy = this.pool.take().spawn(point.type, place.x, place.y, point.key, this.isElite(point));
       enemy.nightOnly = point.night;
     }
     const { activeDistance } = balance.enemies;
@@ -120,6 +154,7 @@ export class EnemySystem {
     }
 
     this.world.sight = this.context.sight;
+    this.world.night = phaseAt(this.state.world.minutes, balance.clock) === 'night';
     this.world.fires = [...this.lights]
       .filter((light) => light.glow && light.radius > 0)
       .map((light) => ({ x: light.x, y: light.y, safe: light.radius * balance.enemies.fireSafety }));

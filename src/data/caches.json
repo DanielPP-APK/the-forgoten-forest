@@ -2,5 +2,13 @@
   "old_cabin": [{"id": "torch", "qty": 3}, {"id": "bandage", "qty": 2}, {"id": "hide", "qty": 2}],
   "goblin_camp": [{"id": "gate_key", "qty": 1}, {"id": "copper_ore", "qty": 6}, {"id": "arrow", "qty": 12}],
   "highland_camp": [{"id": "copper_bar", "qty": 6}, {"id": "salve", "qty": 3}, {"id": "arrow", "qty": 20}],
-  "frozen_tower": [{"id": "bear_pelt", "qty": 2}, {"id": "stew", "qty": 3}, {"id": "salve", "qty": 2}]
+  "frozen_tower": [{"id": "bear_pelt", "qty": 2}, {"id": "stew", "qty": 3}, {"id": "salve", "qty": 2}],
+  "shard_pool": [{"id": "rune_shard", "qty": 1}, {"id": "antidote", "qty": 2}, {"id": "torch", "qty": 3}],
+  "shard_vein": [{"id": "rune_shard", "qty": 1}, {"id": "iron_ore", "qty": 9}, {"id": "arrow", "qty": 20}],
+  "shard_watch": [{"id": "rune_shard", "qty": 1}, {"id": "iron_bar", "qty": 3}, {"id": "salve", "qty": 3}],
+  "ruin_guard": [{"id": "iron_bar", "qty": 2}, {"id": "arrow", "qty": 25}, {"id": "torch", "qty": 3}],
+  "ruin_library": [{"id": "long_bow", "qty": 1}, {"id": "arrow", "qty": 30}],
+  "ruin_crypt": [{"id": "essence", "qty": 3}, {"id": "bone", "qty": 8}],
+  "ruin_store": [{"id": "stew", "qty": 3}, {"id": "antidote", "qty": 3}, {"id": "salve", "qty": 3}],
+  "ruin_names": [{"id": "grave_ring", "qty": 1}, {"id": "iron_bar", "qty": 6}, {"id": "essence", "qty": 2}]
 }

@@ -56,16 +56,19 @@ export class ItemUseSystem {
 
   consume(id, item) {
     const { stats, effects } = this.state.player;
+    const { max, food, potency } = playerStats();
+    const bonus = { food, tool: potency }[item.category] ?? 0;
+    const amounts = Object.fromEntries(Object.entries(item.restore).map(([name, amount]) => [name, Math.round(amount * (1 + bonus))]));
     const cured = (item.cures ?? []).filter((name) => effects[name]);
     // Look before eating, so a full bag can't swallow the drink and keep the bottle.
-    const useful = restore({ ...stats }, item.restore, playerStats().max);
+    const useful = restore({ ...stats }, amounts, max);
     const fresh = item.gives && !effects[item.gives];
     if (!useful && !fresh && cured.length === 0) {
       notice('You do not need that now');
       return;
     }
     if (item.leaves ? !swapItem(id, item.leaves) : !takeItem(id, 1)) return;
-    restore(stats, item.restore, playerStats().max);
+    restore(stats, amounts, max);
     cured.forEach((name) => delete effects[name]);
     playSound('eat');
     const verb = { food: 'You eat', drink: 'You drink' }[item.category] ?? 'Used';
@@ -81,7 +84,7 @@ export class ItemUseSystem {
       return;
     }
     takeItem('torch', 1);
-    world.torchUntil = world.minutes + balance.torch.burnMinutes;
+    world.torchUntil = world.minutes + balance.torch.burnMinutes * (1 + playerStats().burn);
     notice('You light a torch', 'good');
   }
 }

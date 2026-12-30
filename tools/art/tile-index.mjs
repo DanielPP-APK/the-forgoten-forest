@@ -35,14 +35,30 @@ export const TILE = {
   cliff: 59, // two variants: 59 and 60
   stakes: 61,
   pine: 37, // three wide, two high: 37 to 39 and 53 to 55
+  caveFloor: 80, // four variants: 80 to 83
+  caveTop: 84, // rock seen from above, two variants: 84 and 85
+  caveFace: 86, // the side of the rock, above open floor
+  rockfall: 87,
+  ruinFloor: 88, // four variants: 88 to 91
+  runeDoor: 92,
+  forgeDoor: 93,
+  crystal: 94,
+  pillar: 95,
+  iron: 96,
+  glowcap: 97,
+  bones: 98,
+  lantern: 99,
   canopy: 34 // three wide, two high: 34 to 36 and 50 to 52
 };
 
-const SOLID = [7, 8, 9, 24, 25, 26, 27, 28, 29, 30, 31, 32, 40, 41, 42, 43, 44, 45, 46, 47, 56, 57, 58, 59, 60, 61, 73, 74];
+const SOLID = [7, 8, 9, 24, 25, 26, 27, 28, 29, 30, 31, 32, 40, 41, 42, 43, 44, 45, 46, 47, 56, 57, 58, 59, 60, 61, 73, 74, 84, 85, 86, 87, 92, 93, 94, 95, 96, 99];
 const CANOPY = [34, 35, 36, 37, 38, 39, 50, 51, 52, 53, 54, 55];
 
+/** Tiles that enemies can't see through. */
+const OPAQUE = [28, 29, 84, 85, 86, 87, 92, 93];
+
 /** Tiles the player can gather from. The value names an entry in src/data/nodes.json. */
-const NODES = { 8: 'water', 9: 'water', 16: 'tuft', 18: 'mushroom', 24: 'rock', 30: 'copper', 31: 'well', 32: 'tree', 40: 'bush' };
+const NODES = { 8: 'water', 9: 'water', 16: 'tuft', 18: 'mushroom', 24: 'rock', 30: 'copper', 31: 'well', 32: 'tree', 40: 'bush', 96: 'iron', 97: 'glowcap' };
 
 /** Tile properties in Tiled's format. */
 export function tileProperties() {
@@ -53,6 +69,7 @@ export function tileProperties() {
   };
   for (const [name, id] of Object.entries(TILE)) add(id, 'name', 'string', name);
   for (const id of SOLID) add(id, 'solid', 'bool', true);
+  for (const id of OPAQUE) add(id, 'opaque', 'bool', true);
   for (const id of CANOPY) add(id, 'canopy', 'bool', true);
   for (const [id, node] of Object.entries(NODES)) add(Number(id), 'node', 'string', node);
   return [...tiles].sort(([a], [b]) => a - b).map(([id, properties]) => ({ id, properties }));

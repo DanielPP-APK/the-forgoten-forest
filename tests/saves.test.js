@@ -73,7 +73,7 @@ test('valid files with impossible contents are refused', () => {
 test('saves from a newer game are left alone', () => {
   const { map, saves, state } = setup();
   saves.save('1', state);
-  map.set(KEY, map.get(KEY).replace('"version":5', '"version":99'));
+  map.set(KEY, map.get(KEY).replace('"version":6', '"version":99'));
   assert.equal(saves.load('1').status, 'newer');
 });
 
@@ -142,6 +142,27 @@ test('a stage 5 save keeps the opened world and gets an empty quest list', () =>
   assert.deepEqual([state.player.zone, state.player.level, state.world.weather.kind], ['village', 9, 'rain']);
   assert.ok(state.world.zones.forest.opened.includes('forest_bridge'));
   assert.equal(state.world.zones.village.placed.length, 1);
+});
+
+test('a stage 6 save keeps its quests, and nothing is buried under the new rockfall', () => {
+  const { map, saves } = setup();
+  map.set(KEY, fs.readFileSync(new URL('./fixtures/save-v5.json', import.meta.url), 'utf8').trim());
+  const { status, state } = saves.load('1');
+  assert.equal(status, 'ok');
+  assert.deepEqual(state.player.skills, []);
+  assert.deepEqual([state.quests.thin_pack.counts, state.shops.pell.gold, state.trackedQuest], [[3], 60, 'thin_pack']);
+
+  const { layers, width } = JSON.parse(fs.readFileSync(new URL('../public/assets/maps/map_wilderness.json', import.meta.url)));
+  const isFree = (x, y) => layers.find(({ name }) => name === 'solid').data[y * width + x] === 0;
+  const { placed, campfires } = state.world.zones.wilderness;
+  assert.deepEqual(placed.map(({ type }) => type), ['shelter', 'chest', 'workbench']);
+  assert.equal(placed[1].items[0].qty, 7);
+  assert.deepEqual([placed[2].x, placed[2].y], [40, 60], 'what was not in the way stays');
+  const tile = ({ x, y }) => ({ x: Math.floor(x / 16), y: Math.floor(y / 16) });
+  const spots = [placed[0], { x: placed[0].x + 1, y: placed[0].y }, placed[1], ...campfires.map(tile)];
+  const people = [state.player, state.world.respawn, state.world.graves[0]].map(tile);
+  for (const { x, y } of [...spots, ...people]) assert.ok(isFree(x, y) && x < 90, `${x},${y}`);
+  assert.equal(new Set([...spots, ...people].map(({ x, y }) => `${x},${y}`)).size, 7, 'no two in one place');
 });
 
 test('damaged quests and shops are noticed', () => {

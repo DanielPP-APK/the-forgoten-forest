@@ -1,9 +1,11 @@
 import attributes from '../../data/attributes.json';
 import balance from '../../data/balance.json';
+import { keyLabel } from '../../core/bindings.js';
 import { heldItem, playerStats } from '../../core/playerStats.js';
 import { playSound } from '../../core/sfx.js';
 import { session } from '../../core/session.js';
 import { expToNext, spendPoint } from '../../systems/progressionRules.js';
+import { skillPoints } from '../../systems/skillRules.js';
 import { Panel } from '../Panel.js';
 
 const percent = (value) => `${Math.round(value * 1000) / 10}%`;
@@ -31,7 +33,13 @@ export class CharacterPanel extends Panel {
         this.redraw();
       }, can);
     });
+    const skills = skillPoints(player, balance.skills);
+    this.button(174, 25, 100, skills > 0 ? `Skills (${skills}) [${keyLabel('switch')}]` : `Skills [${keyLabel('switch')}]`, () => this.menu.push('skills'));
     this.summary();
+  }
+
+  key(action) {
+    if (action === 'switch') this.menu.push('skills');
   }
 
   summary() {

@@ -1,7 +1,6 @@
 import balance from '../data/balance.json';
 import items from '../data/items.json';
 import loot from '../data/loot.json';
-import enemies from '../data/enemies.json';
 import { DEPTH } from '../config.js';
 import { listen } from '../core/EventBus.js';
 import { Pool } from '../core/Pool.js';
@@ -14,8 +13,9 @@ export class LootSystem {
   constructor({ scene, player }) {
     this.player = player;
     this.pool = new Pool(() => scene.add.image(0, 0, 'items', 0).setDepth(DEPTH.objects + 1).setScale(0.75));
-    listen(scene, 'enemy:died', ({ type, x, y }) => {
-      for (const { id, qty } of rollYields(loot[enemies[type].loot])) this.drop(id, qty, x, y);
+    listen(scene, 'enemy:died', ({ enemy: { def }, x, y }) => {
+      const drops = Array.from({ length: def.lootRolls ?? 1 }, () => rollYields(loot[def.loot])).flat();
+      for (const { id, qty } of [...drops, ...rollYields(def.extraLoot ?? [])]) this.drop(id, qty, x, y);
     });
   }
 

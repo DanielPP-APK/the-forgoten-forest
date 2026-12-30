@@ -19,6 +19,8 @@ window.debug = {
   exp: (amount) => EventBus.emit('exp:gained', { amount }),
   /** debug.weather('rain'), also 'fog' and 'clear' */
   weather: (kind) => EventBus.emit('weather:set', { kind }),
+  /** debug.level(12) */
+  level: (level) => (session.state.player.level = level),
   /** debug.go('wilderness') travels there */
   go: (zone) => travel(window.game.scene.getScene('Zone'), zone, 'spawn'),
   state: () => session.state

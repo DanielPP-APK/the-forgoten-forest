@@ -181,6 +181,30 @@ export class MapBuilder {
     this.point(night ? `${enemy} (night)` : enemy, 'enemies', x, y, { enemy, count, night });
   }
 
+  /** One enemy that is always an elite. */
+  elite(enemy, x, y) {
+    this.reserve(x - 1, y - 1, 3, 3);
+    this.point(`${enemy} (elite)`, 'enemies', x, y, { enemy, count: 1, night: false, elite: true });
+  }
+
+  /** Something solid that gives light. */
+  lamp(x, y, tile, radius = 60) {
+    this.put('solid', x, y, tile);
+    this.reserve(x, y);
+    this.point('lamp', 'lamp', x, y, { radius });
+  }
+
+  /** Remove trees and rocks from finished ground, without using random numbers. */
+  clear(x, y, width, height) {
+    this.area(x, y, width, height, (i, j) => {
+      if (this.layers.solid[this.index(i, j)] === TILE.trunk + 1) {
+        this.area(i - 1, j - 2, 3, 2, (a, b) => this.put('above', a, b, null));
+      }
+      this.put('solid', i, j, null);
+      this.put('detail', i, j, null);
+    });
+  }
+
   /** A chest with fixed contents, listed in src/data/caches.json. */
   cache(name, x, y) {
     this.put('solid', x, y, TILE.blocked);

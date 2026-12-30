@@ -1,0 +1,68 @@
+import { TILE } from './tile-index.mjs';
+
+const rects = (cell, list) => list.forEach(([x, y, width, height, name]) => cell.rect(x, y, width, height, name));
+
+/** Tiles for the caves and the ruins. */
+export function drawCaveTiles({ at, random, speckle, blob }) {
+  for (let i = 0; i < 4; i++) {
+    const cave = at(TILE.caveFloor + i);
+    cave.rect(0, 0, 16, 16, 'dirt');
+    speckle(cave, random, 18, ['bark', 'stone_dark']);
+    speckle(cave, random, i * 2, ['dirt_light']);
+
+    const slab = at(TILE.ruinFloor + i);
+    slab.rect(0, 0, 16, 16, 'stone_dark');
+    rects(slab, [[0, 15, 16, 1, 'slate'], [15, 0, 1, 16, 'slate'], [0, 0, 15, 1, 'stone']]);
+    speckle(slab, random, 5, ['slate', 'stone']);
+    if (i === 1) rects(slab, [[3, 4, 1, 4, 'slate_dark'], [4, 7, 3, 1, 'slate_dark'], [6, 8, 1, 4, 'slate_dark']]);
+    if (i === 2) rects(slab, [[0, 7, 16, 1, 'slate'], [8, 8, 1, 7, 'slate']]);
+    if (i === 3) speckle(slab, random, 12, ['forest', 'grass_dark']);
+  }
+  for (let i = 0; i < 2; i++) {
+    const top = at(TILE.caveTop + i);
+    top.rect(0, 0, 16, 16, 'black');
+    speckle(top, random, 9, ['ink', 'slate_dark']);
+  }
+  const face = at(TILE.caveFace);
+  face.rect(0, 0, 16, 16, 'slate_dark');
+  blob(face, random, { cx: 8, cy: 7, rx: 10, ry: 10, rough: 0.3, colors: ['ink', 'slate_dark', 'slate', 'stone_dark'] });
+  rects(face, [[0, 0, 16, 2, 'stone_dark'], [0, 14, 16, 2, 'ink']]);
+
+  const fall = at(TILE.rockfall);
+  fall.rect(0, 0, 16, 16, 'ink');
+  for (const [cx, cy, r] of [[4, 4, 4.5], [12, 5, 4.5], [8, 11, 5], [2, 13, 3.4], [14, 13, 3.4]]) {
+    blob(fall, random, { cx, cy, rx: r, ry: r, rough: 0.12, colors: ['slate_dark', 'stone_dark', 'stone', 'fog'] });
+  }
+
+  rects(at(TILE.runeDoor), [
+    [0, 0, 16, 16, 'slate'], [0, 0, 16, 1, 'stone_light'], [0, 15, 16, 1, 'ink'], [0, 0, 1, 16, 'slate_dark'], [15, 0, 1, 16, 'slate_dark'],
+    [7, 3, 1, 10, 'ice'], [8, 4, 3, 1, 'ice'], [8, 8, 2, 1, 'ice'], [4, 10, 3, 1, 'ice'], [4, 6, 1, 4, 'water_light']
+  ]);
+  rects(at(TILE.forgeDoor), [
+    [0, 0, 16, 16, 'ink'], [1, 0, 14, 15, 'slate_dark'], [0, 3, 16, 2, 'stone_dark'], [0, 11, 16, 2, 'stone_dark'],
+    [2, 3, 1, 1, 'fog'], [13, 3, 1, 1, 'fog'], [2, 11, 1, 1, 'fog'], [13, 11, 1, 1, 'fog'], [7, 6, 2, 4, 'ember'], [7, 7, 2, 2, 'flame'], [4, 8, 8, 1, 'rust']
+  ]);
+  rects(at(TILE.crystal), [
+    [2, 11, 12, 4, 'slate_dark'], [6, 2, 4, 12, 'water_light'], [7, 1, 2, 3, 'ice'], [7, 4, 1, 9, 'white'],
+    [3, 7, 2, 7, 'water_light'], [3, 7, 1, 5, 'ice'], [11, 6, 3, 8, 'water_light'], [11, 6, 1, 6, 'ice']
+  ]);
+  rects(at(TILE.pillar), [
+    [2, 0, 12, 3, 'stone_light'], [3, 3, 10, 10, 'stone'], [4, 3, 2, 10, 'fog'], [11, 3, 2, 10, 'stone_dark'], [8, 3, 1, 10, 'stone_dark'], [1, 13, 14, 3, 'stone_dark'], [1, 13, 14, 1, 'stone_light']
+  ]);
+  rects(at(TILE.lantern), [
+    [5, 12, 6, 4, 'stone_dark'], [7, 8, 2, 5, 'slate_dark'], [4, 1, 8, 8, 'slate_dark'], [5, 2, 6, 6, 'ember'], [6, 3, 4, 4, 'flame'], [7, 4, 2, 3, 'gold'], [6, 0, 4, 1, 'stone']
+  ]);
+  const iron = at(TILE.iron);
+  blob(iron, random, { cx: 8, cy: 9, rx: 7.8, ry: 6.8, rough: 0.12, colors: ['ink', 'slate_dark', 'slate', 'stone_dark'] });
+  for (const [x, y, width] of [[4, 6, 3], [9, 5, 3], [6, 9, 4], [3, 11, 3], [10, 11, 3]]) {
+    iron.rect(x, y, width, 2, 'fog');
+    iron.set(x, y, 'white');
+    iron.set(x + width - 1, y + 1, 'rust');
+  }
+  rects(at(TILE.glowcap), [
+    [4, 9, 2, 4, 'bone'], [2, 7, 6, 2, 'water_light'], [3, 6, 4, 1, 'ice'], [10, 11, 2, 3, 'bone'], [9, 9, 4, 2, 'water_light'], [10, 8, 2, 1, 'white']
+  ]);
+  rects(at(TILE.bones), [
+    [3, 5, 5, 4, 'bone'], [4, 6, 1, 1, 'ink'], [6, 6, 1, 1, 'ink'], [4, 9, 3, 1, 'fog'], [8, 11, 6, 1, 'bone'], [8, 10, 1, 1, 'white'], [13, 12, 1, 1, 'white'], [10, 7, 4, 1, 'fog']
+  ]);
+}

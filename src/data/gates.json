@@ -6,5 +6,16 @@
   "village_gate": {
     "label": "Unlock gate", "needs": {"gate_key": 1},
     "missing": "Locked. Goblins raided this place: maybe they took the key.", "done": "The gate swings open. Cold air comes in."
+  },
+  "rockfall": {
+    "label": "Break the rocks", "needs": {"copper_pick": 1}, "keep": true,
+    "missing": "You need a pick for this. A workbench makes one.", "done": "The rocks give way. Air from deep below blows out."
+  },
+  "rune_door": {
+    "label": "Fit the rune shards", "needs": {"rune_shard": 3},
+    "missing": "Three pieces are missing from the door", "done": "The runes light up one by one. The door sinks away."
+  },
+  "forge_door": {
+    "label": "Listen at the door", "needs": {}, "sealed": true, "missing": "Sealed. Behind it, something is hammering, slowly."
   }
 }

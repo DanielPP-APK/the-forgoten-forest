@@ -1,5 +1,6 @@
 import { emptyEquipment } from '../systems/equipmentRules.js';
 import { removeItem } from '../systems/inventoryRules.js';
+import { clearCaveRoad } from './clearCaveRoad.js';
 import { moveToForest } from './moveToForest.js';
 import { SAVE_VERSION } from './state.js';
 
@@ -34,7 +35,9 @@ const migrations = {
   // Stage 5 replaced the test map with real zones, and added weather and temperature.
   3: moveToForest,
   // Stage 6 added quests and shops.
-  4: (state) => Object.assign(state, { quests: {}, trackedQuest: null, shops: {} })
+  4: (state) => Object.assign(state, { quests: {}, trackedQuest: null, shops: {} }),
+  // Stage 7 added skills, and a road to the caves.
+  5: clearCaveRoad
 };
 
 function checksum(text) {
@@ -61,6 +64,7 @@ function isValid(state, { items, zones }) {
       ['level', 'exp', 'points'].every((name) => number(player[name])) &&
       ['strength', 'agility', 'vitality', 'endurance'].every((name) => number(player.attributes?.[name])) &&
       Object.keys(emptyEquipment()).every((name) => gear(player.equipment?.[name])) && player.effects && Array.isArray(player.discovered) &&
+      Array.isArray(player.skills) && player.skills.every((id) => typeof id === 'string') &&
       ['health', 'stamina', 'hunger', 'thirst', 'temperature'].every((name) => number(player.stats?.[name])) &&
       Array.isArray(inventory) && inventory.every(slot) && Array.isArray(quickSlots) &&
       number(state.playSeconds) && number(world.minutes) &&

@@ -1,7 +1,10 @@
 import Phaser from 'phaser';
+import balance from '../data/balance.json';
 import enemies from '../data/enemies.json';
 import { DEPTH } from '../config.js';
 import { EventBus } from '../core/EventBus.js';
+import { eliteOf } from '../systems/eliteRules.js';
+import { color } from '../ui/theme.js';
 
 /** One reusable enemy. Its numbers come from enemies.json, its decisions from entities/ai. */
 export class Enemy extends Phaser.Physics.Arcade.Sprite {
@@ -15,10 +18,14 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   }
 
   /** Bring it into the world. `spawnKey` links it to a spawn point, or is null. */
-  spawn(type, x, y, spawnKey = null) {
-    const def = enemies[type];
+  spawn(type, x, y, spawnKey = null, elite = false) {
+    const def = elite ? eliteOf(enemies[type], balance.elites) : enemies[type];
     Object.assign(this, {
       type, def, spawnKey,
+      elite: elite ? def.elite : null, // its special ability
+      enraged: null, // its normal numbers, while it rages
+      shield: null, // the direction a shield points in
+      blind: 0, // seconds since it last saw the player
       hp: def.health,
       home: { x, y },
       state: 'idle',
@@ -32,7 +39,8 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
       knock: { x: 0, y: 0, left: 0 },
       memory: {} // scratch space for its behavior
     });
-    this.setTexture(def.sheet).setOrigin(0.5, 1).setScale(def.scale ?? 1).setAlpha(1).clearTint();
+    this.setTexture(def.sheet).setOrigin(0.5, 1).setScale(def.scale ?? 1).setAlpha(1);
+    this.untint();
     this.enableBody(true, x, y, true, true);
     this.body.setSize(def.body.width, def.body.height, false);
     this.body.setOffset((this.width - def.body.width) / 2, this.height - def.body.height);
@@ -59,6 +67,29 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   enter(state, seconds) {
     this.state = state;
     this.timer = seconds;
+  }
+
+  untint() {
+    if (this.def.tint) this.setTint(color(this.def.tint));
+    else this.clearTint();
+  }
+
+  enrage(def) {
+    this.enraged = this.def;
+    this.def = def;
+  }
+
+  calm() {
+    this.def = this.enraged;
+    this.enraged = null;
+    this.memory.used = false;
+  }
+
+  /** Does its shield catch a blow that travels in this direction? */
+  blocks(angle) {
+    const { guard } = this.def;
+    if (!guard || this.shield === null || (this.state !== 'chase' && this.state !== 'alert')) return false;
+    return Math.cos(angle + Math.PI - this.shield) > Math.cos((guard.arc * Math.PI) / 360);
   }
 
   /** @returns true if this killed it */
@@ -103,7 +134,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.provoked = Math.max(0, this.provoked - seconds);
     if (this.flash > 0) {
       this.flash -= seconds;
-      if (this.flash <= 0) this.clearTint();
+      if (this.flash <= 0) this.untint();
     }
   }
 

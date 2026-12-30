@@ -7,10 +7,12 @@ import { bear } from './bear.js';
 import { boar } from './boar.js';
 import { goblin } from './goblin.js';
 import { angleTo, distance, steer, stop } from './moves.js';
+import { skeleton } from './skeleton.js';
 import { slime } from './slime.js';
 import { wolf } from './wolf.js';
 
-const BEHAVIORS = { bear, boar, goblin, slime, wolf };
+const BEHAVIORS = { bear, boar, goblin, skeleton, slime, wolf };
+const GIVE_UP = 4; // seconds of hunting without seeing the player
 const CHEST = 9; // blows are aimed and measured this far above the player's feet
 
 const STATES = {
@@ -44,7 +46,8 @@ const STATES = {
   chase(enemy, world, seconds) {
     const { def } = enemy;
     const lost = distance(enemy, world.player) > def.lose && enemy.provoked <= 0;
-    if (session.dead || lost || distance(enemy, enemy.home) > def.leash) {
+    enemy.blind = world.canSee(enemy, world.player) ? 0 : enemy.blind + seconds;
+    if (session.dead || lost || enemy.blind > GIVE_UP || distance(enemy, enemy.home) > def.leash) {
       enemy.enter('return', 8);
       return;
     }
@@ -71,7 +74,10 @@ const STATES = {
     const touching = Math.hypot(enemy.x - world.player.x, enemy.middleY - (world.player.y - CHEST)) < def.radius + 8;
     if (touching && !enemy.struck) {
       enemy.struck = true;
-      EventBus.emit('player:struck', { damage: def.damage, angle: aim, bleedChance: def.bleedChance ?? 0 });
+      EventBus.emit('player:struck', {
+        damage: def.damage * (world.night ? 1 + (def.nightDamage ?? 0) : 1), angle: aim,
+        bleedChance: def.bleedChance ?? 0, poisonChance: def.poisonChance ?? 0
+      });
     }
     if (hitWall) blocked(enemy);
     else if (enemy.timer <= 0) after(enemy);
@@ -105,6 +111,7 @@ const STATES = {
 /** Has the player come close enough to be seen? */
 function notices(enemy, world) {
   if (session.dead || distance(enemy, world.player) > enemy.def.detect * world.sight) return false;
+  if (!world.canSee(enemy, world.player)) return false;
   alarm(enemy);
   rally(enemy, world);
   return true;
@@ -112,6 +119,7 @@ function notices(enemy, world) {
 
 /** Become aware of the player. */
 function alarm(enemy) {
+  enemy.blind = 0;
   enemy.enter('alert', 0.35);
   playSound(enemy.def.sound);
   EventBus.emit('enemy:alert', { enemy });

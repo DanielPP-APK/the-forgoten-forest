@@ -1,7 +1,7 @@
 # Project state
 
-**Current stage:** 6 (People and economy), built and waiting for the player's test.
-**Next stage:** 7 (Depth): caves, ruins, skeletons, elites, skill trees.
+**Current stage:** 7 (Depth), built and waiting for the player's test.
+**Next stage:** 8 (Endgame): dungeons, three bosses, magic, Intellect, epic and better gear.
 **Fun check after stage 3:** the player said combat feels fine, so its numbers were kept.
 
 ## Finished
@@ -33,22 +33,27 @@
 - Weather: clear, rain, fog. Temperature bar: cold slows, freezing hurts, heat doubles thirst
 - Warmth on clothes, bear pelt and fur coat; fires and shelters protect from the cold; clean water from the well
 - Six villagers with conversations: Wren (forest, near the start), Maren, Hale, Pell, Odile, Bram
-- Three main story quests, ending with the clue to the caves, and five side quests
+- Five main story quests, ending at the Hollow Smith's sealed door, and seven side quests
 - Quest screen (J), the tracked quest on the HUD, "!" and "?" signs above villagers
 - Gold from quests, goblins and selling; shops of Hale, Pell and Odile with daily goods and gold
+- The Hollow Deep (caves, behind a rockfall that needs a copper pick) and the Sunken Halls (ruins, behind a door that needs three rune shards). Both always dark, with lamps on the map
+- Skeletons (shield in front, turn slowly), venom slimes, poison and antidotes
+- Elites: 2.5 times the health, a colored glow and one ability (call, summon, rage, poison trail), better loot
+- Iron: ore needs the pick; sword, helmet, plate and greaves. Night Charm from Dark Essence
+- 18 skills in three trees (C, then Q), one point every 2 levels; Dodge Step uses Space
 
 ## Files
 | Path | Purpose |
 |---|---|
 | `src/main.js`, `src/config.js` | Startup, technical constants |
-| `src/core/` | session and state (the running game), flow (start, save, quit), SaveManager and saves, EventBus, Input and bindings, Scaling and viewSize, CameraRig, message, debug, playerStats, sfx (sounds), Pool, mapObjects (reads Tiled objects), blockTile (invisible solid tile), moveToForest (upgrade from the old test map) |
+| `src/core/` | session and state (the running game), flow (start, save, quit), SaveManager and saves, EventBus, Input and bindings, Scaling and viewSize, CameraRig, message, debug, playerStats, sfx (sounds), Pool, mapObjects (reads Tiled objects), blockTile (invisible solid tile), moveToForest and clearCaveRoad (save upgrades that move things) |
 | `src/scenes/` | Boot, Title, Zone (any map), Hud, Menu (always running, holds panels) |
 | `src/entities/Player.js` | Player sprite, control and actions |
 | `src/entities/Enemy.js`, `src/entities/ai/` | Pooled enemy; brain (shared states), moves (steering), one file per behavior |
-| `src/systems/*System.js` | Clock, Survival, Interaction, Gathering, Campfire, ItemUse, Lighting, Death, Autosave, Enemy, Combat, Projectile, Loot, Progression, Effects, Fx, Equipment, Placeable, Sleep, Gate (gates and found chests), Travel, Weather, Temperature, Npc, Quest |
+| `src/systems/*System.js` | Clock, Survival, Interaction, Gathering, Campfire, ItemUse, Lighting, Death, Autosave, Enemy, Combat, Projectile, Loot, Progression, Effects, Fx, Equipment, Placeable, Sleep, Gate (gates and found chests), Travel, Weather, Temperature, Npc, Quest, Lamp, Elite, Dodge |
 | `src/systems/*Rules.js`, `vitals.js`, `movement.js` | Pure rules, covered by tests |
 | `src/ui/` | theme, itemText (item descriptions), questText (goals and rewards), titleArt, Panel (base class) and `panels/` |
-| `src/data/` | balance, items, recipes, placeables, enemies, loot, attributes, sounds, nodes, controls, zones, gates, caches (contents of found chests), npcs (villagers and what they say), quests, shops, assets, palette |
+| `src/data/` | balance, items, recipes, placeables, enemies, loot, attributes, sounds, nodes, controls, zones, gates, caches (contents of found chests), npcs (villagers and what they say), quests, shops, skills, assets, palette |
 | `tools/` | Placeholder art (`npm run make:art`) and maps (`npm run make:map`, one file per zone in `tools/map/`) |
 | `tests/` | Run with `npm test` |
 
@@ -63,7 +68,7 @@
 - The Zone scene restarts from state after loading or dying, so there is one way to enter the world.
 - Physics steps with the display, capped at 50 ms so nothing passes through walls.
 - Placeholders are PNG files on disk. Generators keep existing files unless given `--force`.
-- Enemy spawn points are points of type `enemies` on the map's objects layer (`enemy`, `count`, `night`). Kill times are kept in the save.
+- Enemy spawn points are points of type `enemies` on the map's objects layer (`enemy`, `count`, `night`, `elite`). Kill times are kept in the save.
 - Worn items leave the bag; `player.equipment` holds their ids. Accessories go in `acc1` or `acc2`, and never two of the same.
 - Placed things live in the zone's `placed` list. Each puts an invisible solid tile ("blocked") on the map, so walking, arrows and enemies need no special cases.
 - Stations are functions in `context.stations`. Menus ask `session.nearStations()`.
@@ -80,12 +85,20 @@
 - Prices are `price` in items.json; merchants pay `shops.sellFactor` of it. A test fails if anything sells for more than 90% of the cheapest way to get it.
 - `exchange()` in inventoryRules is the one way to swap items for items: all or nothing.
 - Adding things to a finished map: use calls that need no random numbers, at the end of its file in `tools/map/`, so trees and rocks stay where saves expect them.
+- Zones with `dark` in zones.json are always dark, have no noon or night cold, and enemies there need a clear line to see the player (tiles with the `opaque` property block it).
+- All lights cut their holes in the darkness in one pass (`cover.erase(list)`). One pass per light cost 1.5 ms in the ruins.
+- An elite is an ordinary enemy whose `def` went through `eliteOf()`, so read numbers from `enemy.def`, never from enemies.json by type.
+- Skill points are never saved: they are level / 2 minus the skills learned. Skills only add stats, which `deriveStats` sums up; the system concerned reads them from `playerStats()`.
+- In gates.json `keep` means the item is only shown, and `sealed` that the gate never opens (the forge, until stage 8).
+- In crafting, `list` in recipes.json puts a recipe on another tab than its station (Metal).
 - Maximums and bonuses always come from `playerStats()`, never straight from balance.json.
 - An enemy's aim locks `aimLockMs` before it strikes. That is what makes stepping aside work.
-- `SAVE_VERSION` is 5. `tests/fixtures/` holds saves made with the code of stages 2 to 5, used to test the upgrades.
+- `SAVE_VERSION` is 6. `tests/fixtures/` holds saves made with the code of stages 2 to 6, used to test the upgrades.
 
 ## Known limits
-- House doors do not open. The caves that the story points to come in stage 7.
+- House doors do not open. The forge door in the caves stays sealed until stage 8.
+- Skills can't be unlearned.
+- The quest list holds at most 12 quests: it needs scrolling when stage 8 adds more.
 - A shop window shows at most 24 kinds of goods.
 - Someone who dies without a shelter wakes at the start point of the zone they died in.
 - Loot lying on the ground is not saved.

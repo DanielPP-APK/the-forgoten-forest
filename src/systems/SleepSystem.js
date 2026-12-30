@@ -34,7 +34,9 @@ export class SleepSystem {
     this.scene.cameras.main.fadeOut(rules.fadeMs);
     this.player.act('idle', rules.fadeMs, () => {
       if (session.dead) return;
-      applySleep(this.state, playerStats().max, rules, balance.effects);
+      const { max, sleepSaving } = playerStats();
+      const cost = { hunger: rules.hunger * (1 - sleepSaving), thirst: rules.thirst * (1 - sleepSaving) };
+      applySleep(this.state, max, { ...rules, ...cost }, balance.effects);
       this.state.world.respawn = { zone: this.zoneId, x: Math.round(x), y: Math.round(y) };
       this.scene.cameras.main.fadeIn(rules.fadeMs);
       notice('You wake up rested, and hungry', 'good');

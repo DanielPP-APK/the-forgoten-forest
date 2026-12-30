@@ -40,7 +40,7 @@ function waterskin(cell, water) {
   if (water) cell.rect(6, 9, 4, 4, water);
 }
 
-/** Icons 18 to 41 of items.png. */
+/** Icons 18 to 56 of items.png. */
 export function drawGearIcons(at) {
   rects(at(18), [[1, 5, 14, 3, 'wood_light'], [1, 8, 14, 1, 'bark'], [2, 9, 2, 6, 'wood'], [12, 9, 2, 6, 'wood'], [4, 2, 4, 2, 'stone_light'], [5, 4, 2, 1, 'wood']]);
   rects(at(19), [[2, 4, 12, 10, 'bark'], [3, 5, 10, 3, 'wood_light'], [3, 9, 10, 4, 'wood'], [7, 7, 2, 3, 'gold']]);
@@ -73,6 +73,36 @@ export function drawGearIcons(at) {
   rects(at(37), [[4, 6, 8, 8, 'moss'], [3, 8, 10, 5, 'moss'], [4, 4, 8, 2, 'wood_light'], [5, 8, 2, 4, 'moss_light']]);
   rects(at(38), [[3, 3, 10, 11, 'bark'], [1, 2, 3, 3, 'bark'], [12, 2, 3, 3, 'bark'], [1, 12, 3, 3, 'bark'], [12, 12, 3, 3, 'bark'], [5, 5, 6, 7, 'wood'], [6, 6, 2, 4, 'wood_light']]);
   rects(at(39), [[4, 3, 8, 11, 'bark'], [1, 4, 3, 8, 'bark'], [12, 4, 3, 8, 'bark'], [4, 2, 8, 3, 'sand'], [7, 5, 2, 9, 'sand'], [5, 7, 1, 6, 'wood'], [1, 11, 3, 1, 'sand'], [12, 11, 3, 1, 'sand']]);
+  drawDepthIcons(at);
   rects(at(41), [[2, 4, 12, 9, 'bone'], [2, 4, 12, 1, 'sand'], [2, 12, 12, 1, 'sand'], [3, 5, 2, 1, 'sand'], [5, 6, 2, 1, 'sand'], [11, 5, 2, 1, 'sand'], [9, 6, 2, 1, 'sand'], [7, 7, 2, 1, 'sand'], [6, 8, 4, 4, 'blood'], [7, 9, 2, 2, 'crimson']]);
   rects(at(40), [[3, 3, 5, 5, 'gold'], [4, 4, 3, 3, 'ink'], [7, 7, 2, 2, 'gold'], [9, 9, 2, 2, 'gold'], [11, 11, 2, 2, 'gold'], [11, 9, 2, 1, 'flame'], [13, 11, 1, 2, 'flame']]);
+}
+
+/** Icons 42 to 56: what the caves and the ruins hold. */
+function drawDepthIcons(at) {
+  const blade = (cell, main, edge) => {
+    for (let i = 0; i < 10; i++) cell.rect(4 + i, 10 - i, 2, 2, main);
+    for (let i = 0; i < 10; i++) cell.set(4 + i, 10 - i, edge);
+    rects(cell, [[2, 8, 2, 2, 'bark'], [6, 11, 2, 2, 'bark'], [3, 9, 3, 3, 'slate_dark'], [1, 12, 2, 2, 'gold'], [2, 11, 2, 2, 'bark']]);
+  };
+  const pick = at(42);
+  for (let i = 0; i < 10; i++) pick.rect(2 + i, 13 - i, 2, 2, 'wood');
+  rects(pick, [[5, 1, 6, 2, 'ember'], [3, 2, 3, 2, 'rust'], [10, 2, 4, 3, 'ember'], [12, 5, 3, 5, 'ember'], [13, 9, 1, 2, 'rust'], [6, 1, 4, 1, 'flame']]);
+  rects(at(43), [[3, 6, 10, 7, 'slate'], [5, 4, 6, 2, 'slate'], [5, 5, 3, 2, 'fog'], [9, 7, 3, 2, 'stone_light'], [5, 10, 3, 2, 'fog'], [4, 8, 1, 1, 'rust'], [10, 11, 2, 1, 'rust']]);
+  rects(at(44), [[4, 6, 10, 3, 'fog'], [2, 9, 10, 4, 'stone_light'], [12, 8, 2, 4, 'stone_dark'], [4, 6, 9, 1, 'white']]);
+  blade(at(45), 'stone_light', 'white');
+  rects(at(46), [[4, 2, 8, 2, 'fog'], [3, 4, 10, 6, 'stone_light'], [3, 9, 10, 1, 'stone_dark'], [3, 10, 3, 4, 'stone_light'], [10, 10, 3, 4, 'stone_light'], [4, 7, 8, 2, 'ink'], [7, 4, 2, 9, 'stone'], [5, 3, 3, 2, 'white']]);
+  rects(at(47), [[4, 3, 8, 11, 'stone_light'], [1, 3, 4, 4, 'fog'], [11, 3, 4, 4, 'fog'], [6, 3, 4, 2, 'slate_dark'], [7, 5, 2, 9, 'stone'], [5, 5, 2, 4, 'white'], [4, 10, 8, 1, 'stone_dark'], [4, 13, 8, 1, 'stone_dark']]);
+  rects(at(48), [[4, 2, 8, 3, 'stone_dark'], [4, 5, 3, 9, 'stone_light'], [9, 5, 3, 9, 'stone_light'], [4, 8, 3, 2, 'fog'], [9, 8, 3, 2, 'fog'], [4, 5, 1, 3, 'white'], [9, 5, 1, 3, 'white']]);
+  const bone = at(49);
+  for (let i = 0; i < 8; i++) bone.rect(4 + i, 10 - i, 2, 2, 'bone');
+  rects(bone, [[2, 9, 3, 3, 'white'], [4, 11, 3, 3, 'bone'], [9, 2, 3, 3, 'white'], [11, 4, 3, 3, 'bone']]);
+  rects(at(50), [[7, 8, 3, 6, 'bone'], [3, 5, 11, 3, 'water_light'], [5, 3, 7, 2, 'ice'], [5, 6, 2, 1, 'white'], [10, 5, 2, 1, 'white'], [2, 11, 4, 2, 'water_light'], [3, 13, 2, 2, 'bone']]);
+  rects(at(51), [[6, 1, 4, 2, 'bark'], [6, 3, 4, 3, 'fog'], [4, 6, 8, 8, 'fog'], [5, 8, 6, 5, 'ice'], [5, 8, 6, 1, 'white'], [6, 10, 1, 2, 'white']]);
+  rects(at(52), [[6, 2, 4, 3, 'orchid'], [4, 5, 8, 6, 'violet'], [6, 11, 4, 3, 'plum'], [6, 6, 3, 3, 'orchid'], [7, 7, 1, 1, 'white'], [2, 3, 1, 2, 'violet'], [13, 10, 1, 2, 'violet']]);
+  rects(at(53), [[3, 1, 1, 5, 'fog'], [12, 1, 1, 5, 'fog'], [4, 6, 2, 1, 'fog'], [10, 6, 2, 1, 'fog'], [5, 7, 6, 7, 'stone_light'], [6, 8, 4, 5, 'violet'], [7, 9, 2, 2, 'orchid']]);
+  rects(at(54), [[5, 2, 6, 11, 'slate'], [4, 4, 1, 7, 'slate'], [11, 3, 2, 7, 'slate_dark'], [6, 13, 4, 1, 'slate_dark'], [7, 4, 1, 7, 'ice'], [8, 5, 2, 1, 'ice'], [6, 8, 1, 1, 'ice'], [9, 9, 1, 1, 'ice']]);
+  const bow = at(55);
+  rects(bow, [[4, 1, 5, 2, 'bone'], [8, 2, 3, 3, 'bone'], [10, 4, 2, 8, 'white'], [8, 11, 3, 3, 'bone'], [4, 13, 5, 2, 'bone'], [4, 3, 1, 10, 'fog'], [10, 7, 2, 2, 'violet']]);
+  rects(at(56), [[5, 5, 6, 1, 'fog'], [4, 6, 2, 6, 'stone_light'], [10, 6, 2, 6, 'stone_light'], [5, 12, 6, 2, 'stone_light'], [6, 2, 4, 4, 'rarity_blue'], [7, 3, 1, 1, 'white']]);
 }

@@ -1,12 +1,12 @@
 /**
  * The damage formula from the design document:
- *   raw = damage x multiplier x (1 + bonus) x random(0.9 to 1.1), x 1.5 on a critical hit
+ *   raw = damage x multiplier x (1 + bonus) x random(0.9 to 1.1), x 1.5 on a critical hit (more with critDamage)
  *   final = raw x 50 / (50 + armor), at least 1
  */
-export function rollDamage({ damage, multiplier = 1, bonus = 0, critChance = 0, armor = 0 }, rules, random = Math.random) {
+export function rollDamage({ damage, multiplier = 1, bonus = 0, critChance = 0, critDamage = 0, armor = 0 }, rules, random = Math.random) {
   const spread = 1 - rules.spread + random() * rules.spread * 2;
   const crit = random() < Math.min(critChance, rules.critCap);
-  const raw = damage * multiplier * (1 + bonus) * spread * (crit ? rules.critMultiplier : 1);
+  const raw = damage * multiplier * (1 + bonus) * spread * (crit ? rules.critMultiplier + critDamage : 1);
   return { amount: Math.max(1, Math.round((raw * rules.armorConstant) / (rules.armorConstant + armor))), crit };
 }
 

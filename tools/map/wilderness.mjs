@@ -38,5 +38,21 @@ export function buildWilderness() {
     [0.012, 'detail', TILE.mushroom], [0.05, 'detail', TILE.pebbles]
   ]);
   map.copper(20, () => true);
+  caveEntrance(map);
   map.write('public/assets/maps/map_wilderness.json');
+}
+
+/** The way to the caves, in the east. Added in stage 7, on top of the finished map. */
+function caveEntrance(map) {
+  map.clear(71, 55, 25, 3);
+  map.clear(90, 52, 6, 9);
+  map.area(71, 55, 25, 3, (x, y) => map.put('ground', x, y, TILE.path + ((x * 7 + y * 3) % 2)));
+  for (const [y, height] of [[52, 3], [58, 3]]) {
+    map.area(91, y, 5, height, (x, j) => map.put('solid', x, j, TILE.cliff + ((x + j) % 2)));
+  }
+  map.area(94, 55, 2, 3, (x, y) => map.put('ground', x, y, TILE.caveFloor));
+  map.area(92, 55, 2, 3, (x, y) => map.put('solid', x, y, TILE.rockfall));
+  map.rectangle('rockfall', 'gate', 92, 55, 2, 3);
+  map.rectangle('to caves', 'exit', 94, 55, 2, 3, { to: 'caves', at: 'from_wilderness' });
+  map.point('from_caves', 'arrival', 89, 56);
 }

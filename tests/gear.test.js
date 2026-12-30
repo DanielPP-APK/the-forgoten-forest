@@ -27,7 +27,7 @@ test('items refer to things that exist, and worn items never stack', () => {
 
 test('every recipe can really be made, starting from nothing', () => {
   const known = new Set(Object.values(nodes).flatMap(({ yields }) => yields.map(({ id }) => id)));
-  Object.values(loot).flat().forEach(({ id }) => known.add(id));
+  [...Object.values(loot).flat(), ...balance.elites.loot].forEach(({ id }) => known.add(id));
   const stations = new Set([undefined]);
   for (let round = 0; round < 10; round++) {
     for (const { output, needs, station } of Object.values(recipes)) {

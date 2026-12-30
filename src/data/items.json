@@ -40,5 +40,20 @@
   "bear_pelt": {"name": "Bear Pelt", "category": "resource", "rarity": "uncommon", "stack": 20, "price": 70, "icon": 38, "description": "Heavier than it looks. Nothing is warmer."},
   "fur_coat": {"name": "Fur Coat", "category": "armor", "rarity": "uncommon", "stack": 1, "price": 200, "icon": 39, "description": "Made for the highlands. Too warm for a sunny day.", "equip": "body", "stats": {"armor": 10, "warmth": 18}},
   "gate_key": {"name": "Gate Key", "category": "quest", "stack": 1, "icon": 40, "description": "Old iron with a village crest. It fits the north gate."},
-  "letter": {"name": "Pell's Letter", "category": "quest", "stack": 1, "icon": 41, "description": "Sealed with far too much wax. For Wren, west of the river."}
+  "letter": {"name": "Pell's Letter", "category": "quest", "stack": 1, "icon": 41, "description": "Sealed with far too much wax. For Wren, west of the river."},
+  "copper_pick": {"name": "Copper Pick", "category": "tool", "stack": 1, "price": 90, "icon": 42, "description": "Breaks fallen rock, and bites into iron. Just keep it in your bag."},
+  "iron_ore": {"name": "Iron Ore", "category": "resource", "stack": 50, "price": 18, "icon": 43, "description": "Cold and heavy. Melt it at a campfire."},
+  "iron_bar": {"name": "Iron Bar", "category": "resource", "stack": 50, "price": 60, "icon": 44, "description": "The people of the ruins built everything from this."},
+  "iron_sword": {"name": "Iron Sword", "category": "weapon", "rarity": "rare", "stack": 1, "price": 320, "icon": 45, "description": "Plain, straight, and very sharp.", "weapon": {"hand": "main", "type": "melee", "damage": 22, "reach": 27, "arc": 110, "cooldownMs": 460, "stamina": 13, "knockback": 120}},
+  "iron_helmet": {"name": "Iron Helmet", "category": "armor", "rarity": "rare", "stack": 1, "price": 230, "icon": 46, "description": "You hear your own breath in it.", "equip": "head", "stats": {"armor": 13}},
+  "iron_plate": {"name": "Iron Plate", "category": "armor", "rarity": "rare", "stack": 1, "price": 380, "icon": 47, "description": "Strong, but it does nothing against the cold.", "equip": "body", "stats": {"armor": 18}},
+  "iron_greaves": {"name": "Iron Greaves", "category": "armor", "rarity": "rare", "stack": 1, "price": 300, "icon": 48, "description": "Every step sounds like a small army.", "equip": "legs", "stats": {"armor": 12}},
+  "bone": {"name": "Old Bone", "category": "resource", "stack": 50, "price": 9, "icon": 49, "description": "Dry and light. Nobody remembers whose."},
+  "glowcap": {"name": "Glowcap", "category": "resource", "stack": 20, "price": 10, "icon": 50, "description": "Shines faintly. Odile says it cleans the blood."},
+  "antidote": {"name": "Antidote", "category": "tool", "stack": 10, "price": 28, "icon": 51, "description": "Tastes of wet stone.", "restore": {"health": 10}, "cures": ["poisoned", "sick"]},
+  "essence": {"name": "Dark Essence", "category": "resource", "rarity": "rare", "stack": 20, "price": 45, "icon": 52, "description": "Left behind by elites. It pulls at your thoughts."},
+  "night_charm": {"name": "Night Charm", "category": "accessory", "rarity": "rare", "stack": 1, "price": 280, "icon": 53, "description": "Whatever is inside is on your side. For now.", "equip": "acc", "stats": {"melee": 0.1, "ranged": 0.1, "crit": 0.03}},
+  "rune_shard": {"name": "Rune Shard", "category": "quest", "stack": 3, "icon": 54, "description": "One of three. The lines on it end at the broken edge."},
+  "long_bow": {"name": "Bone Longbow", "category": "weapon", "rarity": "rare", "stack": 1, "price": 340, "icon": 55, "description": "Right mouse button to shoot. It hums when drawn.", "weapon": {"hand": "off", "type": "ranged", "damage": 18, "range": 280, "speed": 330, "cooldownMs": 800, "stamina": 10, "knockback": 90, "ammo": "arrow"}},
+  "grave_ring": {"name": "Ring of the Halls", "category": "accessory", "rarity": "rare", "stack": 1, "price": 300, "icon": 56, "description": "A name was carved inside. Someone filed it away.", "equip": "acc", "stats": {"stamina": 25, "health": 20, "speed": 0.03}}
 }

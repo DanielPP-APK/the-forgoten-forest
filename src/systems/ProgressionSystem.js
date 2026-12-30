@@ -1,5 +1,4 @@
 import balance from '../data/balance.json';
-import enemies from '../data/enemies.json';
 import items from '../data/items.json';
 import { keyLabel } from '../core/bindings.js';
 import { EventBus, listen } from '../core/EventBus.js';
@@ -12,7 +11,7 @@ import { gainExp } from './progressionRules.js';
 export class ProgressionSystem {
   constructor({ scene, state, player }) {
     Object.assign(this, { state, player });
-    listen(scene, 'enemy:died', ({ type }) => this.gain(enemies[type].exp));
+    listen(scene, 'enemy:died', ({ enemy }) => this.gain(enemy.def.exp));
     listen(scene, 'exp:gained', ({ amount }) => this.gain(amount));
     listen(scene, 'item:gained', ({ id }) => this.discover(id));
   }
@@ -34,7 +33,8 @@ export class ProgressionSystem {
     player.stats.health = max.health;
     player.stats.stamina = max.stamina;
     playSound('levelup');
-    notice(`Level ${player.level}! Press ${keyLabel('character')} to grow stronger.`, 'warn');
+    const skill = player.level % balance.skills.levelsPerPoint === 0 ? ' New skill point!' : '';
+    notice(`Level ${player.level}!${skill} Press ${keyLabel('character')} to grow.`, 'warn');
     EventBus.emit('fx:number', { x: this.player.x, y: this.player.y - 28, text: 'LEVEL UP', tone: 'warn' });
   }
 }

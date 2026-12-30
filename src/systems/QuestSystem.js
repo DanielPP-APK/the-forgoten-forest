@@ -1,4 +1,3 @@
-import enemies from '../data/enemies.json';
 import items from '../data/items.json';
 import npcs from '../data/npcs.json';
 import quests from '../data/quests.json';
@@ -16,10 +15,10 @@ export class QuestSystem {
     this.ready = new Set(this.readyNow());
     listen(scene, 'quest:accept', ({ id }) => this.accept(id));
     listen(scene, 'quest:finish', ({ id }) => this.finish(id));
-    listen(scene, 'enemy:died', ({ type }) => {
-      const { gold } = enemies[type];
+    listen(scene, 'enemy:died', ({ type, enemy }) => {
+      const { gold } = enemy.def;
       if (gold) giveGold(gold.min + Math.floor(Math.random() * (gold.max - gold.min + 1)));
-      for (const id of recordKill(quests, state, type)) this.report(id);
+      for (const id of recordKill(quests, state, type, Boolean(enemy.elite))) this.report(id);
     });
   }
 

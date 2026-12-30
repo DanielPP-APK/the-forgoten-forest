@@ -69,5 +69,43 @@
     "gives": [{"id": "letter", "qty": 1}],
     "goals": [{"type": "bring", "item": "letter", "count": 1, "text": "Carry the letter to Wren"}],
     "reward": {"exp": 40, "gold": 25}
+  },
+  "into_the_deep": {
+    "name": "The Hollow Deep", "kind": "main", "giver": "maren", "after": ["three_names"],
+    "offer": "The caves are in the east of the highlands, behind fallen rock. You will need a pick. Below, a door leads to the halls of the people who built the tower. They broke its key into three shards, so that nobody would open it by accident. I think you must do it on purpose.",
+    "active": "Make a copper pick at a workbench. Follow the highland path east to the rockfall. Take torches: it is always dark below.",
+    "done": "Three pieces, and they still fit together. Did you hear the hammering? That is the Smith. The door to that forge has no lock. It opens for a name, and you don't have one yet. The halls may tell us how to take one back.",
+    "goals": [
+      {"type": "open", "zone": "wilderness", "names": ["rockfall"], "text": "Break the rockfall in the highlands"},
+      {"type": "open", "zone": "caves", "names": ["shard_pool", "shard_vein", "shard_watch"], "count": 3, "text": "Find rune shards"}
+    ],
+    "reward": {"exp": 250, "gold": 90, "items": [{"id": "antidote", "qty": 3}]}
+  },
+  "hall_of_names": {
+    "name": "The Hall of Names", "kind": "main", "giver": "maren", "after": ["into_the_deep"],
+    "offer": "Put the shards into the rune door, in the east of the caves. Behind it are the Sunken Halls. In the last hall they carved the name of everyone who lived there. Look at that wall for me, and bring back whatever they left beneath it. Be careful. The dead there still stand guard.",
+    "active": "The rune door is in the far east of the caves. The Hall of Names is the last room of the ruins, in the east.",
+    "done": "All the names scratched out, except three. So that is how it was done: they gave the names away, to be protected, and the three never gave them back. Then we know enough. Next time you hear that hammer, it will be your turn to knock.",
+    "goals": [
+      {"type": "open", "zone": "caves", "names": ["rune_door"], "text": "Open the rune door"},
+      {"type": "open", "zone": "ruins", "names": ["ruin_names"], "text": "Search the Hall of Names"}
+    ],
+    "reward": {"exp": 400, "gold": 150, "items": [{"id": "essence", "qty": 2}]}
+  },
+  "old_iron": {
+    "name": "Old Iron", "kind": "side", "giver": "hale", "after": ["forge_copper"],
+    "offer": "Copper is fine for bells. But my grandmother worked iron, from the caves below the highlands, and I have wanted to try it all my life. Bring me four bars. I'll pay well, and I'll be unbearable about it for weeks.",
+    "active": "Iron is dark rock with pale spots. You need a copper pick. Three pieces of ore and two wood make a bar at a campfire.",
+    "done": "Listen to that ring! No, really, listen. Here is your gold. If anyone asks, I cried because of the smoke.",
+    "goals": [{"type": "bring", "item": "iron_bar", "count": 4, "text": "Bring iron bars"}],
+    "reward": {"exp": 150, "gold": 280}
+  },
+  "marked_one": {
+    "name": "The Marked One", "kind": "side", "giver": "bram", "after": ["thin_pack"],
+    "offer": "Sometimes an animal comes back from the deep forest wrong. Bigger. With a light around it. The others follow it, or run from it. I call them marked. Kill one, any kind, and the whole forest will breathe easier. Don't do it hungry.",
+    "active": "Elites have a colored glow. They are rare, but one always stands guard in the northeast of the caves.",
+    "done": "You did? And that dark stuff it left behind, keep it. I've heard it can be bound with iron and bone, at a workbench. I don't want it in my house.",
+    "goals": [{"type": "kill", "elite": true, "count": 1, "text": "Defeat an elite enemy"}],
+    "reward": {"exp": 150, "gold": 80, "items": [{"id": "essence", "qty": 1}]}
   }
 }

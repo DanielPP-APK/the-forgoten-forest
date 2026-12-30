@@ -14,7 +14,8 @@
     "name": "Maren", "role": "Village elder",
     "greetings": [
       {"text": "Another one from the trees. Sit, if you like. Nobody here will ask your name. We know better."},
-      {"after": "three_names", "text": "Three names to take back, and one of them is yours. Rest while you can."}
+      {"after": "three_names", "text": "Three names to take back, and one of them is yours. Rest while you can."},
+      {"after": "hall_of_names", "text": "Some nights I can hear the hammer from here. I used to think it was my heart."}
     ],
     "topics": [
       {"ask": "What is this place?", "answer": "Hollow Village. There were forty houses once. Then people died in the forest, one by one, and we forgot them. There are empty beds here, and none of us can say who slept in them."},
@@ -26,7 +27,8 @@
     "greetings": [{"text": "Mind the sparks. If it's metal I'll buy it, and if it's sharp I probably made it."}],
     "shop": "hale",
     "topics": [
-      {"ask": "Where is copper found?", "answer": "Look for gray rocks with orange spots. Some are in the east of the forest, but the highlands are full of them. Melt the ore at any campfire."}
+      {"ask": "Where is copper found?", "answer": "Look for gray rocks with orange spots. Some are in the east of the forest, but the highlands are full of them. Melt the ore at any campfire."},
+      {"ask": "Is there anything better than copper?", "answer": "Iron. It lies in the caves under the highlands, and copper tools only just scratch it. Take a copper pick: I sell one, or you can make it at a workbench."}
     ]
   },
   "pell": {
@@ -43,7 +45,8 @@
     "shop": "odile",
     "topics": [
       {"ask": "How do I stay healthy?", "answer": "Cook your meat and boil pond water. Our well is clean, so drink from it as much as you like. A good hot meal closes wounds slowly for a few minutes."},
-      {"ask": "How do I survive the cold?", "answer": "Stay near a fire or a shelter at night. Hide clothes help a little. In the highlands you want a fur coat, and for that you need two bears to lose an argument with you."}
+      {"ask": "How do I survive the cold?", "answer": "Stay near a fire or a shelter at night. Hide clothes help a little. In the highlands you want a fur coat, and for that you need two bears to lose an argument with you."},
+      {"ask": "What helps against poison?", "answer": "Glowcaps, the pale blue mushrooms that grow in caves. Two of them and some berries, warmed over a fire. It tastes awful and it works at once."}
     ]
   },
   "bram": {
@@ -51,7 +54,8 @@
     "greetings": [{"text": "Quiet. ...No, it was only the wind. What do you need?"}],
     "topics": [
       {"ask": "How do I fight a bear?", "answer": "Wait until it stands up. Then step to the side, not back. It falls forward, and afterwards it needs a moment. That moment is yours."},
-      {"ask": "And wolves?", "answer": "They circle, then one jumps. Watch for the one that stops moving. If there are too many, stand by a fire: they will wait outside the light."}
+      {"ask": "And wolves?", "answer": "They circle, then one jumps. Watch for the one that stops moving. If there are too many, stand by a fire: they will wait outside the light."},
+      {"ask": "And the walking bones?", "answer": "Skeletons. They hide behind the shield, so hitting it is a waste of breath. Walk around them, they turn slowly. Or wait until the sword goes up: then the shield is down."}
     ]
   }
 }

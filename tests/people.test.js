@@ -12,6 +12,7 @@ const json = (file) => JSON.parse(fs.readFileSync(new URL(`../${file}`, import.m
 const [items, balance, npcs, quests, shops, enemies, recipes, assets, gates, caches, { zones, start }] =
   ['items', 'balance', 'npcs', 'quests', 'shops', 'enemies', 'recipes', 'assets', 'gates', 'caches', 'zones']
     .map((name) => json(`src/data/${name}.json`));
+const skills = json('src/data/skills.json');
 const fresh = () => createState(balance, items, start);
 
 test('every villager stands somewhere, has pictures, and says things that fit the window', () => {
@@ -35,16 +36,22 @@ test('quests only mention things that exist, and their texts fit', () => {
     for (const other of [...(quest.after ?? []), ...(quest.hiddenBy ? [quest.hiddenBy] : [])]) assert.ok(quests[other], id);
     for (const { id: item } of [...(quest.gives ?? []), ...(quest.reward.items ?? [])]) assert.ok(items[item], id);
     for (const goal of quest.goals) {
-      if (goal.type === 'kill') assert.ok(enemies[goal.enemy], id);
+      if (goal.type === 'kill') assert.ok(goal.elite || enemies[goal.enemy], id);
       else if (goal.type === 'bring') assert.ok(items[goal.item], id);
-      else assert.ok(goal.type === 'open' && zones[goal.zone] && (gates[goal.name] || caches[goal.name]), id);
+      else {
+        const names = goal.names ?? [goal.name];
+        assert.ok(goal.type === 'open' && zones[goal.zone] && names.every((name) => gates[name] || caches[name]), id);
+        assert.equal(names.length, goal.count ?? 1, id);
+      }
     }
   }
 });
 
 test('the main story can be played from start to end', () => {
   const state = fresh();
-  const open = { crossing: [['forest', 'forest_bridge']], stolen_key: [['forest', 'goblin_camp'], ['village', 'village_gate']], three_names: [['wilderness', 'frozen_tower']] };
+  const open = { crossing: [['forest', 'forest_bridge']], stolen_key: [['forest', 'goblin_camp'], ['village', 'village_gate']], three_names: [['wilderness', 'frozen_tower']],
+    into_the_deep: [['wilderness', 'rockfall'], ['caves', 'shard_pool'], ['caves', 'shard_vein'], ['caves', 'shard_watch']],
+    hall_of_names: [['caves', 'rune_door'], ['ruins', 'ruin_names']] };
   assert.deepEqual(questsAt(quests, state, 'maren').offers, ['stolen_key']);
   for (const [id, places] of Object.entries(open)) {
     assert.ok(isAvailable(quests, state, id), id);
@@ -76,6 +83,9 @@ test('kills count only while the quest is active, and never past the goal', () =
   assert.deepEqual(progressOf(quests.thin_pack, 'thin_pack', state).map(({ have }) => have), [5]);
   assert.equal(finishQuest(quests.thin_pack, 'thin_pack', state, items), 'ok');
   assert.ok(isAvailable(quests, state, 'old_bears'));
+  acceptQuest(quests.marked_one, 'marked_one', state, items);
+  assert.deepEqual(recordKill(quests, state, 'wolf'), []);
+  assert.deepEqual(recordKill(quests, state, 'wolf', true), ['marked_one']);
 });
 
 test('things to bring are handed over, but never when the reward does not fit', () => {
@@ -121,15 +131,25 @@ test('everything has a price except quest items', () => {
   for (const shop of Object.values(shops)) for (const id of Object.keys(shop.stock)) assert.ok(items[id].price, id);
 });
 
-test('no free money: nothing sells for more than 90% of the cheapest way to get it', () => {
+/** The cheapest way to get each item, buying or crafting. `free` is how often crafting costs nothing. */
+function cheapest(free) {
   const cost = Object.fromEntries(Object.entries(items).map(([id, { price }]) => [id, price]));
   for (let round = 0; round < 10; round++) {
     for (const { output, needs } of Object.values(recipes)) {
       const made = Object.entries(needs).reduce((sum, [id, qty]) => sum + cost[id] * qty, 0) / output.qty;
-      cost[output.id] = Math.min(cost[output.id], made);
+      cost[output.id] = Math.min(cost[output.id], made * (1 - free));
     }
   }
+  return cost;
+}
+
+test('no free money: nothing sells for more than 90% of the cheapest way to get it', () => {
+  const cost = cheapest(0);
+  const withThrifty = cheapest(skills.thrifty.stats.thrifty);
   for (const [id, item] of Object.entries(items)) {
-    if (item.price) assert.ok(sellPrice(item, balance.shops) <= cost[id] * 0.9, `${id}: ${cost[id]}`);
+    if (!item.price) continue;
+    const sold = sellPrice(item, balance.shops);
+    assert.ok(sold <= cost[id] * 0.9, `${id}: ${cost[id]}`);
+    assert.ok(sold < withThrifty[id], `${id}: even with Thrifty there is no profit`);
   }
 });

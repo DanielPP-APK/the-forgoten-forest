@@ -5,6 +5,7 @@ import { notice, session } from '../core/session.js';
 import { driftTemperature, targetTemperature } from './weatherRules.js';
 
 const rules = balance.temperature;
+const MORNING = 8 * 60;
 const STATES = {
   freezing: ['You are freezing! Find a fire.', 'bad'],
   cold: ['You are getting cold. Find a fire, shelter or warmer clothes.', 'warn'],
@@ -18,7 +19,9 @@ export class TemperatureSystem {
   constructor({ state, zoneId }) {
     Object.assign(this, { state });
     this.stats = state.player.stats;
-    this.base = zones.zones[zoneId].temperature;
+    const { temperature, dark } = zones.zones[zoneId];
+    this.base = temperature;
+    this.underground = dark;
     this.feeling = stateOf(this.stats.temperature);
     this.nextCheck = 0;
     this.target = this.stats.temperature;
@@ -32,7 +35,8 @@ export class TemperatureSystem {
       const { minutes, weather } = this.state.world;
       const near = session.nearStations();
       this.target = targetTemperature({
-        base: this.base, minutes, weather: weather.kind, warmth: playerStats().warmth,
+        // Below the ground there is no noon and no night.
+        base: this.base, minutes: this.underground ? MORNING : minutes, weather: weather.kind, warmth: playerStats().warmth,
         byFire: near.has('campfire'), sheltered: near.has('shelter')
       }, balance);
     }

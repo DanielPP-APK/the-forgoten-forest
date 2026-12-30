@@ -1,0 +1,20 @@
+{
+  "forager": {"tree": "survival", "tier": 0, "name": "Forager", "text": "Bushes, grass and mushrooms give 1 more.", "stats": {"forage": 1}},
+  "thick_skin": {"tree": "survival", "tier": 0, "name": "Thick Skin", "text": "+6 armor, whatever you wear.", "stats": {"armor": 6}},
+  "light_sleeper": {"tree": "survival", "tier": 1, "name": "Light Sleeper", "text": "Sleeping costs only half the food and water.", "stats": {"sleepSaving": 0.5}},
+  "iron_stomach": {"tree": "survival", "tier": 1, "name": "Iron Stomach", "text": "Pond water never makes you sick.", "stats": {"noSick": 1}},
+  "trailwise": {"tree": "survival", "tier": 2, "name": "Trailwise", "text": "You walk and run 6% faster.", "stats": {"speed": 0.06}},
+  "firekeeper": {"tree": "survival", "tier": 2, "name": "Firekeeper", "text": "Torches and campfires burn 50% longer.", "stats": {"burn": 0.5}},
+  "heavy_hand": {"tree": "combat", "tier": 0, "name": "Heavy Hand", "text": "+12% melee damage, and blows push further.", "stats": {"melee": 0.12, "knockback": 0.2}},
+  "steady_aim": {"tree": "combat", "tier": 0, "name": "Steady Aim", "text": "+15% bow damage.", "stats": {"ranged": 0.15}},
+  "dodge_step": {"tree": "combat", "tier": 1, "name": "Dodge Step", "text": "Press Space to leap aside. Nothing can hurt you during the leap. Costs 20 stamina.", "stats": {"dodge": 1}},
+  "bloodletter": {"tree": "combat", "tier": 1, "name": "Bloodletter", "text": "+3% critical chance, and critical hits deal double damage.", "stats": {"crit": 0.03, "critDamage": 0.5}},
+  "shieldwall": {"tree": "combat", "tier": 2, "name": "Shieldwall", "text": "Blows hurt 10% less and push you half as far.", "stats": {"guard": 0.1, "steady": 0.5}},
+  "last_stand": {"tree": "combat", "tier": 2, "name": "Last Stand", "text": "+30% damage while your health is below a quarter.", "stats": {"lastStand": 0.3}},
+  "whetstone": {"tree": "crafting", "tier": 0, "name": "Whetstone", "text": "Well kept weapons: +8% damage, melee and bow.", "stats": {"melee": 0.08, "ranged": 0.08}},
+  "salvager": {"tree": "crafting", "tier": 0, "name": "Salvager", "text": "Trees, rocks and ore give 1 more.", "stats": {"mine": 1}},
+  "good_cook": {"tree": "crafting", "tier": 1, "name": "Good Cook", "text": "Everything you eat restores 30% more.", "stats": {"food": 0.3}},
+  "alchemist": {"tree": "crafting", "tier": 1, "name": "Alchemist", "text": "Bandages, salves and antidotes heal 40% more.", "stats": {"potency": 0.4}},
+  "thrifty": {"tree": "crafting", "tier": 2, "name": "Thrifty", "text": "1 in 5 times, crafting uses up nothing.", "stats": {"thrifty": 0.2}},
+  "masterwork": {"tree": "crafting", "tier": 2, "name": "Masterwork", "text": "Your armor protects 15% better.", "stats": {"armorFactor": 0.15}}
+}

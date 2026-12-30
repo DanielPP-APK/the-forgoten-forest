@@ -1,6 +1,7 @@
 import balance from '../data/balance.json';
 import { DEPTH } from '../config.js';
 import { EventBus, listen } from '../core/EventBus.js';
+import { playerStats } from '../core/playerStats.js';
 import { notice, takeItem } from '../core/session.js';
 import { zoneMemory } from '../core/state.js';
 
@@ -54,7 +55,7 @@ export class CampfireSystem {
       return;
     }
     if (!takeItem('campfire', 1)) return;
-    const fire = { x, y, until: this.state.world.minutes + rules.burnMinutes };
+    const fire = { x, y, until: this.state.world.minutes + rules.burnMinutes * (1 + playerStats().burn) };
     this.fires.push(fire);
     this.addView(fire);
     EventBus.emit('campfire:placed', fire);
@@ -63,7 +64,8 @@ export class CampfireSystem {
   feed(fire) {
     const { minutes } = this.state.world;
     const left = Math.max(0, fire.until - minutes);
-    if (left + rules.woodMinutes > rules.maxMinutes) {
+    const more = rules.woodMinutes * (1 + playerStats().burn);
+    if (left + more > rules.maxMinutes) {
       notice('The fire is already burning high');
       return;
     }
@@ -71,8 +73,8 @@ export class CampfireSystem {
       notice('You need wood', 'warn');
       return;
     }
-    fire.until = minutes + left + rules.woodMinutes;
-    notice(`The fire will last ${Math.ceil((left + rules.woodMinutes) / 60)} hours`, 'good');
+    fire.until = minutes + left + more;
+    notice(`The fire will last ${Math.ceil((left + more) / 60)} hours`, 'good');
   }
 
   addView(fire) {

@@ -58,7 +58,7 @@ export function effectLines(id) {
     lines.push(Object.entries(item.restore).map(([name, amount]) => `${BARS[name]} +${amount}`).join('  '));
   }
   if (item.gives) lines.push(`${balance.effects[item.gives].name}: heals over time`);
-  if (item.cures) lines.push(`Stops ${item.cures.join(', ')}`);
+  if (item.cures) lines.push(`Stops: ${item.cures.map((name) => balance.effects[name].name.toLowerCase()).join(', ')}`);
   if (item.risk) lines.push(`${Math.round(item.risk.chance * 100)}% chance to feel sick`);
   return lines;
 }
