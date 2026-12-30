@@ -1,3 +1,5 @@
+import { emptyEquipment } from '../systems/equipmentRules.js';
+import { removeItem } from '../systems/inventoryRules.js';
 import { SAVE_VERSION } from './state.js';
 
 const PREFIX = 'forgotten-forest:';
@@ -17,6 +19,16 @@ const migrations = {
     });
     for (const zone of Object.values(state.world.zones)) zone.spawns = {};
     return state;
+  },
+  // Stage 4 added armor and things to build. Worn items moved out of the bag.
+  2: (state) => {
+    const { main, off } = state.player.equipment;
+    const equipment = emptyEquipment();
+    if (main && removeItem(state.inventory, main, 1)) equipment.main = main;
+    if (off && removeItem(state.inventory, off, 1)) equipment.off = off;
+    state.player.equipment = equipment;
+    for (const zone of Object.values(state.world.zones)) zone.placed = [];
+    return state;
   }
 };
 
@@ -32,16 +44,20 @@ function isValid(state, { items, zones }) {
   const { player, world, inventory, quickSlots } = state ?? {};
   const place = (value) => value === null || number(value);
   const slot = (value) => value === null || (items[value?.id] && number(value.qty) && value.qty > 0);
+  const gear = (value) => value === null || Boolean(items[value]);
+  const built = (value) =>
+    items[value?.type]?.place && number(value.x) && number(value.y) && (!value.items || value.items.every(slot));
   return Boolean(
     player && world && zones[player.zone] && place(player.x) && place(player.y) && number(player.gold) &&
       ['level', 'exp', 'points'].every((name) => number(player[name])) &&
       ['strength', 'agility', 'vitality', 'endurance'].every((name) => number(player.attributes?.[name])) &&
-      player.equipment && player.effects && Array.isArray(player.discovered) &&
+      Object.keys(emptyEquipment()).every((name) => gear(player.equipment?.[name])) && player.effects && Array.isArray(player.discovered) &&
       ['health', 'stamina', 'hunger', 'thirst'].every((name) => number(player.stats?.[name])) &&
       Array.isArray(inventory) && inventory.every(slot) && Array.isArray(quickSlots) &&
       number(state.playSeconds) && number(world.minutes) && Array.isArray(world.graves) &&
       world.graves.every((grave) => Array.isArray(grave.items) && grave.items.every(slot)) &&
-      world.zones && typeof world.zones === 'object'
+      world.zones && typeof world.zones === 'object' &&
+      Object.values(world.zones).every((zone) => Array.isArray(zone.placed) && zone.placed.every(built))
   );
 }
 

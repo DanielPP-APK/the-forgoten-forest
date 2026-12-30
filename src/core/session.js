@@ -1,9 +1,14 @@
 import items from '../data/items.json';
-import { addItem, isUsable, removeItem } from '../systems/inventoryRules.js';
+import { addItem, countItem, craft, isUsable, removeItem } from '../systems/inventoryRules.js';
 import { EventBus } from './EventBus.js';
 
 /** The game being played. `state` is null on the main menu. */
-export const session = { state: null, dead: false };
+export const session = {
+  state: null,
+  dead: false,
+  /** Names of the crafting stations within reach. Replaced by the zone. */
+  nearStations: () => new Set()
+};
 
 /** Show a short message on the HUD. Tones: info, good, warn, bad. */
 export function notice(text, tone = 'info') {
@@ -22,8 +27,9 @@ export function noticeOnce(text, tone = 'warn') {
 
 /** Give something usable a free quick slot, unless it already has one. */
 export function assignQuickSlot(id) {
-  const { quickSlots } = session.state;
-  const free = quickSlots.indexOf(null);
+  const { quickSlots, inventory } = session.state;
+  // Furniture that was built and is gone from the bag no longer needs its slot.
+  const free = quickSlots.findIndex((slot) => !slot || (items[slot].place && countItem(inventory, slot) === 0));
   if (isUsable(items[id]) && free >= 0 && !quickSlots.includes(id)) quickSlots[free] = id;
 }
 
@@ -38,6 +44,18 @@ export function giveItem(id, qty) {
   }
   if (left > 0) notice('Your bag is full', 'warn');
   return left;
+}
+
+/** Trade one item for another, such as a full waterskin for an empty one. False if it can't fit. */
+export function swapItem(from, to) {
+  const recipe = { needs: { [from]: 1 }, output: { id: to, qty: 1 } };
+  const result = craft(session.state.inventory, recipe, items);
+  if (result === 'full') notice('Your bag is full', 'warn');
+  if (result !== 'ok') return false;
+  assignQuickSlot(to);
+  EventBus.emit('item:gained', { id: to });
+  EventBus.emit('inventory:changed');
+  return true;
 }
 
 export function takeItem(id, qty) {

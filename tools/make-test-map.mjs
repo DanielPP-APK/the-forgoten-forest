@@ -109,6 +109,13 @@ eachTile((x, y) => {
   else if (roll < 0.24) put('detail', x, y, TILE.pebbles);
 });
 
+// Copper: a few rocks in the dangerous eastern half turn green
+const rocks = [];
+eachTile((x, y) => {
+  if (x > 36 && layers.solid[index(x, y)] === TILE.rock + 1) rocks.push([x, y]);
+});
+for (let i = 0; i < 6; i++) put('solid', ...rocks[Math.floor(((i + 0.5) * rocks.length) / 6)], TILE.copper);
+
 const tileLayers = Object.entries(layers).map(([name, data], i) => ({
   id: i + 1, name, type: 'tilelayer', visible: true, opacity: 1,
   x: 0, y: 0, width: WIDTH, height: HEIGHT, data

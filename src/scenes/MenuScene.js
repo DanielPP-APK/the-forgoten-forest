@@ -3,8 +3,10 @@ import { actionsFor } from '../core/bindings.js';
 import { EventBus } from '../core/EventBus.js';
 import { session } from '../core/session.js';
 import { CharacterPanel } from '../ui/panels/CharacterPanel.js';
+import { ChestPanel } from '../ui/panels/ChestPanel.js';
 import { CraftingPanel } from '../ui/panels/CraftingPanel.js';
 import { InventoryPanel } from '../ui/panels/InventoryPanel.js';
+import { ShelterPanel } from '../ui/panels/ShelterPanel.js';
 import { ConfirmPanel, DeathPanel, PausePanel, SavesPanel, TitlePanel } from '../ui/panels/system.js';
 import { color } from '../ui/theme.js';
 
@@ -16,7 +18,9 @@ const PANELS = {
   death: DeathPanel,
   inventory: InventoryPanel,
   crafting: CraftingPanel,
-  character: CharacterPanel
+  character: CharacterPanel,
+  chest: ChestPanel,
+  shelter: ShelterPanel
 };
 const OPENERS = { inventory: 'inventory', crafting: 'crafting', character: 'character', cancel: 'pause' };
 const MOVES = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };

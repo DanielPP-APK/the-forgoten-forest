@@ -3,7 +3,8 @@ import items from '../data/items.json';
 import { EventBus, listen } from '../core/EventBus.js';
 import { playerStats } from '../core/playerStats.js';
 import { playSound } from '../core/sfx.js';
-import { notice, session, takeItem } from '../core/session.js';
+import { notice, session, swapItem, takeItem } from '../core/session.js';
+import { wearing, wornAt } from './equipmentRules.js';
 import { countItem } from './inventoryRules.js';
 import { restore } from './vitals.js';
 
@@ -35,14 +36,15 @@ export class ItemUseSystem {
   use(id) {
     if (session.dead || this.player.busy) return;
     const item = items[id];
-    const { equipment } = this.state.player;
-    if (countItem(this.state.inventory, id) === 0) {
+    const worn = wearing(this.state.player.equipment, id);
+    if (worn) {
+      EventBus.emit('gear:off', { slot: worn });
+    } else if (countItem(this.state.inventory, id) === 0) {
       notice(`No ${item.name} left`, 'warn');
-    } else if (item.weapon) {
-      const { hand } = item.weapon;
-      equipment[hand] = equipment[hand] === id ? null : id;
-      notice(equipment[hand] ? `Equipped: ${item.name}` : `Put away: ${item.name}`);
-      EventBus.emit('inventory:changed');
+    } else if (wornAt(item)) {
+      EventBus.emit('gear:on', { index: this.state.inventory.findIndex((slot) => slot?.id === id) });
+    } else if (item.place) {
+      EventBus.emit('item:place', { id });
     } else if (item.restore) {
       this.consume(id, item);
     } else if (item.use === 'torch') {
@@ -55,14 +57,21 @@ export class ItemUseSystem {
   consume(id, item) {
     const { stats, effects } = this.state.player;
     const cured = (item.cures ?? []).filter((name) => effects[name]);
-    if (!restore(stats, item.restore, playerStats().max) && cured.length === 0) {
+    // Look before eating, so a full bag can't swallow the drink and keep the bottle.
+    const useful = restore({ ...stats }, item.restore, playerStats().max);
+    const fresh = item.gives && !effects[item.gives];
+    if (!useful && !fresh && cured.length === 0) {
       notice('You do not need that now');
       return;
     }
+    if (item.leaves ? !swapItem(id, item.leaves) : !takeItem(id, 1)) return;
+    restore(stats, item.restore, playerStats().max);
     cured.forEach((name) => delete effects[name]);
-    takeItem(id, 1);
     playSound('eat');
-    notice(item.category === 'food' ? `You eat: ${item.name}` : `Used: ${item.name}`);
+    const verb = { food: 'You eat', drink: 'You drink' }[item.category] ?? 'Used';
+    notice(`${verb}: ${item.name}`);
+    if (item.gives) EventBus.emit('effect:add', { effect: item.gives });
+    if (item.risk) EventBus.emit('effect:add', item.risk);
   }
 
   lightTorch() {

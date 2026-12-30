@@ -20,6 +20,9 @@ const BARS = [
   { stat: 'thirst', label: 'Water', fill: 'rarity_blue' }
 ];
 
+const clockText = (seconds) =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
 /** Overlay drawn above the world. It only reads the game state. */
 export class HudScene extends Phaser.Scene {
   constructor() {
@@ -30,6 +33,7 @@ export class HudScene extends Phaser.Scene {
     const { state } = session;
     this.bars = BARS.map((bar, i) => this.createBar(bar, MARGIN, MARGIN + i * 12));
     this.status = addText(this, MARGIN, MARGIN + 50, '', 'crimson');
+    this.boons = addText(this, MARGIN, MARGIN + 62, '', 'moss_light');
     this.clock = addText(this, 0, 0, '').setOrigin(0.5, 0);
     this.fps = addText(this, 0, 0, '', 'moss_light').setOrigin(1, 0);
     this.title = addText(this, 0, 0, '').setOrigin(0.5, 0);
@@ -115,17 +119,17 @@ export class HudScene extends Phaser.Scene {
 
   drawSlots() {
     const { quickSlots, inventory, player } = session.state;
-    const held = Object.values(player.equipment);
+    const worn = Object.values(player.equipment);
     this.slots.forEach(({ frame, icon, count }, i) => {
       const id = quickSlots[i];
-      const amount = id ? countItem(inventory, id) : 0;
+      const amount = id ? countItem(inventory, id) + Number(worn.includes(id)) : 0;
       icon.setVisible(Boolean(id)).setAlpha(amount > 0 ? 1 : 0.35);
       if (id) icon.setFrame(items[id].icon);
       // A bow shows its arrows, other weapons need no number.
       const { weapon } = items[id] ?? {};
       const shown = weapon?.ammo ? countItem(inventory, weapon.ammo) : amount;
       count.setText(id && (!weapon || weapon.ammo) ? String(shown) : '');
-      frame.setStrokeStyle(1, color(id && held.includes(id) && amount > 0 ? 'gold' : 'stone'));
+      frame.setStrokeStyle(1, color(id && worn.includes(id) ? 'gold' : 'stone'));
     });
   }
 
@@ -147,7 +151,10 @@ export class HudScene extends Phaser.Scene {
     this.setText(this.points, points > 0 ? `[${keyLabel('character')}] ${points} points` : '');
     const progress = level >= balance.progression.levelCap ? 1 : exp / expToNext(level, balance.progression);
     this.expBar.width = Math.floor(progress * 80);
-    const effects = Object.keys(state.player.effects).map((name) => balance.effects[name].name);
+    const active = Object.entries(state.player.effects);
+    const effects = active.filter(([name]) => !balance.effects[name].good).map(([name]) => balance.effects[name].name);
+    const boons = active.filter(([name]) => balance.effects[name].good);
+    this.setText(this.boons, boons.map(([name, left]) => `[${balance.effects[name].name} ${clockText(left)}]`).join(' '));
     if (stats.hunger === 0) effects.push('Starving');
     if (stats.thirst === 0) effects.push('Dehydrated');
     if (stats.exhausted) effects.push('Exhausted');

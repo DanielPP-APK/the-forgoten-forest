@@ -150,5 +150,17 @@ export function drawForestTiles() {
     colors: ['forest_black', 'forest_dark', 'forest', 'grass_dark', 'grass_light']
   });
 
+
+  // Copper: a rock with green and orange veins. Drawn last, so the other tiles stay the same.
+  const copper = at(TILE.copper);
+  blob(copper, random, {
+    cx: 8, cy: 9, rx: 7.8, ry: 6.8, rough: 0.12,
+    colors: ['slate', 'stone_dark', 'stone', 'stone_light']
+  });
+  for (const [x, y, width] of [[4, 6, 3], [6, 7, 2], [9, 5, 3], [10, 9, 3], [5, 11, 3], [8, 12, 2]]) {
+    copper.rect(x, y, width, 2, 'ember');
+    copper.set(x, y, 'flame');
+    copper.set(x + width - 1, y + 1, 'water_light');
+  }
   return sheet;
 }

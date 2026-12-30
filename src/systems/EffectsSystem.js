@@ -1,22 +1,36 @@
 import balance from '../data/balance.json';
-import { EventBus } from '../core/EventBus.js';
-import { session } from '../core/session.js';
+import { EventBus, listen } from '../core/EventBus.js';
+import { playerStats } from '../core/playerStats.js';
+import { notice, session } from '../core/session.js';
 
-/** Counts down status effects and applies what they do. */
+/** Adds status effects, counts them down and applies what they do. */
 export class EffectsSystem {
-  constructor({ state, player }) {
+  constructor({ scene, state, player }) {
     Object.assign(this, { state, player });
     this.pending = 0;
+    listen(scene, 'effect:add', (effect) => this.add(effect));
+  }
+
+  /** `chance` is for things that only sometimes go wrong, such as raw meat. */
+  add({ effect, chance = 1 }) {
+    if (Math.random() >= chance) return;
+    const { effects } = this.state.player;
+    const { seconds, message, good } = balance.effects[effect];
+    if (!effects[effect] && message) notice(message, good ? 'good' : 'bad');
+    effects[effect] = seconds;
   }
 
   update(seconds) {
     if (session.dead) return;
     const { effects, stats } = this.state.player;
     for (const name of Object.keys(effects)) {
+      const { damagePerSecond = 0, healPerSecond = 0 } = balance.effects[name] ?? {};
       const time = Math.min(seconds, effects[name]);
-      const damage = (balance.effects[name]?.damagePerSecond ?? 0) * time;
-      stats.health = Math.max(0, stats.health - damage);
-      this.pending += damage;
+      stats.health = Math.max(0, stats.health - damagePerSecond * time);
+      if (healPerSecond && stats.health > 0) {
+        stats.health = Math.min(playerStats().max.health, stats.health + healPerSecond * time);
+      }
+      this.pending += damagePerSecond * time;
       effects[name] -= seconds;
       if (effects[name] <= 0) delete effects[name];
     }

@@ -15,20 +15,23 @@ import { CombatSystem } from '../systems/CombatSystem.js';
 import { DeathSystem } from '../systems/DeathSystem.js';
 import { EffectsSystem } from '../systems/EffectsSystem.js';
 import { EnemySystem } from '../systems/EnemySystem.js';
+import { EquipmentSystem } from '../systems/EquipmentSystem.js';
 import { FxSystem } from '../systems/FxSystem.js';
 import { GatheringSystem } from '../systems/GatheringSystem.js';
 import { InteractionSystem } from '../systems/InteractionSystem.js';
 import { ItemUseSystem } from '../systems/ItemUseSystem.js';
 import { LightingSystem } from '../systems/LightingSystem.js';
 import { LootSystem } from '../systems/LootSystem.js';
+import { PlaceableSystem } from '../systems/PlaceableSystem.js';
 import { ProgressionSystem } from '../systems/ProgressionSystem.js';
 import { ProjectileSystem } from '../systems/ProjectileSystem.js';
+import { SleepSystem } from '../systems/SleepSystem.js';
 import { SurvivalSystem } from '../systems/SurvivalSystem.js';
 
 const LAYERS = ['ground', 'detail', 'solid', 'above'];
 const SYSTEMS = [
-  ClockSystem, EffectsSystem, SurvivalSystem, GatheringSystem, CampfireSystem, DeathSystem,
-  InteractionSystem, ItemUseSystem, EnemySystem, CombatSystem, ProjectileSystem, LootSystem,
+  ClockSystem, EffectsSystem, SurvivalSystem, GatheringSystem, CampfireSystem, PlaceableSystem, DeathSystem,
+  InteractionSystem, EquipmentSystem, ItemUseSystem, SleepSystem, EnemySystem, CombatSystem, ProjectileSystem, LootSystem,
   ProgressionSystem, FxSystem, AutosaveSystem
 ];
 
@@ -74,9 +77,11 @@ export class ZoneScene extends Phaser.Scene {
       player: this.player, controls: this.controls,
       providers: [], // functions that list nearby things to interact with
       lights: new Set(), // { x, y, radius, flicker, glow, dim }
+      stations: [], // functions that list crafting stations: { station, x, y }
       enemies: new Set(), // replaced by EnemySystem
       inCombat: () => false
     };
+    session.nearStations = () => this.nearStations(context.stations);
     this.systems = SYSTEMS.map((System) => new System(context));
     this.lighting = new LightingSystem(context);
 
@@ -97,6 +102,14 @@ export class ZoneScene extends Phaser.Scene {
     this.ready = true;
     this.scene.launch('Hud');
     EventBus.emit('zone:entered', { id: this.zoneId, name: this.zone.name });
+  }
+
+  nearStations(providers) {
+    const { x, y } = this.player;
+    const near = providers
+      .flatMap((provider) => provider())
+      .filter((place) => Math.hypot(place.x - x, place.y - y) < balance.stationReach);
+    return new Set(near.map(({ station }) => station));
   }
 
   createLayers(map) {

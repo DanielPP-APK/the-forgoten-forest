@@ -3,6 +3,7 @@
     "player": {"file": "assets/sprites/player.png", "frameWidth": 16, "frameHeight": 24},
     "campfire": {"file": "assets/sprites/campfire.png", "frameWidth": 16, "frameHeight": 16},
     "items": {"file": "assets/sprites/items.png", "frameWidth": 16, "frameHeight": 16},
+    "props": {"file": "assets/sprites/props.png", "frameWidth": 32, "frameHeight": 24},
     "player_attack": {"file": "assets/sprites/player_attack.png", "frameWidth": 16, "frameHeight": 24},
     "enemy_slime": {"file": "assets/sprites/enemy_slime.png", "frameWidth": 16, "frameHeight": 16},
     "enemy_wolf": {"file": "assets/sprites/enemy_wolf.png", "frameWidth": 32, "frameHeight": 24},

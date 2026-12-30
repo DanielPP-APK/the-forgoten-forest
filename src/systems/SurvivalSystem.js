@@ -14,6 +14,7 @@ export class SurvivalSystem {
   constructor({ state, player }) {
     this.stats = state.player.stats;
     this.player = player;
+    this.effects = () => state.player.effects;
     this.levels = { hunger: this.levelOf('hunger'), thirst: this.levelOf('thirst') };
   }
 
@@ -25,7 +26,8 @@ export class SurvivalSystem {
   update(seconds) {
     if (session.dead) return;
     const { max, thrift } = playerStats();
-    tickVitals(this.stats, seconds, this.player.running, max, balance.survival, thrift);
+    const recovery = 1 + (this.effects().rested ? balance.effects.rested.staminaBonus : 0);
+    tickVitals(this.stats, seconds, this.player.running, max, balance.survival, thrift, recovery);
 
     for (const [name, texts] of Object.entries(WARNINGS)) {
       const level = this.levelOf(name);

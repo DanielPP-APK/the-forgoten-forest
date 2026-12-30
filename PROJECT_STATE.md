@@ -1,7 +1,8 @@
 # Project state
 
-**Current stage:** 3 (Combat), built and waiting for the player's test and the fun check.
-**Next stage:** 4 (Crafting and gear): craft, equip, store, cook, shelter, sleep. Do not start before the fun check feedback is in.
+**Current stage:** 4 (Crafting and gear), built and waiting for the player's test.
+**Next stage:** 5 (World): forest, village, wilderness, weather and temperature, bears and goblins.
+**Fun check after stage 3:** the player said combat feels fine, so its numbers were kept.
 
 ## Finished
 - Stage 1: movement, collision, camera, whole-number scaling, Tiled map, FPS display
@@ -19,6 +20,12 @@
 - Animals stay out of campfire light; a wolf pack hunts near the start at night
 - Loot on the ground, EXP, levels, 4 attributes on the character screen (C), bleeding and bandages
 - Placeholder sounds made in code; damage numbers and health bars
+- Equipment screen with 8 worn slots, armor, accessories, item rarity and comparison with what is worn
+- Crafting lists by station: by hand, workbench, campfire (Q switches)
+- Copper: rocks on the map, bars from the campfire, sword and helmet
+- Cooking, waterskins, boiled water; raw meat and pond water can make you sick; good meals heal slowly
+- Workbench, storage chest and shelter can be placed and packed up again
+- Sleeping from dusk to 06:00, with the shelter as the place to wake after death
 
 ## Files
 | Path | Purpose |
@@ -28,10 +35,10 @@
 | `src/scenes/` | Boot, Title, Zone (any map), Hud, Menu (always running, holds panels) |
 | `src/entities/Player.js` | Player sprite, control and actions |
 | `src/entities/Enemy.js`, `src/entities/ai/` | Pooled enemy; brain (shared states), moves (steering), one file per behavior |
-| `src/systems/*System.js` | Clock, Survival, Interaction, Gathering, Campfire, ItemUse, Lighting, Death, Autosave, Enemy, Combat, Projectile, Loot, Progression, Effects, Fx |
+| `src/systems/*System.js` | Clock, Survival, Interaction, Gathering, Campfire, ItemUse, Lighting, Death, Autosave, Enemy, Combat, Projectile, Loot, Progression, Effects, Fx, Equipment, Placeable, Sleep |
 | `src/systems/*Rules.js`, `vitals.js`, `movement.js` | Pure rules, covered by tests |
-| `src/ui/` | theme, titleArt, Panel (base class) and `panels/` |
-| `src/data/` | balance, items, recipes, enemies, loot, attributes, sounds, nodes, controls, zones, assets, palette |
+| `src/ui/` | theme, itemText (item descriptions), titleArt, Panel (base class) and `panels/` |
+| `src/data/` | balance, items, recipes, placeables, enemies, loot, attributes, sounds, nodes, controls, zones, assets, palette |
 | `tools/` | Placeholder art and map generators |
 | `tests/` | Run with `npm test` |
 
@@ -47,16 +54,17 @@
 - Physics steps with the display, capped at 50 ms so nothing passes through walls.
 - Placeholders are PNG files on disk. Generators keep existing files unless given `--force`.
 - Enemy spawn points are points of type `enemies` on the map's objects layer (`enemy`, `count`, `night`). Kill times are kept in the save.
-- Weapons stay in the bag; `player.equipment` holds item ids.
+- Worn items leave the bag; `player.equipment` holds their ids. Accessories go in `acc1` or `acc2`, and never two of the same.
+- Placed things live in the zone's `placed` list. Each puts an invisible solid tile ("blocked") on the map, so walking, arrows and enemies need no special cases.
+- Stations are functions in `context.stations`. Menus ask `session.nearStations()`.
+- An item's `gives` and `risk`, and a node's `risk`, name effects in balance.json. Systems add effects with the `effect:add` event.
 - Maximums and bonuses always come from `playerStats()`, never straight from balance.json.
 - An enemy's aim locks `aimLockMs` before it strikes. That is what makes stepping aside work.
-- `SAVE_VERSION` is 2. `tests/fixtures/save-v1.json` is a real stage 2 save used to test the upgrade.
+- `SAVE_VERSION` is 3. `tests/fixtures/` holds real saves from stages 2 and 3, used to test the upgrades.
 
 ## Known limits
+- The shelter has no protection effect yet; cold and rain come in stage 5.
 - Loot lying on the ground is not saved.
-- Nothing uses hide, gel, fangs or tusks yet; raw meat cannot be cooked until stage 4.
-- Pond water is always safe; boiling water comes with cooking in stage 4.
-- Food restores a little health, and bandages heal; real medicine comes later.
 
 ## Not yet verified
 - Frame rate on the low-end target laptop

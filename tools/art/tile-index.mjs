@@ -6,6 +6,7 @@ export const TILE = {
   grass: 0, // four variants: 0 to 3
   path: 4, // two variants: 4 and 5
   planks: 6,
+  blocked: 7, // stays empty: the game puts it under things the player builds
   water: 8,
   waterBank: 9,
   tuft: 16,
@@ -17,17 +18,18 @@ export const TILE = {
   stump: 27,
   wall: 28,
   wallTop: 29,
+  copper: 30,
   trunk: 32,
   bush: 40,
   bushEmpty: 41,
   canopy: 34 // three wide, two high: 34 to 36 and 50 to 52
 };
 
-const SOLID = [8, 9, 24, 25, 26, 27, 28, 29, 32, 40, 41];
+const SOLID = [7, 8, 9, 24, 25, 26, 27, 28, 29, 30, 32, 40, 41];
 const CANOPY = [34, 35, 36, 50, 51, 52];
 
 /** Tiles the player can gather from. The value names an entry in src/data/nodes.json. */
-const NODES = { 8: 'water', 9: 'water', 16: 'tuft', 18: 'mushroom', 24: 'rock', 32: 'tree', 40: 'bush' };
+const NODES = { 8: 'water', 9: 'water', 16: 'tuft', 18: 'mushroom', 24: 'rock', 30: 'copper', 32: 'tree', 40: 'bush' };
 
 /** Tile properties in Tiled's format. */
 export function tileProperties() {

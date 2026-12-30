@@ -28,7 +28,8 @@ export class ProgressionSystem {
   gain(amount) {
     if (session.dead) return;
     const { player } = this.state;
-    if (gainExp(player, amount, balance.progression) === 0) return;
+    const bonus = player.effects.rested ? balance.effects.rested.expBonus : 0;
+    if (gainExp(player, Math.round(amount * (1 + bonus)), balance.progression) === 0) return;
     const { max } = playerStats();
     player.stats.health = max.health;
     player.stats.stamina = max.stamina;

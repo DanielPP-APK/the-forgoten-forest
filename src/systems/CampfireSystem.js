@@ -18,7 +18,12 @@ export class CampfireSystem {
 
     this.providers.push(() => this.fires.map((fire) => this.targetFor(fire)));
     listen(this.scene, 'item:place-campfire', () => this.place());
-    listen(this.scene, 'interact:campfire', (fire) => this.feed(fire));
+    this.stations.push(() => this.fires.filter((fire) => this.isLit(fire)).map(({ x, y }) => ({ station: 'campfire', x, y })));
+    listen(this.scene, 'campfire:feed', (fire) => this.feed(fire));
+    listen(this.scene, 'interact:campfire', (fire) => {
+      if (this.isLit(fire)) EventBus.emit('menu:open', { panel: 'crafting', data: { tab: 'campfire', fire } });
+      else this.feed(fire);
+    });
   }
 
   isLit(fire) {
@@ -29,7 +34,7 @@ export class CampfireSystem {
     const hours = Math.max(0, Math.ceil((fire.until - this.state.world.minutes) / 60));
     return {
       x: fire.x - 8, y: fire.y - 8, width: 16, height: 16, event: 'interact:campfire', data: fire,
-      label: this.isLit(fire) ? `Add wood (${hours}h left)` : 'Relight with wood'
+      label: this.isLit(fire) ? `Cook or add wood (${hours}h left)` : 'Relight with wood'
     };
   }
 
@@ -67,6 +72,7 @@ export class CampfireSystem {
       return;
     }
     fire.until = minutes + left + rules.woodMinutes;
+    notice(`The fire will last ${Math.ceil((left + rules.woodMinutes) / 60)} hours`, 'good');
   }
 
   addView(fire) {

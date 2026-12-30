@@ -1,0 +1,65 @@
+// Turns item data into the short lines shown in menus.
+import balance from '../data/balance.json';
+import items from '../data/items.json';
+import { session } from '../core/session.js';
+import { slotFor, wearing } from '../systems/equipmentRules.js';
+
+const RARITIES = {
+  common: { color: 'fog', letter: 'C' },
+  uncommon: { color: 'moss_light', letter: 'U' },
+  rare: { color: 'rarity_blue', letter: 'R' },
+  epic: { color: 'orchid', letter: 'E' },
+  legendary: { color: 'flame', letter: 'L' },
+  mythical: { color: 'crimson', letter: 'M' }
+};
+const percent = (value) => `+${Math.round(value * 100)}%`;
+const STATS = {
+  armor: (value) => `Armor +${value}`,
+  health: (value) => `Health +${value}`,
+  stamina: (value) => `Stamina +${value}`,
+  speed: (value) => `Speed ${percent(value)}`,
+  crit: (value) => `Critical ${percent(value)}`,
+  melee: (value) => `Melee ${percent(value)}`,
+  ranged: (value) => `Bow ${percent(value)}`
+};
+const BARS = { hunger: 'Food', thirst: 'Water', health: 'Health' };
+
+export const rarityColor = ({ rarity = 'common' }) => RARITIES[rarity].color;
+
+/** For example "(U) uncommon weapon". The letter helps players who can't tell the colors apart. */
+export const kindOf = ({ rarity = 'common', category }) => `(${RARITIES[rarity].letter}) ${rarity} ${category}`;
+
+function difference(item, value, read) {
+  const { equipment } = session.state.player;
+  const worn = items[equipment[slotFor(item, equipment)]];
+  if (!worn || worn === item) return '';
+  const change = value - read(worn);
+  return change === 0 ? ' (same)' : ` (${change > 0 ? '+' : ''}${change})`;
+}
+
+/** What an item does, at most three short lines. */
+export function effectLines(id) {
+  const item = items[id];
+  const lines = [];
+  if (item.weapon) {
+    const { damage, hand } = item.weapon;
+    const change = difference(item, damage, (worn) => worn.weapon.damage);
+    lines.push(`Damage ${damage}${change}`, `${hand === 'main' ? 'Left' : 'Right'} mouse button`);
+  }
+  if (item.stats) {
+    const texts = Object.entries(item.stats).map(([name, value]) => STATS[name](value));
+    if (item.stats.armor && item.equip !== 'acc') {
+      texts[0] += difference(item, item.stats.armor, (worn) => worn.stats?.armor ?? 0);
+    }
+    lines.push(...texts);
+  }
+  if (item.restore) {
+    lines.push(Object.entries(item.restore).map(([name, amount]) => `${BARS[name]} +${amount}`).join('  '));
+  }
+  if (item.gives) lines.push(`${balance.effects[item.gives].name}: heals over time`);
+  if (item.cures) lines.push(`Stops ${item.cures.join(', ')}`);
+  if (item.risk) lines.push(`${Math.round(item.risk.chance * 100)}% chance to feel sick`);
+  return lines;
+}
+
+export const isWorn = (id) => Boolean(wearing(session.state.player.equipment, id));

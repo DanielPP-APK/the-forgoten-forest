@@ -1,4 +1,5 @@
 import { Canvas } from './canvas.mjs';
+import { drawGearIcons } from './gear.mjs';
 
 /** Four burning frames, then cold ash. */
 export function drawCampfire() {
@@ -163,5 +164,6 @@ export function drawItems() {
   const tusk = at(17);
   for (const [x, y, w] of [[3, 11, 4], [5, 10, 4], [8, 8, 3], [10, 5, 3], [11, 3, 2]]) tusk.rect(x, y, w, 3, 'bone');
   tusk.rect(3, 13, 3, 1, 'sand');
+  drawGearIcons(at);
   return sheet;
 }

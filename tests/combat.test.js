@@ -71,7 +71,7 @@ test('attributes give what the character screen promises', () => {
   for (let i = 0; i < 31; i++) spendPoint(player, 'vitality', balance.progression);
   for (let i = 0; i < 9; i++) spendPoint(player, 'strength', balance.progression);
   assert.deepEqual([player.attributes.vitality, player.attributes.strength, player.points], [30, 9, 1]);
-  const stats = deriveStats(player, balance, attributes);
+  const stats = deriveStats(player, balance, attributes, items);
   assert.equal(stats.max.health, 250);
   assert.equal(stats.max.stamina, 100);
   assert.ok(Math.abs(stats.melee - 0.18) < 1e-9 && stats.crit === 0.05);

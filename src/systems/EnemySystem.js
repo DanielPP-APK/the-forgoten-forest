@@ -26,7 +26,7 @@ export class EnemySystem {
       return enemy;
     });
     this.enemies = this.pool.active;
-    context.enemies = this.enemies; // shared with combat and effects
+    context.enemies = this.enemies; // shared with every other system
     /** Is anything hunting the player right now? */
     context.inCombat = () => [...this.enemies].some((enemy) => enemy.alive && !CALM.has(enemy.state));
 

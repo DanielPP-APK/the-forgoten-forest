@@ -68,4 +68,15 @@ export function rollYields(yields, random = Math.random) {
 }
 
 /** Can this be used from a quick slot? */
-export const isUsable = (item) => Boolean(item.use || item.restore || item.weapon);
+export const isUsable = (item) => Boolean(item.use || item.restore || item.weapon || item.place);
+
+/** Move up to qty from one slot into another list of slots. Returns how many moved. */
+export function moveItem(from, index, to, items, qty = Infinity) {
+  const slot = from[index];
+  if (!slot) return 0;
+  const wanted = Math.min(qty, slot.qty);
+  const moved = wanted - addItem(to, slot.id, wanted, items);
+  slot.qty -= moved;
+  if (slot.qty === 0) from[index] = null;
+  return moved;
+}

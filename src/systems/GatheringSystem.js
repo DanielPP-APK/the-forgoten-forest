@@ -1,11 +1,11 @@
 import balance from '../data/balance.json';
 import nodes from '../data/nodes.json';
 import { EventBus, listen } from '../core/EventBus.js';
-import { giveItem, noticeOnce, session } from '../core/session.js';
+import { giveItem, noticeOnce, session, swapItem } from '../core/session.js';
 import { playerStats } from '../core/playerStats.js';
 import { playSound } from '../core/sfx.js';
 import { zoneMemory } from '../core/state.js';
-import { rollYields } from './inventoryRules.js';
+import { countItem, rollYields } from './inventoryRules.js';
 import { restore, spendStamina } from './vitals.js';
 
 const NODE_LAYERS = ['solid', 'detail'];
@@ -57,18 +57,26 @@ export class GatheringSystem {
         if (!tile) continue;
         targets.push({
           x: x * 16, y: y * 16, width: 16, height: 16, hold: true,
-          label: nodes[tile.properties.node].label, event: 'interact:node', data: { x, y }
+          label: this.labelOf(nodes[tile.properties.node]), event: 'interact:node', data: { x, y }
         });
       }
     }
     return targets;
   }
 
+  canFill({ fill }) {
+    return Boolean(fill) && countItem(this.state.inventory, fill.from) > 0;
+  }
+
+  labelOf(node) {
+    return this.canFill(node) ? node.fill.label : node.label;
+  }
+
   swing({ x, y }) {
     const tile = this.nodeAt(x, y);
     const node = nodes[tile.properties.node];
     const { stats } = this.state.player;
-    if (node.restore && !restore({ ...stats }, node.restore, playerStats().max)) {
+    if (node.restore && !this.canFill(node) && !restore({ ...stats }, node.restore, playerStats().max)) {
       noticeOnce('You are not thirsty');
       return;
     }
@@ -95,7 +103,12 @@ export class GatheringSystem {
     if (this.hits.count < node.hits) return;
 
     this.hits = { key: null, count: 0 };
+    if (this.canFill(node)) {
+      swapItem(node.fill.from, node.fill.to);
+      return;
+    }
     if (node.restore) restore(this.state.player.stats, node.restore, playerStats().max);
+    if (node.risk) EventBus.emit('effect:add', node.risk);
     for (const { id, qty } of rollYields(node.yields)) giveItem(id, qty);
     if (!node.endless) {
       this.memory[key] = Math.round(this.state.world.minutes + node.respawnHours * 60);

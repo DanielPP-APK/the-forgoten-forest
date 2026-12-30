@@ -1,0 +1,69 @@
+import { Canvas } from './canvas.mjs';
+
+const rects = (cell, list) => list.forEach(([x, y, width, height, name]) => cell.rect(x, y, width, height, name));
+
+/** Workbench, chest and shelter. Each stands on the bottom left of its 32x24 frame. */
+export function drawProps() {
+  const sheet = new Canvas(3 * 32, 24);
+  rects(sheet.cell(0, 0, 32, 24), [
+    [1, 11, 14, 5, 'wood'], [0, 10, 16, 2, 'wood_light'], [0, 12, 16, 1, 'bark'],
+    [1, 16, 2, 8, 'bark'], [13, 16, 2, 8, 'bark'], [3, 18, 10, 2, 'wood'],
+    [3, 7, 2, 3, 'wood_light'], [2, 5, 4, 2, 'stone_light'], [9, 8, 5, 2, 'stone'], [9, 8, 5, 1, 'fog']
+  ]);
+  rects(sheet.cell(32, 0, 32, 24), [
+    [1, 12, 14, 11, 'bark'], [2, 13, 12, 4, 'wood_light'], [2, 18, 12, 4, 'wood'],
+    [1, 17, 14, 1, 'bark_dark'], [3, 12, 1, 11, 'stone_dark'], [12, 12, 1, 11, 'stone_dark'],
+    [7, 16, 2, 3, 'gold'], [1, 23, 14, 1, 'bark_dark']
+  ]);
+  const shelter = sheet.cell(64, 0, 32, 24);
+  // A sloping roof of branches and leaves, with a bedroll in the shade under it
+  shelter.rect(3, 12, 26, 12, 'bark_dark');
+  rects(shelter, [[6, 18, 18, 5, 'blood'], [6, 18, 18, 1, 'crimson'], [21, 17, 5, 5, 'bone'], [6, 22, 18, 1, 'blood_dark']]);
+  for (let y = 0; y < 13; y++) {
+    const inset = Math.max(0, 4 - Math.floor(y / 2));
+    shelter.rect(inset, y + 1, 32 - inset * 2, 1, y % 4 === 3 ? 'forest_dark' : y % 4 === 0 ? 'moss' : 'grass');
+  }
+  for (let x = 2; x < 30; x += 5) shelter.rect(x, 3 + (x % 3), 1, 10, 'wood');
+  rects(shelter, [[1, 12, 2, 12, 'wood'], [29, 12, 2, 12, 'wood'], [4, 1, 24, 1, 'wood_light']]);
+  return sheet;
+}
+
+function waterskin(cell, water) {
+  rects(cell, [
+    [5, 4, 6, 10, 'wood'], [4, 7, 8, 6, 'wood'], [5, 7, 2, 5, 'wood_light'], [6, 2, 4, 2, 'bark'], [11, 5, 1, 5, 'sand']
+  ]);
+  if (water) cell.rect(6, 9, 4, 4, water);
+}
+
+/** Icons 18 to 37 of items.png. */
+export function drawGearIcons(at) {
+  rects(at(18), [[1, 5, 14, 3, 'wood_light'], [1, 8, 14, 1, 'bark'], [2, 9, 2, 6, 'wood'], [12, 9, 2, 6, 'wood'], [4, 2, 4, 2, 'stone_light'], [5, 4, 2, 1, 'wood']]);
+  rects(at(19), [[2, 4, 12, 10, 'bark'], [3, 5, 10, 3, 'wood_light'], [3, 9, 10, 4, 'wood'], [7, 7, 2, 3, 'gold']]);
+  const shelter = at(20);
+  for (let y = 0; y < 8; y++) shelter.rect(7 - y, 3 + y, 2 + y * 2, 1, y % 3 ? 'grass' : 'moss');
+  rects(shelter, [[2, 11, 12, 3, 'bark_dark'], [4, 12, 7, 2, 'crimson'], [10, 11, 2, 3, 'bone'], [1, 11, 1, 3, 'wood'], [14, 11, 1, 3, 'wood']]);
+  rects(at(21), [[3, 6, 10, 7, 'stone_dark'], [5, 4, 6, 2, 'stone_dark'], [5, 5, 3, 2, 'ember'], [9, 7, 3, 2, 'ember'], [5, 10, 3, 2, 'flame'], [4, 7, 2, 1, 'water_light'], [9, 11, 2, 1, 'water_light']]);
+  rects(at(22), [[4, 6, 10, 3, 'flame'], [2, 9, 10, 4, 'ember'], [12, 8, 2, 4, 'rust'], [4, 6, 9, 1, 'gold']]);
+
+  const sword = at(23);
+  for (let i = 0; i < 9; i++) sword.rect(5 + i, 10 - i, 2, 2, 'ember');
+  for (let i = 0; i < 9; i++) sword.set(5 + i, 10 - i, 'gold');
+  rects(sword, [[3, 8, 2, 2, 'wood'], [6, 11, 2, 2, 'wood'], [4, 9, 3, 3, 'bark'], [2, 12, 2, 2, 'wood_light'], [3, 11, 2, 2, 'bark']]);
+
+  rects(at(24), [[4, 3, 8, 2, 'flame'], [3, 5, 10, 5, 'ember'], [3, 9, 10, 1, 'rust'], [3, 10, 3, 3, 'ember'], [10, 10, 3, 3, 'ember'], [7, 9, 2, 4, 'flame'], [5, 4, 3, 2, 'gold']]);
+  rects(at(25), [[4, 4, 8, 4, 'wood_light'], [3, 7, 10, 3, 'wood'], [2, 10, 12, 2, 'sand'], [3, 12, 2, 2, 'wood'], [11, 12, 2, 2, 'wood']]);
+  rects(at(26), [[4, 3, 8, 11, 'wood'], [1, 4, 3, 7, 'wood'], [12, 4, 3, 7, 'wood'], [6, 3, 4, 2, 'sand'], [7, 5, 2, 9, 'bark'], [5, 6, 1, 6, 'wood_light'], [1, 10, 3, 1, 'sand'], [12, 10, 3, 1, 'sand']]);
+  rects(at(27), [[4, 2, 8, 3, 'bark'], [4, 5, 3, 9, 'wood'], [9, 5, 3, 9, 'wood'], [7, 5, 2, 2, 'wood'], [4, 5, 1, 9, 'wood_light'], [9, 5, 1, 9, 'wood_light']]);
+  rects(at(28), [[2, 4, 4, 7, 'wood'], [2, 11, 6, 3, 'bark'], [9, 4, 4, 7, 'wood'], [9, 11, 6, 3, 'bark'], [2, 4, 4, 2, 'sand'], [9, 4, 4, 2, 'sand']]);
+  rects(at(29), [[3, 3, 1, 5, 'sand'], [12, 3, 1, 5, 'sand'], [4, 2, 8, 1, 'sand'], [4, 8, 2, 1, 'sand'], [10, 8, 2, 1, 'sand'], [5, 9, 2, 3, 'bone'], [7, 9, 2, 5, 'white'], [9, 9, 2, 3, 'bone']]);
+  rects(at(30), [[7, 1, 2, 4, 'sand'], [5, 5, 6, 2, 'bark'], [4, 7, 3, 4, 'bone'], [5, 11, 3, 2, 'bone'], [9, 7, 3, 4, 'fog'], [8, 11, 3, 2, 'fog'], [7, 8, 2, 2, 'crimson']]);
+  waterskin(at(31), null);
+  waterskin(at(32), 'moss');
+  waterskin(at(33), 'ice');
+  rects(at(34), [[3, 5, 9, 7, 'rust'], [4, 4, 7, 7, 'wood'], [5, 5, 4, 2, 'wood_light'], [5, 8, 6, 1, 'bark'], [11, 10, 3, 2, 'white']]);
+  const skewer = at(35);
+  for (let i = 0; i < 13; i++) skewer.set(1 + i, 14 - i, 'wood_light');
+  rects(skewer, [[3, 8, 4, 4, 'rust'], [6, 5, 4, 4, 'blood'], [9, 2, 4, 4, 'rust'], [4, 8, 2, 1, 'sand'], [7, 5, 2, 1, 'sand'], [10, 2, 2, 1, 'sand']]);
+  rects(at(36), [[2, 7, 12, 3, 'bark'], [3, 10, 10, 3, 'wood'], [5, 13, 6, 1, 'bark'], [3, 7, 10, 2, 'ember'], [5, 7, 2, 1, 'crimson'], [9, 7, 2, 1, 'moss_light'], [5, 3, 1, 3, 'fog'], [9, 2, 1, 4, 'fog']]);
+  rects(at(37), [[4, 6, 8, 8, 'moss'], [3, 8, 10, 5, 'moss'], [4, 4, 8, 2, 'wood_light'], [5, 8, 2, 4, 'moss_light']]);
+}

@@ -2,7 +2,7 @@
 const clamp = (value, max) => Math.max(0, Math.min(max, value));
 
 /** Advance the player's stats by a number of real seconds. */
-export function tickVitals(stats, seconds, running, max, rules, thrift = 0) {
+export function tickVitals(stats, seconds, running, max, rules, thrift = 0, recovery = 1) {
   const need = (1 - thrift) * (seconds / 60);
   stats.hunger = clamp(stats.hunger - rules.hungerPerMinute * need, max.hunger);
   stats.thirst = clamp(stats.thirst - rules.thirstPerMinute * need, max.thirst);
@@ -15,7 +15,7 @@ export function tickVitals(stats, seconds, running, max, rules, thrift = 0) {
   } else if (stats.staminaDelay > 0) {
     stats.staminaDelay = Math.max(0, stats.staminaDelay - seconds);
   } else {
-    const factor = emptyBars > 0 ? rules.weakRecoveryFactor : 1;
+    const factor = recovery * (emptyBars > 0 ? rules.weakRecoveryFactor : 1);
     stats.stamina = clamp(stats.stamina + rules.staminaRecoverPerSecond * factor * seconds, max.stamina);
   }
   if (stats.stamina >= rules.exhaustedUntil) stats.exhausted = false;

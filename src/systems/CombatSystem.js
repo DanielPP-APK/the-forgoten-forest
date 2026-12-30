@@ -123,7 +123,7 @@ export class CombatSystem {
   takeBlow({ damage, angle, bleedChance }) {
     if (this.invulnerable > 0 || session.dead) return;
     const { player } = session.state;
-    const { amount, crit } = rollDamage({ damage, critChance: rules.critChance }, rules);
+    const { amount, crit } = rollDamage({ damage, critChance: rules.critChance, armor: playerStats().armor }, rules);
     player.stats.health = Math.max(0, player.stats.health - amount);
     this.invulnerable = rules.invulnerableSeconds;
     this.player.stagger(angle, rules.playerKnockback);
