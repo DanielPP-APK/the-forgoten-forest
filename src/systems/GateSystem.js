@@ -14,7 +14,7 @@ const CLOSED = 1; // frames in props.png
 const OPENED = 3;
 
 /** Things in the world that open once and stay open: gates (gates.json, where
- * `keep` means the item is only shown and `boss` names the boss that must have been beaten) and found chests (caches.json). */
+ * `keep` means the item is only shown and `boss` names the boss that must have been beaten, and `quest` a quest that must have been accepted) and found chests (caches.json). */
 export class GateSystem {
   constructor(context) {
     Object.assign(this, context);
@@ -56,8 +56,8 @@ export class GateSystem {
   }
 
   open(gate) {
-    const { needs, missing, done, keep, boss } = gates[gate.name];
-    if ((boss && !isBeaten(this.state, boss)) || !canCraft(this.state.inventory, { needs })) {
+    const { needs, missing, done, keep, boss, quest } = gates[gate.name];
+    if ((boss && !isBeaten(this.state, boss)) || (quest && !this.state.quests[quest]) || !canCraft(this.state.inventory, { needs })) {
       notice(missing, 'warn');
       return;
     }

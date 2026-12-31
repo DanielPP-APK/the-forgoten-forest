@@ -13,7 +13,8 @@
     "enemy_skeleton": {"file": "assets/sprites/enemy_skeleton.png", "frameWidth": 16, "frameHeight": 24},
     "enemy_bear": {"file": "assets/sprites/enemy_bear.png", "frameWidth": 40, "frameHeight": 32},
     "boss_matron": {"file": "assets/sprites/boss_matron.png", "frameWidth": 64, "frameHeight": 64},
-    "boss_smith": {"file": "assets/sprites/boss_smith.png", "frameWidth": 64, "frameHeight": 64}
+    "boss_smith": {"file": "assets/sprites/boss_smith.png", "frameWidth": 64, "frameHeight": 64},
+    "boss_unremembered": {"file": "assets/sprites/boss_unremembered.png", "frameWidth": 64, "frameHeight": 64}
   },
   "images": {
     "fx_shadow": "assets/sprites/fx_shadow.png",
@@ -124,6 +125,17 @@
         "hurt": {"from": 9, "count": 1, "fps": 1}
       }
     },
+    "boss_unremembered": {
+      "columns": 10,
+      "rows": ["any"],
+      "actions": {
+        "idle": {"from": 0, "count": 2, "fps": 2},
+        "walk": {"from": 2, "count": 4, "fps": 5},
+        "windup": {"from": 6, "count": 1, "fps": 1},
+        "attack": {"from": 7, "count": 2, "fps": 8},
+        "hurt": {"from": 9, "count": 1, "fps": 1}
+      }
+    },
     "enemy_slime": {
       "columns": 10,
       "rows": ["any"],
@@ -152,6 +164,7 @@
     "enemy_bear_die": {"sheet": "enemy_bear", "from": 30, "count": 3, "fps": 7, "loop": false},
     "boss_matron_die": {"sheet": "boss_matron", "from": 10, "count": 3, "fps": 3, "loop": false},
     "boss_smith_die": {"sheet": "boss_smith", "from": 10, "count": 3, "fps": 3, "loop": false},
+    "boss_unremembered_die": {"sheet": "boss_unremembered", "from": 10, "count": 3, "fps": 3, "loop": false},
     "enemy_slime_die": {"sheet": "enemy_slime", "from": 10, "count": 3, "fps": 8, "loop": false}
   }
 }

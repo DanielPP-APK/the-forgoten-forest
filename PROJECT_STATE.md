@@ -1,7 +1,7 @@
 # Project state
 
-**Current stage:** 8A (Endgame, first half), built and waiting for the player's test.
-**Next stage:** 8B: The Unremembered (last boss) and the ending, legendary and mythical gear, treasure maps, three hidden dungeons. Then 9 (Polish).
+**Current stage:** 8B (last boss, ending, legendary gear), built and waiting for the player's test.
+**Next stage:** 8C: three treasure maps, three hidden dungeons and the mythical items. Then 9 (Polish).
 **Fun check after stage 3:** the player said combat feels fine, so its numbers were kept.
 
 ## Finished
@@ -33,7 +33,7 @@
 - Weather: clear, rain, fog. Temperature bar: cold slows, freezing hurts, heat doubles thirst
 - Warmth on clothes, bear pelt and fur coat; fires and shelters protect from the cold; clean water from the well
 - Six villagers with conversations: Wren (forest, near the start), Maren, Hale, Pell, Odile, Bram
-- Seven main story quests, up to the Hollow Smith, and seven side quests
+- Eight main story quests, up to the last boss, and seven side quests
 - Quest screen (J) with a scrolling list, the tracked quest on the HUD, "!" and "?" signs above villagers
 - Gold from quests, goblins and selling; shops of Hale, Pell and Odile with daily goods and gold
 - The Hollow Deep (caves, behind a rockfall that needs a copper pick) and the Sunken Halls (ruins, behind a door that needs three rune shards). Both always dark, with lamps on the map
@@ -44,21 +44,24 @@
 - Magic: F casts, R turns to the next spell. Ember Bolt and Pale Ward come from Intellect, Root Snare and Veilstep from the bosses
 - The Briar Matron (Sunken Grove, behind briars in the far west of the highlands) and the Hollow Smith (Deep Forge, behind the door in the caves): three attacks and two phases each. They return 5 days after a defeat
 - Epic gear from what bosses drop: Briarblade, Thornbow, Seer's Knot and the Cinder armor. Four draughts from the campfire
+- The Unremembered (Nameless Hall, behind the door in the south wall of the Hall of Names): three phases, copies the kind of weapon the player used last, its curse blocks spells
+- The ending, in which the player types a name. Villagers, quests, the character screen and the save slots use it from then on, and the game goes on
+- Legendary gear from epic gear and Lost Names: Remembrance, The Last Word, Coat of Names
 - Saves from before stage 8 can take back all attribute points once, for free
 
 ## Files
 | Path | Purpose |
 |---|---|
 | `src/main.js`, `src/config.js` | Startup, technical constants |
-| `src/core/` | session and state (the running game), flow (start, save, quit), SaveManager and saves, EventBus, Input and bindings, Scaling and viewSize, CameraRig, message, debug, playerStats, sfx (sounds), Pool, mapObjects (reads Tiled objects), blockTile (invisible solid tile), moveToForest and clearCaveRoad and addMagic (save upgrades) |
+| `src/core/` | session and state (the running game), flow (start, save, quit), SaveManager and saves, EventBus, Input and bindings, Scaling and viewSize, CameraRig, message, debug, playerStats, sfx (sounds), Pool, mapObjects (reads Tiled objects), blockTile (invisible solid tile), moveToForest and clearCaveRoad, addMagic and addName (save upgrades) |
 | `src/scenes/` | Boot, Title, Zone (any map), Hud, Menu (always running, holds panels) |
 | `src/entities/Player.js` | Player sprite, control and actions |
 | `src/entities/Enemy.js`, `src/entities/ai/` | Pooled enemy; brain (shared states), moves (steering), one file per behavior |
 | `src/entities/Boss.js`, `src/entities/bosses/` | A boss is an Enemy that BossSystem directs; one file per boss with its attacks |
-| `src/systems/*System.js` | Clock, Survival, Interaction, Gathering, Campfire, ItemUse, Lighting, Death, Autosave, Enemy, Combat, Projectile, Loot, Progression, Effects, Fx, Equipment, Placeable, Sleep, Gate (gates and found chests), Travel, Weather, Temperature, Npc, Quest, Lamp, Elite, Dodge, Boss, Hazard, Spell |
+| `src/systems/*System.js` | Clock, Survival, Interaction, Gathering, Campfire, ItemUse, Lighting, Death, Autosave, Enemy, Combat, Projectile, Loot, Progression, Effects, Fx, Equipment, Placeable, Sleep, Gate (gates and found chests), Travel, Weather, Temperature, Npc, Quest, Lamp, Elite, Dodge, Boss, Hazard, Spell, Ending |
 | `src/systems/*Rules.js`, `vitals.js`, `movement.js` | Pure rules, covered by tests |
 | `src/ui/` | theme, itemText (item descriptions), questText (goals and rewards), titleArt, Panel (base class) and `panels/` |
-| `src/data/` | balance, items, recipes, placeables, enemies, loot, attributes, sounds, nodes, controls, zones, gates, caches (contents of found chests), npcs (villagers and what they say), quests, shops, skills, bosses, spells, assets, palette |
+| `src/data/` | balance, items, recipes, placeables, enemies, loot, attributes, sounds, nodes, controls, zones, gates, caches (contents of found chests), npcs (villagers and what they say), quests, shops, skills, bosses, spells, ending (its text), assets, palette |
 | `tools/` | Placeholder art (`npm run make:art`) and maps (`npm run make:map`, one file per zone in `tools/map/`) |
 | `tests/` | Run with `npm test` |
 
@@ -94,24 +97,29 @@
 - All lights cut their holes in the darkness in one pass (`cover.erase(list)`). One pass per light cost 1.5 ms in the ruins.
 - An elite is an ordinary enemy whose `def` went through `eliteOf()`, so read numbers from `enemy.def`, never from enemies.json by type.
 - Skill points are never saved: they are level / 2 minus the skills learned. Skills only add stats, which `deriveStats` sums up; the system concerned reads them from `playerStats()`.
-- In gates.json `keep` means the item is only shown, and `boss` that this boss must have been beaten.
+- In gates.json `keep` means the item is only shown, `boss` that this boss must have been beaten, and `quest` that this quest must have been accepted.
 - In crafting, `list` in recipes.json puts a recipe on another tab than its station (Metal, Epic, Brews).
 - Everything a boss does to the ground is a hazard (hazardRules.js): shown for `warn` seconds, then it hurts for `active` seconds. Hazards are drawn above the darkness, so a warning is always visible.
 - `tests/endgame.test.js` plays every boss attack against a walking player and fails if one can't be escaped, or misses someone who stands still. Run it after changing bosses.json.
+- In bosses.json a list of numbers has one value per phase, and the last one counts for later phases. `phases` limits an attack to some phases; `kinds` holds its numbers per kind of weapon (sword, spear, bow).
+- `player.name` is null until the ending. EndingSystem looks at the save (boss beaten, no name yet), so the ending returns if the browser was closed during it. Texts in npcs.json, quests.json and ending.json may use `{name}`; `named` and `unnamed` pick lines by whether there is one.
+- A panel that takes typed text overrides `typed(event)`, which gets every key before the menu does. Phaser repeats key events when several come in one frame, so MenuScene handles each event once.
+- An effect in balance.json with `silences` blocks spells.
 - A zone with `outside` in zones.json is a lair: graves and waking up go to that place, and nothing can be built there. It must match the arrival point in front of the lair.
 - Attacks in `entities/bosses/` only use the `fight` object (BossSystem), so the tests can run them without Phaser.
 - `context.ward` is the damage Pale Ward still takes. `context.snuffed` is true while torches don't burn.
 - Spell cooldowns and wards are not saved. A boss is always at full health after loading.
 - Maximums and bonuses always come from `playerStats()`, never straight from balance.json.
 - An enemy's aim locks `aimLockMs` before it strikes. That is what makes stepping aside work.
-- `SAVE_VERSION` is 7. `tests/fixtures/` holds saves made with the code of stages 2 to 7, used to test the upgrades.
+- `SAVE_VERSION` is 8. `tests/fixtures/` holds saves made with the code of save versions 2 to 7, used to test the upgrades.
 
 ## Known limits
 - House doors do not open.
 - Skills can't be unlearned.
 - A shop window shows at most 24 kinds of goods.
 - Someone who dies without a shelter wakes at the start point of the zone they died in, or in front of the lair of a boss.
-- Loot lying on the ground is not saved, so pick up what a boss drops before leaving.
+- Loot lying on the ground is not saved, so pick up what a boss drops before leaving. (The first loot of the last boss goes to the bag by itself.)
+- The name can't be changed later. It allows letters without accents, digits, spaces, - and '.
 
 ## Not yet verified
 - Frame rate on the low-end target laptop

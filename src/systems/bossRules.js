@@ -18,5 +18,24 @@ export function chooseAttack(attacks, gap, last, random = Math.random) {
   return options[Math.floor(random() * options.length)];
 }
 
-/** Attack numbers written as [first half, second half] of the fight. */
-export const byPhase = (value, phase) => (Array.isArray(value) ? value[phase - 1] : value);
+/** Numbers written as a list have one value per phase. The last value counts for all later phases. */
+export const byPhase = (value, phase) => (Array.isArray(value) ? value[Math.min(phase, value.length) - 1] : value);
+
+/** In which phase should the fight be at this health? `phaseAt` holds one or more parts of the full health. */
+export const phaseFor = ({ health, phaseAt }, hp) => 1 + [phaseAt].flat().filter((part) => hp <= health * part).length;
+
+/** What kind of weapon is this, for a boss that copies it? */
+export const weaponKind = (weapon) => (weapon?.type === 'ranged' ? 'bow' : weapon?.arc <= 70 ? 'spear' : 'sword');
+
+/** The attacks of a phase. An attack with `kinds` takes on the numbers for the weapon of the player. */
+export function attacksFor(attacks, phase, kind) {
+  const usable = Object.entries(attacks).filter(([, { phases }]) => !phases || phases.includes(phase));
+  return Object.fromEntries(usable.map(([name, { kinds, ...rule }]) => [name, kinds ? { ...rule, ...kinds[kind], kind } : rule]));
+}
+
+/** How far something can go before it is `margin` away from the edge of an arena. */
+export function roomAhead({ x, y, radius }, margin, from, angle, most) {
+  let far = 0;
+  while (far + 4 <= most && Math.hypot(from.x + Math.cos(angle) * (far + 4) - x, from.y + Math.sin(angle) * (far + 4) - y) <= radius - margin) far += 4;
+  return far;
+}

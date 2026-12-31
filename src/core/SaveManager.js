@@ -1,6 +1,8 @@
 import { emptyEquipment } from '../systems/equipmentRules.js';
 import { removeItem } from '../systems/inventoryRules.js';
+import { isName } from '../systems/nameRules.js';
 import { addMagic } from './addMagic.js';
+import { addName } from './addName.js';
 import { clearCaveRoad } from './clearCaveRoad.js';
 import { moveToForest } from './moveToForest.js';
 import { SAVE_VERSION } from './state.js';
@@ -40,7 +42,9 @@ const migrations = {
   // Stage 7 added skills, and a road to the caves.
   5: clearCaveRoad,
   // Stage 8 added Intellect, spells and bosses.
-  6: addMagic
+  6: addMagic,
+  // The last boss gives the player a name.
+  7: addName
 };
 
 function checksum(text) {
@@ -65,7 +69,7 @@ function isValid(state, { items, zones }) {
   return Boolean(
     state?.bosses && Object.values(state.bosses).every(boss) &&
     state?.quests && Object.values(state.quests).every(quest) && state.shops && Object.values(state.shops).every(shop) &&
-    player && world && zones[player.zone] && place(player.x) && place(player.y) && number(player.gold) &&
+    player && (player.name === null || isName(player.name)) && world && zones[player.zone] && place(player.x) && place(player.y) && number(player.gold) &&
       ['level', 'exp', 'points'].every((name) => number(player[name])) &&
       ['strength', 'agility', 'vitality', 'endurance', 'intellect'].every((name) => number(player.attributes?.[name])) &&
       Object.keys(emptyEquipment()).every((name) => gear(player.equipment?.[name])) && player.effects && Array.isArray(player.discovered) &&

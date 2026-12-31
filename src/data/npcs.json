@@ -3,7 +3,8 @@
     "name": "Wren", "role": "Ferry hand",
     "greetings": [
       {"text": "Careful in there. Not everyone who wakes on this side of the river remembers how they got here."},
-      {"after": "crossing", "text": "The bridge holds! I'll cross when my feet stop hurting. Good to see you, whoever you are."}
+      {"after": "crossing", "text": "The bridge holds! I'll cross when my feet stop hurting. Good to see you, whoever you are."},
+      {"named": true, "text": "{name}! See, I can say it now. I crossed the river yesterday, and I walked straight back to tell you about it."}
     ],
     "topics": [
       {"ask": "What should I do first?", "answer": "Wood, stone and plant fiber. Make a campfire before dark, because animals won't step into the light. Then build a workbench: most things worth having come from one."},
@@ -17,16 +18,17 @@
       {"after": "three_names", "text": "Three names to take back, and one of them is yours. Rest while you can."},
       {"after": "hall_of_names", "text": "Some nights I can hear the hammer from here. I used to think it was my heart."},
       {"after": "first_name", "text": "There are apple blossoms on my table. In this weather. I think someone is saying goodbye."},
-      {"after": "second_name", "text": "I slept through the night. Two names are free. The last one is the oldest, and it knows you."}
+      {"after": "second_name", "text": "I slept through the night. Two names are free. The last one is the oldest, and it knows you."},
+      {"named": true, "text": "Come in, {name}. Sit. There are forty names on the wall again, and I have been reading them aloud."}
     ],
     "topics": [
       {"ask": "What is this place?", "answer": "Hollow Village. There were forty houses once. Then people died in the forest, one by one, and we forgot them. There are empty beds here, and none of us can say who slept in them."},
-      {"ask": "Why can't I remember my name?", "answer": "The forest feeds on names. Whoever dies in there is forgotten by everyone outside. You died, I think. But something pushed you back out, and it kept the name."}
+      {"unnamed": true, "ask": "Why can't I remember my name?", "answer": "The forest feeds on names. Whoever dies in there is forgotten by everyone outside. You died, I think. But something pushed you back out, and it kept the name."}
     ]
   },
   "hale": {
     "name": "Hale", "role": "Smith",
-    "greetings": [{"text": "Mind the sparks. If it's metal I'll buy it, and if it's sharp I probably made it."}],
+    "greetings": [{"text": "Mind the sparks. If it's metal I'll buy it, and if it's sharp I probably made it."}, {"named": true, "text": "{name}! My grandmother's name was Isa. Isa! I have shouted it at the anvil all morning."}],
     "shop": "hale",
     "topics": [
       {"ask": "Where is copper found?", "answer": "Look for gray rocks with orange spots. Some are in the east of the forest, but the highlands are full of them. Melt the ore at any campfire."},
@@ -35,7 +37,7 @@
   },
   "pell": {
     "name": "Pell", "role": "Trader",
-    "greetings": [{"text": "Buying, selling, or just looking? Looking is free until noon."}],
+    "greetings": [{"text": "Buying, selling, or just looking? Looking is free until noon."}, {"named": true, "text": "{name}, my favorite customer. I would give you a discount, but the donkey remembers his name too, and now he has opinions."}],
     "shop": "pell",
     "topics": [
       {"ask": "How does trading work?", "answer": "I pay a quarter of what a thing is worth. Yes, a quarter: I have a donkey to feed. My purse and my goods are filled again every morning."}
@@ -43,7 +45,7 @@
   },
   "odile": {
     "name": "Odile", "role": "Healer",
-    "greetings": [{"text": "You look pale. Everyone who comes out of the forest looks pale. Are you eating?"}],
+    "greetings": [{"text": "You look pale. Everyone who comes out of the forest looks pale. Are you eating?"}, {"named": true, "text": "You have some color in your face, {name}. It looks good on you. Are you eating?"}],
     "shop": "odile",
     "topics": [
       {"ask": "Can people here use magic?", "answer": "Everyone could, once. It only takes a clear head. Put a point into Intellect and you will feel it: a little fire, right behind the eyes. F lets it out, and R turns to another spell. The stronger ones have to be taken from those who hold them."},
@@ -54,7 +56,7 @@
   },
   "bram": {
     "name": "Bram", "role": "Hunter",
-    "greetings": [{"text": "Quiet. ...No, it was only the wind. What do you need?"}],
+    "greetings": [{"text": "Quiet. ...No, it was only the wind. What do you need?"}, {"named": true, "text": "{name}. I used to hunt with someone called Teo. I remember where we left the good arrows. Isn't that something?"}],
     "topics": [
       {"ask": "How do I fight a bear?", "answer": "Wait until it stands up. Then step to the side, not back. It falls forward, and afterwards it needs a moment. That moment is yours."},
       {"ask": "And wolves?", "answer": "They circle, then one jumps. Watch for the one that stops moving. If there are too many, stand by a fire: they will wait outside the light."},

@@ -26,7 +26,8 @@ test('every villager stands somewhere, has pictures, and says things that fit th
     assert.equal(assets.animations[`npc_${id}`].from, i * 2, id);
     if (shop) assert.ok(shops[shop], id);
     assert.ok(!greetings[0].after, id);
-    for (const { text, after } of greetings) assert.ok(text.length <= 300 && (!after || quests[after]), id);
+    for (const { text, after } of greetings) assert.ok(text.replaceAll('{name}', 'x'.repeat(12)).length <= 300 && (!after || quests[after]), id);
+    assert.ok(greetings.at(-1).named, `${id} knows the name in the end`);
     for (const { ask, answer } of topics) assert.ok(ask.length <= 60 && answer.length <= 300, ask);
   });
 });
@@ -34,7 +35,7 @@ test('every villager stands somewhere, has pictures, and says things that fit th
 test('quests only mention things that exist, and their texts fit', () => {
   for (const [id, quest] of Object.entries(quests)) {
     assert.ok(npcs[quest.giver] && npcs[endOf(quest)], id);
-    for (const text of [quest.offer, quest.active, quest.done]) assert.ok(text.length <= 330, `${id}: ${text.length}`);
+    for (const text of [quest.offer, quest.active, quest.done]) assert.ok(text.replaceAll('{name}', 'x'.repeat(12)).length <= 330, `${id}: ${text.length}`);
     for (const other of [...(quest.after ?? []), ...(quest.hiddenBy ? [quest.hiddenBy] : [])]) assert.ok(quests[other], id);
     for (const { id: item } of [...(quest.gives ?? []), ...(quest.reward.items ?? [])]) assert.ok(items[item], id);
     for (const goal of quest.goals) {
@@ -65,7 +66,7 @@ test('the main story can be played from start to end', () => {
     assert.equal(finishQuest(quests[id], id, state, items), 'ok');
     assert.equal(isAvailable(quests, state, id), false);
   }
-  for (const [id, boss] of [['first_name', 'matron'], ['second_name', 'smith']]) {
+  for (const [id, boss] of [['first_name', 'matron'], ['second_name', 'smith'], ['last_name', 'unremembered']]) {
     assert.ok(isAvailable(quests, state, id), id);
     acceptQuest(quests[id], id, state, items);
     assert.equal(isReady(quests[id], id, state), false);

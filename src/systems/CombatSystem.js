@@ -127,8 +127,8 @@ export class CombatSystem {
     if (enemy.takeHit(result.amount, angle, weapon.knockback * (1 + knockback) * (blocked ? 0.3 : 1))) playSound('death');
   }
 
-  /** `force` is how hard the blow pushes, if that is not the usual amount. */
-  takeBlow({ damage, angle, bleedChance, poisonChance = 0, force = rules.playerKnockback }) {
+  /** `force` is how hard the blow pushes, if that is not the usual amount. `effect` always comes with a wound. */
+  takeBlow({ damage, angle, bleedChance, poisonChance = 0, force = rules.playerKnockback, effect = null }) {
     if (this.invulnerable > 0 || session.dead) return;
     const { player } = session.state;
     const { armor, guard, steady } = playerStats();
@@ -147,6 +147,7 @@ export class CombatSystem {
     EventBus.emit('fx:number', { x: this.player.x, y: this.player.y - 24, text: `-${amount}`, tone: 'bad' });
     if (crit || Math.random() < bleedChance) this.bleed(player, bleedChance);
     EventBus.emit('effect:add', { effect: 'poisoned', chance: poisonChance });
+    if (effect) EventBus.emit('effect:add', { effect });
   }
 
   /** A ward took the whole blow: no wound, no push. */

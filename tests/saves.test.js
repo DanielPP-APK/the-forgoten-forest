@@ -74,7 +74,7 @@ test('valid files with impossible contents are refused', () => {
 test('saves from a newer game are left alone', () => {
   const { map, saves, state } = setup();
   saves.save('1', state);
-  map.set(KEY, map.get(KEY).replace('"version":7', '"version":99'));
+  map.set(KEY, map.get(KEY).replace('"version":8', '"version":99'));
   assert.equal(saves.load('1').status, 'newer');
 });
 
@@ -179,6 +179,20 @@ test('a stage 7 save gets Intellect and one free reset, and keeps the rest', () 
   assert.equal(resetPoints(player), false, 'only once');
   assert.equal(createState(balance, items, 'forest').player.freeReset, false);
   state.bosses.matron = { kills: 1 };
+  saves.save('1', state);
+  assert.equal(saves.load('1').status, 'damaged');
+});
+
+test('a stage 8A save gets no name yet, and keeps bosses, spells and epic gear', () => {
+  const { map, saves } = setup();
+  map.set(KEY, fs.readFileSync(new URL('./fixtures/save-v7.json', import.meta.url), 'utf8').trim());
+  const { status, state } = saves.load('1');
+  assert.equal(status, 'ok');
+  assert.deepEqual([state.player.name, state.player.spell, state.player.equipment.main, state.bosses.smith.kills], [null, 'veilstep', 'briarblade', 1]);
+  state.player.name = 'Ana';
+  saves.save('1', state);
+  assert.equal(saves.load('1').state.player.name, 'Ana');
+  state.player.name = ' '.repeat(3);
   saves.save('1', state);
   assert.equal(saves.load('1').status, 'damaged');
 });

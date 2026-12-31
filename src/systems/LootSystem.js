@@ -17,6 +17,17 @@ export class LootSystem {
       const drops = Array.from({ length: def.lootRolls ?? 1 }, () => rollYields(loot[def.loot])).flat();
       for (const { id, qty } of [...drops, ...rollYields(def.extraLoot ?? [])]) this.drop(id, qty, x, y, def.boss ? Infinity : balance.loot.lifeSeconds);
     });
+    listen(scene, 'loot:collect', () => {
+      for (const { drop } of this.pool.active) if (drop.qty > 0) this.collect(drop);
+    });
+  }
+
+  /** Put it in the bag, or as much as fits. */
+  collect(drop) {
+    const left = giveItem(drop.id, drop.qty);
+    if (left < drop.qty) playSound('pickup');
+    drop.qty = left;
+    drop.wait = 3; // with a full bag, don't complain every frame
   }
 
   /** `lasts` is how many seconds it stays. What a boss leaves behind doesn't fade. */
@@ -36,12 +47,7 @@ export class LootSystem {
       drop.wait -= seconds;
       sprite.setPosition(drop.x, drop.y + Math.round(Math.sin(drop.age * 4)));
       const near = Math.hypot(this.player.x - drop.x, this.player.y - drop.y) < balance.loot.pickupRadius;
-      if (near && drop.wait <= 0 && !session.dead) {
-        const left = giveItem(drop.id, drop.qty);
-        if (left < drop.qty) playSound('pickup');
-        drop.qty = left;
-        drop.wait = 3; // with a full bag, don't complain every frame
-      }
+      if (near && drop.wait <= 0 && !session.dead) this.collect(drop);
       if (drop.qty > 0 && drop.age < drop.lasts) continue;
       sprite.setVisible(false);
       this.pool.release(sprite);

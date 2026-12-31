@@ -56,5 +56,15 @@ export function buildRuins() {
     [0.012, 'solid', TILE.rock], [0.01, 'solid', TILE.iron], [0.012, 'detail', TILE.glowcap],
     [0.04, 'detail', TILE.bones], [0.05, 'detail', TILE.pebbles]
   ]);
+  // The way down to the last boss, in the south wall of the hall of names. Added in stage 8, without
+  // random numbers, so that everything above stays where it is.
+  map.clear(60, 36, 6, 4);
+  map.area(61, 40, 4, 3, (x, y) => {
+    map.put('ground', x, y, TILE.ruinFloor + ((x + y) % 4));
+    map.put('solid', x, y, y === 40 ? TILE.facelessDoor : y === 41 ? TILE.caveTop : null);
+  });
+  map.rectangle('nameless_door', 'gate', 61, 40, 4, 2);
+  map.rectangle('to nameless', 'exit', 61, 42, 4, 1, { to: 'nameless', at: 'from_ruins' });
+  map.point('from_nameless', 'arrival', 62, 37);
   map.write('public/assets/maps/map_ruins.json');
 }

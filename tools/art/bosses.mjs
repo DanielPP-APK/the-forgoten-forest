@@ -95,6 +95,29 @@ function drawSmithBody(cell, { bob = 0, step = 0, crouch = false, bite = false, 
   }
 }
 
+/** Your own green hood, far too large, over a face with nothing on it. Paper names hang from the cloak. */
+function drawUnrememberedBody(cell, { bob = 0, step = 0, crouch = false, bite = false, hurt = false }) {
+  const y = Math.min(bob, 3) + (hurt ? 5 : 0) + (crouch ? 3 : 0);
+  // It floats: the cloak ends in rags
+  for (const [i, x] of [16, 22, 28, 34, 40, 45].entries()) rects(cell, [[x + (i % 2 ? step : -step), 48 + y, 5, 8 + ((i * 5) % 7) - y, i % 2 ? 'forest_black' : 'forest_dark']]);
+  lump(cell, 32, 38 + y, 17, 16, ['forest_black', 'forest_dark', 'forest']);
+  rects(cell, [[24, 24 + y, 16, 26, 'forest_dark'], [30, 26 + y, 4, 26, 'ink'], [24, 26 + y, 1, 22, 'forest']]);
+  for (const [x, at, turn] of [[18, 34, 0], [23, 42, 1], [38, 36, 1], [42, 43, 0], [20, 47, 1], [36, 47, 0]]) rects(cell, [[x + step * (turn ? 1 : -1), at + y, 4, 5, 'bone'], [x + 1 + step * (turn ? 1 : -1), at + 1 + y, 2, 1, 'bark'], [x + 1 + step * (turn ? 1 : -1), at + 3 + y, 2, 1, 'bark']]);
+  // Long arms
+  const left = crouch ? [[20, 28 + y], [11, 22], [8, 10]] : bite ? [[20, 28 + y], [9, 33], [2, 38]] : [[20, 28 + y], [14, 38 + y], [13, 49 + y]];
+  const right = crouch ? [[41, 28 + y], [50, 22], [54, 10]] : bite ? [[41, 28 + y], [52, 33], [59, 38]] : [[41, 28 + y], [47, 38 + y], [48, 49 + y]];
+  for (const arm of [left, right]) {
+    limb(cell, arm, 3, 'forest_dark', 'forest');
+    const [hx, hy] = arm.at(-1);
+    rects(cell, [[hx - 1, hy, 5, 3, 'fog'], [hx - 1, hy + 3, 1, 4, 'fog'], [hx + 1, hy + 3, 1, 5, 'fog'], [hx + 3, hy + 3, 1, 4, 'fog']]);
+  }
+  // Hood and the empty face
+  lump(cell, 32, 16 + y, 12, 13, ['forest_black', 'forest', 'grass_dark']);
+  rects(cell, [[30, 1 + y, 4, 4, 'forest'], [25, 11 + y, 14, 14, 'ink'], [27, 10 + y, 10, 1, 'ink'], [27, 12 + y, 10, 11, 'bone'], [28, 23 + y, 8, 1, 'sand'], [27, 12 + y, 2, 10, 'white']]);
+  if (hurt) rects(cell, [[32, 12 + y, 1, 5, 'ink'], [31, 16 + y, 1, 4, 'ink'], [33, 15 + y, 3, 1, 'ink'], [30, 19 + y, 1, 4, 'ink']]);
+  else if (bite || crouch) rects(cell, [[29, 15 + y, 2, 3, 'violet'], [34, 15 + y, 2, 3, 'violet'], [30, 20 + y, 5, 2, 'violet']]);
+}
+
 function drawBoss(body, remains) {
   const sheet = new Canvas(10 * SIZE, 2 * SIZE);
   POSES.forEach((pose, i) => body(sheet.cell(i * SIZE, 0, SIZE, SIZE), pose));
@@ -109,4 +132,8 @@ export const drawMatron = () => drawBoss(drawMatronBody, [
 ]);
 export const drawSmith = () => drawBoss(drawSmithBody, [
   [14, 55, 34, 6, 'slate_dark'], [18, 52, 11, 6, 'stone_dark'], [31, 50, 12, 9, 'stone_dark'], [32, 54, 10, 2, 'ink'], [44, 53, 11, 8, 'stone_dark'], [44, 53, 11, 2, 'fog'], [20, 58, 3, 2, 'ember'], [38, 59, 4, 1, 'ember']
+]);
+export const drawUnremembered = () => drawBoss(drawUnrememberedBody, [
+  [12, 57, 40, 5, 'forest_dark'], [16, 54, 30, 4, 'forest'], [18, 55, 12, 1, 'grass_dark'], [27, 50, 11, 9, 'bone'], [27, 50, 2, 8, 'white'], [32, 50, 1, 4, 'ink'], [33, 53, 2, 1, 'ink'],
+  [10, 59, 4, 3, 'bone'], [20, 60, 4, 2, 'bone'], [43, 58, 4, 4, 'bone'], [50, 60, 4, 2, 'bone'], [44, 59, 2, 1, 'bark']
 ]);

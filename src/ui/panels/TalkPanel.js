@@ -3,6 +3,7 @@ import quests from '../../data/quests.json';
 import { EventBus } from '../../core/EventBus.js';
 import { session } from '../../core/session.js';
 import { isActive, isDone, questsAt } from '../../systems/questRules.js';
+import { withName } from '../../systems/nameRules.js';
 import { rewardText } from '../questText.js';
 import { Panel } from '../Panel.js';
 
@@ -20,7 +21,8 @@ export class TalkPanel extends Panel {
     this.window(440, TEXT_HEIGHT + 32 + options.length * ROW, `${name}, ${role.toLowerCase()}`);
     const portrait = this.menu.add.image(12, 27, 'npcs', Object.keys(npcs).indexOf(this.data.npc) * 2);
     this.root.add(portrait.setOrigin(0).setScale(2));
-    this.text(56, 27, text, 'bone', 372);
+    const { name: player } = session.state.player;
+    this.text(56, 27, withName(text, player), 'bone', 372);
     if (note) this.text(56, TEXT_HEIGHT + 14, note, 'gold');
     options.forEach(([label, action, tint = 'white'], i) => {
       const y = TEXT_HEIGHT + 27 + i * ROW;
@@ -35,7 +37,7 @@ export class TalkPanel extends Panel {
     const { greetings, topics, shop } = npcs[npc];
     const { state } = session;
     const { ready, offers, active } = questsAt(quests, state, npc);
-    const { text } = greetings.findLast(({ after }) => !after || isDone(state, after));
+    const { text } = greetings.findLast(({ after, named }) => (!after || isDone(state, after)) && (!named || state.player.name));
     return {
       text,
       options: [
@@ -43,7 +45,7 @@ export class TalkPanel extends Panel {
         ...offers.map((id) => [`! ${quests[id].name}`, () => this.offer(id), 'gold']),
         ...active.map((id) => [`About: ${quests[id].name}`, () => this.answer(quests[id].active)]),
         ...(shop ? [['Trade', () => this.menu.push('shop', { shop, name: npcs[npc].name })]] : []),
-        ...topics.map(({ ask, answer }) => [ask, () => this.answer(answer)]),
+        ...topics.filter(({ unnamed }) => !unnamed || !state.player.name).map(({ ask, answer }) => [ask, () => this.answer(answer)]),
         ['Goodbye', () => this.menu.close()]
       ]
     };

@@ -20,5 +20,10 @@
     "missing": "It listens for a name, and you have none to give. Behind it, something is hammering, slowly.",
     "done": "You speak the name the Matron kept. The door opens."
   },
-  "briar_gate": {"label": "Burn the briars", "needs": {"torch": 1, "essence": 1}, "missing": "Fire alone won't take them. It needs something darker: Dark Essence.", "done": "The briars scream, and burn. Something behind them wakes up."}
+  "briar_gate": {"label": "Burn the briars", "needs": {"torch": 1, "essence": 1}, "missing": "Fire alone won't take them. It needs something darker: Dark Essence.", "done": "The briars scream, and burn. Something behind them wakes up."},
+  "nameless_door": {
+    "label": "Knock", "needs": {}, "boss": "smith", "quest": "last_name",
+    "missing": "The door has a face, and the face has been scratched out. Nobody has told you what is behind it.",
+    "done": "You say two names. The door waits for a third, and then it opens anyway."
+  }
 }

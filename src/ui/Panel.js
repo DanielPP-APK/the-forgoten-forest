@@ -8,6 +8,8 @@ import { addText, color } from './theme.js';
  */
 export class Panel {
   closable = true;
+  /** Does it stay in view while another panel is open above it? */
+  stays = false;
   /** Action that closes the panel again, besides Esc. */
   hotkey = null;
 
@@ -152,6 +154,11 @@ export class Panel {
 
   /** The mouse wheel: 1 is down, -1 is up. */
   wheel(_step) {}
+
+  /** A panel that lets the player type gets every key first. True means that it was used. */
+  typed(_event) {
+    return false;
+  }
 
   /** Other actions, such as quick slot keys. */
   key(_action) {}

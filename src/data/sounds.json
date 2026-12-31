@@ -32,6 +32,7 @@
     "ward": { "wave": "sine", "from": 500, "to": 900, "ms": 320, "gain": 0.5 },
     "roots": { "wave": "sawtooth", "from": 60, "to": 160, "ms": 260, "gain": 0.6 },
     "veil": { "wave": "sine", "from": 900, "to": 200, "ms": 260, "gain": 0.5 },
+    "whisper": { "wave": "noise", "from": 2400, "to": 900, "ms": 520, "gain": 0.45 },
     "dusk": { "wave": "sine", "from": 330, "to": 165, "ms": 1200, "gain": 0.6 }
   }
 }

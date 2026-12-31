@@ -15,8 +15,8 @@ export class CharacterPanel extends Panel {
 
   build() {
     const { player } = session.state;
-    const { level, exp, points } = player;
-    this.window(420, 206, `Level ${level}`);
+    const { level, exp, points, name } = player;
+    this.window(420, 206, name ? `${name}, level ${level}` : `Level ${level}`);
     const capped = level >= balance.progression.levelCap;
     this.text(12, 25, capped ? 'Highest level reached' : `EXP ${exp} / ${expToNext(level, balance.progression)}`, 'fog');
     this.text(12, 38, `Points to spend: ${points}`, points > 0 ? 'gold' : 'stone_light');

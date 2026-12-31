@@ -72,7 +72,7 @@ export class DeathPanel extends Panel {
   closable = false;
 
   build() {
-    this.window(260, 104, 'The forest takes your name');
+    this.window(260, 104, session.state.player.name ? 'The forest tries to take your name' : 'The forest takes your name');
     const lines = ['You wake where you began.'];
     if (this.data.dropped) lines.push(`${this.data.lair ? 'Your grave stands in front of the lair' : 'A grave marks where you fell'}. It holds the resources you carried.`);
     if (this.data.goldLost > 0) lines.push(`You lost ${this.data.goldLost} gold.`);
@@ -103,7 +103,8 @@ export class SavesPanel extends Panel {
     const save = saves.load(slot);
     const usable = saving || save.status === 'ok';
     this.box(10, y, 300, 24, usable ? 'slate' : 'slate_dark', 'stone_dark');
-    this.text(16, y + 3, slot === AUTO ? 'Autosave' : `Slot ${slot}`, usable ? 'white' : 'fog');
+    const name = save.state?.player.name;
+    this.text(16, y + 3, (slot === AUTO ? 'Autosave' : `Slot ${slot}`) + (name ? `: ${name}` : ''), usable ? 'white' : 'fog');
     this.text(16, y + 13, this.describe(save), save.status === 'damaged' ? 'crimson' : 'fog');
     this.choice(10, y, 300, 24, usable ? () => (saving ? this.save(slot, save) : this.load(save)) : null);
 

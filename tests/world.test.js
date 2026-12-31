@@ -94,7 +94,10 @@ test('the gates really block the way, and the world can be opened in order', () 
   assert.equal(shards.length, gates.rune_door.needs.rune_shard);
   assert.equal(reachable('caves', spawn('caves'), ['rune_door'])(toRuins), true);
   const halls = reachable('ruins', spawn('ruins'));
-  assert.ok([...objects('ruins', 'cache'), ...objects('ruins', 'exit')].every(halls));
+  const down = objects('ruins', 'exit').find((exit) => value(exit, 'to') === 'nameless');
+  assert.ok([...objects('ruins', 'cache'), ...objects('ruins', 'exit').filter((exit) => exit !== down)].every(halls));
+  assert.equal(halls(down), false);
+  assert.equal(reachable('ruins', spawn('ruins'), ['nameless_door'])(down), true);
   // Nothing dangerous waits at an entrance.
   for (const id of ['caves', 'ruins']) {
     for (const arrival of [...objects(id, 'arrival'), spawn(id)]) {

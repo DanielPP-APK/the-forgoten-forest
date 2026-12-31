@@ -18,14 +18,14 @@ export class LampSystem {
     );
     this.world = state.world;
     this.wait = zones.zones[zoneId].dark ? 1.5 : 0;
-    listen(scene, 'lamps:set', ({ on }) => this.set(on));
+    listen(scene, 'lamps:set', ({ on, part }) => this.set(on, part));
   }
 
-  /** A forge fire that goes out also looks cold. */
-  set(on) {
+  /** `part` is how much of the light stays. A forge fire that goes out also looks cold. */
+  set(on, part = 1) {
     const { forgeFire, forgeCold } = this.tiles;
     for (const { light, radius, tile } of this.lamps) {
-      light.radius = on ? radius : 0;
+      light.radius = on ? radius * part : 0;
       if (tile && [forgeFire, forgeCold].includes(tile.index)) tile.index = on ? forgeFire : forgeCold;
     }
   }

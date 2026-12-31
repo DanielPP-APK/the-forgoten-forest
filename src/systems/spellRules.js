@@ -22,6 +22,9 @@ export function nextSpell(state, spells) {
 export const spellPower = (amount, { magic }) => Math.round(amount * (1 + magic));
 export const spellWait = (cooldown, { haste }, { hasteCap }) => cooldown * (1 - Math.min(hasteCap, haste));
 
+/** Does something keep this player from casting? */
+export const isSilenced = ({ player }, effects) => Object.keys(player.effects).some((name) => effects[name]?.silences);
+
 /** How much of a blow gets through a ward. The ward loses what it takes. */
 export function soak(ward, amount) {
   const taken = Math.min(ward.left, amount);

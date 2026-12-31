@@ -83,4 +83,14 @@ function drawLairTiles(at) {
   rects(at(TILE.anvil), [[1, 4, 14, 4, 'stone_dark'], [1, 4, 14, 1, 'fog'], [0, 5, 2, 2, 'stone_dark'], [5, 8, 6, 3, 'slate'], [3, 11, 10, 4, 'slate_dark'], [3, 11, 10, 1, 'stone_dark']]);
   rects(at(TILE.roots), [[1, 3, 6, 1, 'bark'], [6, 4, 4, 1, 'wood'], [9, 5, 5, 1, 'bark'], [3, 10, 5, 1, 'wood'], [7, 11, 6, 1, 'bark'], [5, 6, 1, 4, 'bark'], [12, 6, 1, 3, 'wood']]);
   rects(at(TILE.glowflower), [[7, 8, 1, 6, 'moss'], [5, 5, 5, 3, 'orchid'], [6, 4, 3, 1, 'orchid'], [7, 5, 1, 2, 'white'], [9, 11, 2, 1, 'moss_light'], [3, 10, 2, 2, 'violet'], [4, 12, 1, 2, 'moss']]);
+  rects(at(TILE.facelessDoor), [
+    [0, 0, 16, 16, 'slate_dark'], [0, 0, 16, 1, 'stone'], [0, 0, 1, 16, 'ink'], [15, 0, 1, 16, 'ink'], [3, 2, 10, 12, 'stone_dark'], [4, 1, 8, 14, 'stone_dark'],
+    [4, 3, 3, 1, 'stone'], [5, 6, 2, 1, 'ink'], [9, 6, 2, 1, 'ink'], [6, 11, 4, 1, 'ink'],
+    [3, 4, 3, 1, 'fog'], [6, 5, 3, 1, 'fog'], [9, 7, 3, 1, 'fog'], [4, 8, 4, 1, 'fog'], [8, 10, 4, 1, 'fog'], [11, 3, 1, 3, 'fog']
+  ]);
+  // Lines of writing, scratched out
+  rects(at(TILE.nameSlab), [
+    [2, 3, 5, 1, 'stone_dark'], [8, 3, 4, 1, 'stone_dark'], [3, 6, 3, 1, 'stone_dark'], [7, 6, 6, 1, 'stone_dark'], [2, 9, 6, 1, 'stone_dark'], [10, 9, 3, 1, 'stone_dark'], [4, 12, 7, 1, 'stone_dark'],
+    [4, 2, 1, 3, 'ink'], [9, 5, 1, 3, 'ink'], [5, 8, 1, 3, 'ink'], [11, 8, 1, 3, 'ink'], [7, 11, 1, 3, 'ink']
+  ]);
 }

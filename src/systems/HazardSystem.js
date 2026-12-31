@@ -7,6 +7,7 @@ import { advanceHazard, insideHazard, stageOf } from './hazardRules.js';
 const LOOKS = {
   thorn: { warn: 'moss_light', active: 'poison', edge: 'white' },
   fire: { warn: 'ember', active: 'flame', edge: 'gold' },
+  name: { warn: 'violet', active: 'orchid', edge: 'white' },
   chain: { warn: 'fog', active: 'white', edge: 'white' }
 };
 const FEET = 3; // the player is measured just above the soles
@@ -43,7 +44,7 @@ export class HazardSystem {
     const inward = hazard.pull || hazard.kind === 'outside';
     EventBus.emit('player:struck', {
       damage: hazard.damage, angle: inward ? away + Math.PI : away, bleedChance: 0,
-      poisonChance: hazard.poisonChance ?? 0, force: hazard.pull
+      poisonChance: hazard.poisonChance ?? 0, force: hazard.pull, effect: hazard.effect
     });
   }
 

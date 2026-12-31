@@ -1,15 +1,20 @@
+import { DEPTH } from '../config.js';
 import balance from '../data/balance.json';
 import bosses from '../data/bosses.json';
 import { EventBus, listen } from '../core/EventBus.js';
 import { objectsOf, property } from '../core/mapObjects.js';
+import { heldItem } from '../core/playerStats.js';
 import { notice, session } from '../core/session.js';
 import { playSound } from '../core/sfx.js';
 import { Boss } from '../entities/Boss.js';
 import { matron } from '../entities/bosses/matron.js';
 import { smith } from '../entities/bosses/smith.js';
-import { byPhase, chooseAttack, isHome, recordBossKill } from './bossRules.js';
+import { unremembered } from '../entities/bosses/unremembered.js';
+import { color } from '../ui/theme.js';
+import { attacksFor, byPhase, chooseAttack, isHome, phaseFor, recordBossKill, roomAhead, weaponKind } from './bossRules.js';
 
-const BEHAVIORS = { matron, smith };
+const BEHAVIORS = { matron, smith, unremembered };
+const PHASES = { 2: 'secondPhase', 3: 'thirdPhase' };
 const EDGE = 40; // how far a boss stays from the edge of its arena
 const rules = balance.bosses;
 
@@ -35,6 +40,10 @@ export class BossSystem {
       return;
     }
     this.boss = new Boss(this.scene);
+    const held = heldItem('main') ?? heldItem('off');
+    this.copied = { weapon: held?.weapon, icon: held?.icon ?? null }; // what the player used last
+    listen(this.scene, 'player:swing', ({ weapon, icon }) => (this.copied = { weapon, icon }));
+    this.mirrored = this.scene.add.image(0, 0, 'items', 0).setTint(color('orchid')).setDepth(DEPTH.glow).setVisible(false);
     this.settle();
     listen(this.scene, 'enemy:died', ({ enemy }) => enemy === this.boss && this.onDeath());
   }
@@ -50,6 +59,8 @@ export class BossSystem {
     this.away = 0;
     this.last = null;
     this.queue = [];
+    this.slide = null;
+    this.mirroring = false;
     this.nextAdds = 0;
     this.light.radius = 0;
     this.lights(true);
@@ -89,41 +100,60 @@ export class BossSystem {
   fight(seconds) {
     if (this.hasLeft(seconds)) return;
     this.runQueue(seconds);
-    if (this.phase === 1 && this.boss.hp <= this.def.health * this.def.phaseAt) this.nextPhase();
-    if (this.phase === 2) this.callAdds(seconds);
+    if (this.phase < phaseFor(this.def, this.boss.hp)) this.nextPhase();
+    if (this.phase > 1) this.callAdds(seconds);
     this.wait -= seconds;
-    this[this.mode]();
+    this[this.mode](seconds);
+  }
+
+  attacksNow() {
+    return attacksFor(this.def.attacks, this.phase, weaponKind(this.copied.weapon));
   }
 
   /** Come closer, then attack. */
   walk() {
     const { boss, def } = this;
     if (this.wait <= 0) {
-      const name = chooseAttack(def.attacks, this.gap(), this.last);
+      const attacks = this.attacksNow();
+      const name = chooseAttack(attacks, this.gap(), this.last);
       this.last = name;
-      this.rest = def.attacks[name].rest;
+      this.rest = attacks[name].rest;
       this.mode = 'attack';
       boss.setVelocity(0, 0);
       boss.faceAngle(this.aim());
       playSound(def.sound);
-      this.wait = this.behavior.attacks[name](this, def.attacks[name], def.attacks);
+      this.wait = this.behavior.attacks[name](this, attacks[name], attacks);
       return;
     }
     const angle = this.aim();
-    const speed = this.gap() > def.near ? def.speed : 0;
+    const speed = this.gap() > def.near ? byPhase(def.speed, this.phase) : 0;
     boss.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
     boss.faceAngle(angle);
     boss.animate(speed ? 'walk' : 'idle');
     this.stayInside();
   }
 
-  attack() {
-    this.boss.setVelocity(0, 0);
+  attack(seconds) {
+    this.rush(seconds);
     this.boss.animate(this.wait < 0.25 ? 'attack' : 'windup');
     if (this.wait <= 0) {
       this.mode = 'recover';
       this.wait = this.rest;
     }
+  }
+
+  /** Stand still, or move along a dash. */
+  rush(seconds) {
+    const { boss, slide } = this;
+    if (!slide) {
+      boss.setVelocity(0, 0);
+      return;
+    }
+    // Slow enough in the last frame to end exactly where the line ends.
+    const step = Math.min(slide.speed, slide.far / seconds);
+    boss.setVelocity(Math.cos(slide.angle) * step, Math.sin(slide.angle) * step);
+    slide.far -= step * seconds;
+    if (slide.far <= 0.5) this.slide = null;
   }
 
   /** The moment to strike back. */
@@ -138,7 +168,7 @@ export class BossSystem {
   stayInside() {
     const { boss, arena } = this;
     const far = Math.hypot(boss.x - arena.x, boss.y - arena.y);
-    const most = arena.radius - EDGE - (this.phase === 2 && this.def.ring ? arena.radius - this.def.ring.to : 0);
+    const most = arena.radius - EDGE - (this.phase > 1 && this.def.ring ? arena.radius - this.def.ring.to : 0);
     if (far <= most) return;
     boss.body.reset(arena.x + ((boss.x - arena.x) / far) * most, arena.y + ((boss.y - arena.y) / far) * most);
   }
@@ -157,13 +187,13 @@ export class BossSystem {
 
   nextPhase() {
     const { boss, def } = this;
-    this.phase = 2;
+    this.phase += 1;
     this.nextAdds = 1;
     playSound('roar');
     this.scene.cameras.main.shake(300, 0.005);
-    notice(def.phaseText, 'bad');
+    notice([def.phaseText].flat()[this.phase - 2], 'bad');
     EventBus.emit('fx:number', { x: boss.x, y: boss.y - def.height - 10, text: 'RAGE', tone: 'bad' });
-    this.behavior.secondPhase(this, def);
+    this.behavior[PHASES[this.phase]](this, def);
   }
 
   callAdds(seconds) {
@@ -189,6 +219,7 @@ export class BossSystem {
     const { boss } = this;
     boss.enter('dying', rules.dieSeconds);
     this.queue = [];
+    this.mirroring = false;
     this.light.radius = 0;
     recordBossKill(this.state, this.id, this.def);
     EventBus.emit('hazard:clear');
@@ -221,7 +252,16 @@ export class BossSystem {
   afterPhysics() {
     if (!this.boss) return;
     this.boss.syncShadow();
+    this.showMirrored();
     if (this.light.radius > 0) Object.assign(this.light, { x: this.boss.x + (this.boss.flipX ? -16 : 16), y: this.boss.y - 30 });
+  }
+
+  /** The weapon it copies floats above its head, so the player can see what is coming. */
+  showMirrored() {
+    const { boss, mirrored, copied } = this;
+    mirrored.setVisible(this.mirroring && copied.icon !== null);
+    if (!mirrored.visible) return;
+    mirrored.setFrame(copied.icon).setPosition(boss.x, boss.y - 74 + Math.sin(this.scene.time.now / 300) * 2);
   }
 
   // What the attacks in entities/bosses use -------------------------------------------
@@ -258,5 +298,25 @@ export class BossSystem {
 
   glow(radius) {
     this.light.radius = radius;
+  }
+
+  /** Leave only a part of every lamp. */
+  dim(part) {
+    EventBus.emit('lamps:set', { on: true, part });
+  }
+
+  /** Show and copy the weapon of the player. */
+  mirror() {
+    this.mirroring = true;
+  }
+
+  /** How far the boss can go in a direction. */
+  room(angle, most) {
+    return roomAhead(this.arena, EDGE, this.boss, angle, most);
+  }
+
+  dash(angle, far, seconds) {
+    this.boss.faceAngle(angle);
+    this.slide = { angle, far, speed: far / seconds };
   }
 }

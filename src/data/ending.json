@@ -1,0 +1,16 @@
+{
+  "before": [
+    "It stops. For the first time it looks at you, and not through you.",
+    "The face it was wearing falls away. Under it are all the others: a gardener, a smith, forty houses full of people. And you.",
+    "One name is left on the floor. You know it before you have read it."
+  ],
+  "ask": "What is your name?",
+  "after": [
+    "{name}.\n\nYou say it out loud. Nothing comes to take it away.",
+    "In Hollow Village someone sits up in bed, and remembers who used to sleep on the other side of it.\n\nThen someone in the next house. Then all of them.",
+    "In a warm grove, an apple tree that nobody planted begins to flower. Deep in the caves, a forge goes cold, and stays quiet.",
+    "The forest is still dark. The wolves are still hungry.\n\nBut when it calls you now, it has to use your name."
+  ],
+  "last": "The forest remembers you, {name}.",
+  "thanks": "Thank you for playing. You can walk on for as long as you like."
+}

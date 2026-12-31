@@ -6,7 +6,7 @@ import { playerStats } from '../core/playerStats.js';
 import { notice, noticeOnce, session } from '../core/session.js';
 import { playSound } from '../core/sfx.js';
 import { color } from '../ui/theme.js';
-import { chosenSpell, nextSpell, spellPower, spellWait } from './spellRules.js';
+import { chosenSpell, isSilenced, nextSpell, spellPower, spellWait } from './spellRules.js';
 import { spendStamina } from './vitals.js';
 
 const POSE_MS = 260;
@@ -53,6 +53,10 @@ export class SpellSystem {
     const id = chosenSpell(this.state, spells);
     if (!id) {
       noticeOnce('You know no spells. Intellect wakes the first one.');
+      return;
+    }
+    if (isSilenced(this.state, balance.effects)) {
+      noticeOnce('You open your mouth, and the words are gone');
       return;
     }
     if ((session.spellWaits[id] ?? 0) > 0) return;

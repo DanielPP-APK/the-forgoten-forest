@@ -43,5 +43,8 @@
   "cinder_helm": {"output": {"id": "cinder_helm", "qty": 1}, "station": "workbench", "list": "epic", "needs": {"ember_core": 1, "iron_bar": 4, "hide": 2}},
   "cinder_plate": {"output": {"id": "cinder_plate", "qty": 1}, "station": "workbench", "list": "epic", "needs": {"ember_core": 2, "iron_bar": 6, "hide": 3}},
   "cinder_greaves": {"output": {"id": "cinder_greaves", "qty": 1}, "station": "workbench", "list": "epic", "needs": {"ember_core": 1, "iron_bar": 5, "hide": 2}},
-  "cinder_boots": {"output": {"id": "cinder_boots", "qty": 1}, "station": "workbench", "list": "epic", "needs": {"ember_core": 1, "iron_bar": 3, "hide": 2}}
+  "cinder_boots": {"output": {"id": "cinder_boots", "qty": 1}, "station": "workbench", "list": "epic", "needs": {"ember_core": 1, "iron_bar": 3, "hide": 2}},
+  "remembrance": {"output": {"id": "remembrance", "qty": 1}, "station": "workbench", "list": "epic", "needs": {"briarblade": 1, "lost_name": 2, "ember_core": 2}},
+  "last_word": {"output": {"id": "last_word", "qty": 1}, "station": "workbench", "list": "epic", "needs": {"thornbow": 1, "lost_name": 2, "heartwood": 2}},
+  "coat_of_names": {"output": {"id": "coat_of_names", "qty": 1}, "station": "workbench", "list": "epic", "needs": {"cinder_plate": 1, "lost_name": 2, "essence": 4}}
 }

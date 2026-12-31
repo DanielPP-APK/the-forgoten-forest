@@ -5,6 +5,7 @@ import { session } from '../core/session.js';
 import { CharacterPanel } from '../ui/panels/CharacterPanel.js';
 import { ChestPanel } from '../ui/panels/ChestPanel.js';
 import { CraftingPanel } from '../ui/panels/CraftingPanel.js';
+import { EndingPanel } from '../ui/panels/EndingPanel.js';
 import { InventoryPanel } from '../ui/panels/InventoryPanel.js';
 import { QuestPanel } from '../ui/panels/QuestPanel.js';
 import { ShelterPanel } from '../ui/panels/ShelterPanel.js';
@@ -21,6 +22,7 @@ const PANELS = {
   saves: SavesPanel,
   confirm: ConfirmPanel,
   death: DeathPanel,
+  ending: EndingPanel,
   inventory: InventoryPanel,
   crafting: CraftingPanel,
   character: CharacterPanel,
@@ -43,6 +45,7 @@ export class MenuScene extends Phaser.Scene {
 
   create() {
     this.stack = [];
+    this.handled = new WeakSet();
     this.shade = this.add.rectangle(0, 0, 1, 1, color('black'), 0.55).setOrigin(0).setVisible(false);
     this.input.mouse.disableContextMenu();
     this.input.on('pointermove', (pointer) => {
@@ -62,7 +65,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   push(name, data) {
-    this.top?.root.setVisible(false);
+    this.top?.root.setVisible(this.top.stays);
     this.stack.push(new PANELS[name](this, data));
     if (this.scene.isActive('Zone')) this.scene.pause('Zone');
   }
@@ -83,6 +86,9 @@ export class MenuScene extends Phaser.Scene {
   }
 
   onKey(event) {
+    // With several keys in one frame, Phaser hands over the first ones again for each later one.
+    if (this.handled.has(event)) return;
+    this.handled.add(event);
     const actions = actionsFor(event.keyCode);
     if (!this.top) {
       const opener = actions.map((action) => OPENERS[action]).find(Boolean);
@@ -91,6 +97,7 @@ export class MenuScene extends Phaser.Scene {
       }
       return;
     }
+    if (this.top.typed(event)) return;
     this.top.flush(); // choices must exist before a very quick key press uses them
     for (const action of actions) {
       if (!this.top) return;

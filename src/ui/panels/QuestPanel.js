@@ -4,6 +4,7 @@ import { EventBus } from '../../core/EventBus.js';
 import { session } from '../../core/session.js';
 import { endOf, isActive, isDone, progressOf } from '../../systems/questRules.js';
 import { goalText, rewardText } from '../questText.js';
+import { withName } from '../../systems/nameRules.js';
 import { Panel } from '../Panel.js';
 
 const ROW = 18;
@@ -86,7 +87,7 @@ export class QuestPanel extends Panel {
     const left = INFO + 8;
     this.text(left, 33, quest.name, 'white');
     this.text(left, 45, `${quest.kind === 'main' ? 'Main story' : 'Side quest'}, from ${npcs[quest.giver].name}`, 'stone_light');
-    this.text(left, 61, done ? quest.done : quest.active, 'bone', 232);
+    this.text(left, 61, withName(done ? quest.done : quest.active, state.player.name), 'bone', 232);
     if (done) {
       this.text(left, HEIGHT - 26, 'Finished', 'moss_light');
       return;

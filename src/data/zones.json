@@ -55,6 +55,15 @@
       "weather": { "clear": 1 },
       "dark": true,
       "outside": {"zone": "caves", "x": 1032, "y": 872}
+    },
+    "nameless": {
+      "name": "The Nameless Hall",
+      "map": { "key": "map_nameless", "file": "assets/maps/map_nameless.json" },
+      "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" },
+      "temperature": 45,
+      "weather": { "clear": 1 },
+      "dark": true,
+      "outside": {"zone": "ruins", "x": 1000, "y": 600}
     }
   }
 }
