@@ -3,7 +3,7 @@
 | Asset | Source | License |
 |---|---|---|
 | The character: `player.png`, `player_attack.png` and `public/favicon.png` | Design supplied by the project owner, cut into frames and touched up for the game | **To confirm: who or what made the design, and its license** |
-| 41 of the icons in `items.png`: materials, food, potions, tools and quest items | Design supplied by the project owner, cut out and matched to the game's palette | **To confirm: who or what made the design, and its license** |
+| 53 of the icons in `items.png`: materials, food, potions, tools, quest items, weapons and arrows | Design supplied by the project owner, cut out and matched to the game's palette | **To confirm: who or what made the design, and its license** |
 | All other files in `public/assets/` | Original pictures and maps, drawn by `tools/make-art.mjs` and `tools/make-maps.mjs` | Original work for this project |
 | Music (`src/data/music.json`) and sounds (`src/data/sounds.json`) | Original, played by the game's own code; there are no recordings | Original work for this project |
 

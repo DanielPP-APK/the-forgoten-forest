@@ -5,7 +5,7 @@ import { TONES, addIcon, addText, color } from '../ui/theme.js';
 
 const NUMBER_LIFE = 0.8;
 const PUFF_LIFE = 0.18;
-const SWING_LIFE = 0.2;
+export const SWING_LIFE = 0.2;
 
 /** Everything that only shows what happened: numbers, sparks, swings and health bars. */
 export class FxSystem {
@@ -14,7 +14,7 @@ export class FxSystem {
     const { scene } = context;
     this.numbers = new Pool(() => addText(scene, 0, 0, '').setOrigin(0.5, 1).setDepth(DEPTH.marker));
     this.puffs = new Pool(() => scene.add.image(0, 0, 'fx_hit').setDepth(DEPTH.entities + 2));
-    this.weapon = addIcon(scene, 0, 0).setOrigin(0.1, 0.9).setDepth(DEPTH.entities + 1).setVisible(false);
+    this.weapon = addIcon(scene, 0, 0).setDepth(DEPTH.entities + 1).setVisible(false);
     this.trail = scene.add.graphics().setDepth(DEPTH.entities + 1);
     this.bars = scene.add.graphics().setDepth(DEPTH.marker);
     this.swing = null;
@@ -92,14 +92,16 @@ export class FxSystem {
     const wide = melee && weapon.arc > 90;
     const half = ((weapon.arc ?? 0) * Math.PI) / 360;
     const now = wide ? angle - half + half * 2 * progress : angle;
-    const thrust = melee && !wide ? Math.sin(progress * Math.PI) * 12 : 0;
+    const thrust = melee && !wide ? Math.sin(progress * Math.PI) * 6 : 0;
 
-    // Icons point to the upper right, which is 45 degrees short of "right".
-    const reach = 5 + thrust;
+    // Icons of blades point to the upper right, 45 degrees short of "right", and are held at the lower left.
+    // Bows already point to the right, and are held in the middle.
+    const reach = melee ? 5 + thrust : 9;
     this.weapon
       .setVisible(icon !== null)
+      .setOrigin(melee ? 0.1 : 0.5, melee ? 0.9 : 0.5)
       .setPosition(x + Math.cos(now) * reach, y + Math.sin(now) * reach)
-      .setRotation(now + Math.PI / 4);
+      .setRotation(melee ? now + Math.PI / 4 : now);
     if (!wide) return;
     this.trail.lineStyle(3, color('bone'), 0.55 * (1 - progress));
     this.trail.beginPath().arc(x, y, weapon.reach - 2, angle - half, now).strokePath();

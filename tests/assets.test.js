@@ -85,3 +85,17 @@ for (const [id, zone] of Object.entries(zones.zones)) {
     assert.ok(seen.size / open > 0.97, `only ${seen.size} of ${open} open tiles are reachable`);
   });
 }
+
+test('the hands are known in every picture of the player', () => {
+  const read = (name) => JSON.parse(fs.readFileSync(new URL(`../src/data/${name}.json`, import.meta.url)));
+  const { directional, sheets } = read('assets');
+  for (const [sheet, sides] of Object.entries(read('hands'))) {
+    assert.deepEqual(Object.keys(sides), directional[sheet].rows);
+    for (const spots of Object.values(sides)) {
+      assert.equal(spots.length, directional[sheet].columns);
+      for (const [mainX, mainY, offX, offY] of spots) {
+        assert.ok(Math.max(mainX, offX) < sheets[sheet].frameWidth && Math.max(mainY, offY) < sheets[sheet].frameHeight);
+      }
+    }
+  }
+});

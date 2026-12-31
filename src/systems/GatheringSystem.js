@@ -96,6 +96,7 @@ export class GatheringSystem {
     }
     this.player.face(x * 16 + 8, y * 16 + 8);
     this.player.act('gather', balance.gathering.swingMs, () => this.hit(x, y));
+    this.player.action.tool = node.tool; // shown in the hand
   }
 
   hit(x, y) {
