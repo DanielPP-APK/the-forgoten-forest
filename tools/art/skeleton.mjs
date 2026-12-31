@@ -1,54 +1,65 @@
 import { Canvas } from './canvas.mjs';
 import { POSES } from './enemies.mjs';
+import { ball, box, dots, line, part, rects } from './shape.mjs';
+
+const BONE = ['stone_light', 'fog', 'bone', 'white'];
+const STEEL = ['stone', 'stone_light', 'white'];
 
 /** The shield covers the body until a blow is raised: that is the moment to strike back. */
-function drawBody(cell, side, { bob = 0, step = 0, stretch = 0, crouch = false, bite = false, hurt = false }) {
-  const y = 2 + Math.min(bob, 2);
+function drawSkeletonPose(cell, side, { bob = 0, step = 0, stretch = 0, crouch = false, bite = false, hurt = false }) {
+  const y = Math.min(bob, 2);
   const right = side === 'right';
   const x = right ? Math.min(2, stretch) - (hurt ? 1 : 0) : 0;
-  cell.rect(5 - (right ? step * 2 : 0), 17, 2, 6 - Math.max(0, step), 'fog');
-  cell.rect(9 + (right ? step * 2 : 0), 17, 2, 6 - Math.max(0, -step), 'fog');
+  const leg = (at, lift) => part(cell, (g) => rects(g, [[at, 16, 1, 6 - lift, 'fog'], [at, 21 - lift, 2, 1, 'bone']]));
+  leg(6 - (right ? step * 2 : 0), right ? 0 : Math.max(0, step));
+  leg(9 + (right ? step * 2 : 0), right ? 0 : Math.max(0, -step));
+  const sword = () => {
+    const [from, to] = crouch ? [[2.5, 9], [2.5, 1.5]] : bite ? [[10, 14.5], [15, 14.5]] : [[2.5, 16], [2.5, 9]];
+    part(cell, (g) => line(g, from, to, 0.9, STEEL));
+    part(cell, (g) => g.rect(Math.floor(from[0]) - 1, Math.floor(from[1]), bite ? 1 : 3, bite ? 2 : 1, 'rust'));
+  };
+  if (side !== 'up' && !bite) sword();
   // Ribs over darkness, so it does not look like a person
-  cell.rect(5 + x, 8 + y, 6, 8 - y + 2, 'ink');
-  for (const row of [0, 2, 4]) cell.rect(4 + x, 9 + y + row, 8, 1, 'bone');
-  cell.rect(7 + x, 8 + y, 2, 9 - y, 'fog');
-  cell.rect(5 + x, 16, 6, 2, 'bark');
-  // Skull
-  cell.rect(4 + x, y, 8, 6, 'bone');
-  cell.rect(5 + x, 6 + y, 6, 2, 'fog');
-  cell.rect(4 + x, y, 8, 1, 'white');
-  if (side === 'down') {
-    cell.rect(5, 3 + y, 2, 2, 'ink');
-    cell.rect(9, 3 + y, 2, 2, 'ink');
-    cell.set(6, 3 + y, 'ice');
-    cell.set(9, 3 + y, 'ice');
-  }
-  if (right) {
-    cell.rect(8 + x, 3 + y, 3, 2, 'ink');
-    cell.set(9 + x, 3 + y, 'ice');
-  }
-  // Sword: at the side, raised, then swung
-  const [sx, sy, sw, sh] = crouch ? [1, 0, 2, 9] : bite ? [11, 13, 5, 2] : [2, 9, 1, 9];
-  cell.rect(sx, sy, sw, sh, bite || crouch ? 'white' : 'stone_light');
+  part(cell, (g) => {
+    g.rect(5 + x, 10 + y, 6, 7 - y, 'black');
+    for (const row of [0, 2, 4]) rects(g, [[4 + x, 10 + y + row, 8, 1, 'bone'], [10 + x, 10 + y + row, 2, 1, 'stone_light']]);
+    g.rect(7 + x, 10 + y, 2, 7 - y, 'fog');
+    g.rect(5 + x, 16, 6, 1, 'bark');
+  });
+  part(cell, (g) => {
+    const top = 1 + y;
+    ball(g, 8 + x, top + 3.5, 4.6, 3.9, BONE);
+    if (side === 'up') return dots(g, 'stone_light', [[8, top + 1], [9, top + 2], [8, top + 3]]);
+    g.rect((right ? 7 : 6) + x, top + 7, 4, 1, 'fog');
+    dots(g, 'ink', right ? [[8 + x, top + 7], [10 + x, top + 7]] : [[7, top + 7], [9, top + 7]]);
+    const glow = hurt ? 'ink' : 'ice';
+    if (right) rects(g, [[8 + x, top + 3, 3, 2, 'ink'], [9 + x, top + 3, 1, 1, glow], [11 + x, top + 5, 1, 1, 'ink']]);
+    else rects(g, [[5, top + 3, 2, 2, 'ink'], [9, top + 3, 2, 2, 'ink'], [6, top + 3, 1, 1, glow], [9, top + 3, 1, 1, glow], [7, top + 5, 2, 1, 'stone_light']]);
+  });
+  if (side === 'up') return sword();
   const open = crouch || bite || hurt;
-  if (side === 'up') return;
-  const shieldX = right ? (open ? 2 : 10 + x) : open ? 12 : 8;
-  const width = open ? 3 : right ? 4 : 7;
-  cell.rect(shieldX, 9 + y, width, 8, 'bark');
-  cell.rect(shieldX, 9 + y, width, 1, 'stone_light');
-  cell.rect(shieldX, 16 + y, width, 1, 'stone');
-  if (!open) cell.rect(shieldX + (right ? 1 : 2), 11 + y, right ? 2 : 3, 3, 'rust');
+  const at = right ? (open ? 2 : 10 + x) : open ? 12 : 8;
+  const width = open ? 2 : right ? 3 : 6;
+  part(cell, (g) => {
+    box(g, at, 10 + y, width, 8, ['bark_dark', 'bark', 'wood'], !open && !right);
+    g.rect(at, 11 + y, width, 1, 'stone_light');
+    g.rect(at, 16 + y, width, 1, 'stone');
+    if (!open) rects(g, [[at + (right ? 1 : 2), 13 + y, right ? 1 : 2, 2, 'rust'], [at + (right ? 1 : 2), 13 + y, 1, 1, 'ember']]);
+  });
+  if (bite) sword();
 }
 
 export function drawSkeleton() {
   const sheet = new Canvas(10 * 16, 4 * 24);
   ['down', 'up', 'right'].forEach((side, row) => {
-    POSES.forEach((pose, i) => drawBody(sheet.cell(i * 16, row * 24, 16, 24), side, pose));
+    POSES.forEach((pose, i) => drawSkeletonPose(sheet.cell(i * 16, row * 24, 16, 24), side, pose));
   });
-  [1, 2].forEach((bob, i) => drawBody(sheet.cell(i * 16, 72 + i * 3, 16, 24 - i * 3), 'right', { bob, hurt: true }));
+  [1, 2].forEach((bob, i) => drawSkeletonPose(sheet.cell(i * 16, 72 + i * 4, 16, 23 - i * 4), 'right', { bob, hurt: true }));
   const fallen = sheet.cell(32, 72, 16, 24);
-  for (const [x, y, width, height, name] of [
-    [2, 18, 5, 4, 'bone'], [3, 19, 1, 1, 'ink'], [5, 19, 1, 1, 'ink'], [8, 20, 6, 1, 'fog'], [9, 22, 5, 1, 'bone'], [7, 18, 1, 4, 'fog'], [11, 17, 4, 2, 'bark']
-  ]) fallen.rect(x, y, width, height, name);
+  part(fallen, (g) => rects(g, [[8, 19, 6, 1, 'fog'], [9, 21, 5, 1, 'bone'], [7, 17, 1, 4, 'fog'], [11, 16, 3, 2, 'bark']]));
+  part(fallen, (g) => {
+    ball(g, 4, 19.5, 2.9, 2.7, BONE);
+    dots(g, 'ink', [[3, 19], [5, 19]]);
+  });
   return sheet;
 }

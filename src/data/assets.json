@@ -22,7 +22,8 @@
     "fx_marker": "assets/sprites/fx_marker.png",
     "grave": "assets/sprites/grave.png",
     "font_main_image": "assets/fonts/font_main.png",
-    "fx_arrow": "assets/sprites/fx_arrow.png"
+    "fx_arrow": "assets/sprites/fx_arrow.png",
+    "frost_edges": "assets/tiles/tiles_frost_edges.png"
   },
   "font": {
     "image": "font_main_image",

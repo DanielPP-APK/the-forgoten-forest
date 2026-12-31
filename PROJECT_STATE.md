@@ -1,7 +1,7 @@
 # Project state
 
-**Current stage:** 9A (settings, music, sounds, balance, longer dungeons), built and waiting for the player's test.
-**Next stage:** 9B (final art, small effects, release check, Cloudflare Pages). Not approved yet.
+**Current stage:** 9B. All art is redrawn in the style the player approved (dark outlines, light from the top left).
+**Next:** small moving effects, then the release check. Cloudflare Pages comes last, from branch V1, and only when the player says so.
 **Fun check after stage 3:** the player said combat feels fine, so its numbers were kept.
 
 ## Finished
@@ -68,7 +68,7 @@
 | `src/systems/*Rules.js`, `vitals.js`, `movement.js` | Pure rules, covered by tests |
 | `src/ui/` | theme, itemText (item descriptions), questText (goals and rewards), titleArt, Panel (base class) and `panels/` |
 | `src/data/` | balance, items, recipes, placeables, enemies, loot, attributes, sounds, nodes, controls, zones, gates, caches (contents of found chests), npcs (villagers and what they say), quests, shops, skills, bosses, spells, ending (its text), treasures (hunts, clues, digging), assets, palette |
-| `tools/` | Placeholder art (`npm run make:art`) and maps (`npm run make:map`, one file per zone in `tools/map/`; it also draws the treasure maps, alone with `npm run make:sketches`) |
+| `tools/` | The art (`npm run make:art`) and maps (`npm run make:map`, one file per zone in `tools/map/`; it also draws the treasure maps, alone with `npm run make:sketches`) |
 | `tests/` | Run with `npm test` |
 
 ## Key decisions
@@ -81,7 +81,7 @@
 - Death changes the saved state at once, so quitting on the death screen can't undo it.
 - The Zone scene restarts from state after loading or dying, so there is one way to enter the world.
 - Physics steps with the display, capped at 50 ms so nothing passes through walls.
-- Placeholders are PNG files on disk. Generators keep existing files unless given `--force`.
+- All art is PNG files on disk. Generators keep existing files unless given `--force`.
 - Enemy spawn points are points of type `enemies` on the map's objects layer (`enemy`, `count`, `night`, `elite`). Kill times are kept in the save.
 - Worn items leave the bag; `player.equipment` holds their ids. Accessories go in `acc1` or `acc2`, and never two of the same.
 - Placed things live in the zone's `placed` list. Each puts an invisible solid tile ("blocked") on the map, so walking, arrows and enemies need no special cases.
@@ -129,6 +129,9 @@
 - All tracks share the motif A4 C5 B4 E4 (moved for the keys that need it).
 - `playMusic(name)` can be called at any time. AmbienceSystem does it for zones and bosses; the title and the ending do it themselves. `debug.music()` tells what is playing.
 - Each zone names its `music` and `ambience` in zones.json. Which ground makes which footstep is in sounds.json (`steps`, by tile number).
+- Soft edges along paths and ponds are not in the maps: `src/core/edges.js` adds them as a layer when a zone loads. Frost edges have a sheet of their own (`tiles_frost_edges.png`), which that file adds to the map's lists by hand, because Phaser can't add a sheet the Tiled file doesn't name. `map.tilesets[0]` stays the main sheet.
+- Art tools: `tools/art/shape.mjs` (shaded shapes, each part with an outline), `stamp.mjs` (pictures written as text), one file per group of pictures. Every group of tiles has its own random seed, so one can change without the others.
+- No red cross on healing items: the emblem is protected by law.
 - In a dungeon with solid scatter, call `keepTunnelsFree()` first, or ore narrows the tunnels.
 
 ## Known limits

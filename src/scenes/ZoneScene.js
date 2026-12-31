@@ -3,6 +3,7 @@ import balance from '../data/balance.json';
 import zones from '../data/zones.json';
 import { DEPTH } from '../config.js';
 import { CameraRig } from '../core/CameraRig.js';
+import { createEdges } from '../core/edges.js';
 import { EventBus } from '../core/EventBus.js';
 import { saveTo } from '../core/flow.js';
 import { Input } from '../core/Input.js';
@@ -146,6 +147,7 @@ export class ZoneScene extends Phaser.Scene {
       layers[name] = map.createLayer(name, tileset).setDepth(DEPTH[name]);
     }
     layers.solid.setCollisionByProperty({ solid: true });
+    createEdges(map, tileset, layers).setDepth(DEPTH.edges);
     return layers;
   }
 

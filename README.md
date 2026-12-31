@@ -8,7 +8,7 @@ A single-player 2D survival RPG for desktop browsers, made with Phaser 3.
 | `npm run dev` | Play locally at http://localhost:5173 |
 | `npm test` | Run the automated checks |
 | `npm run build` | Build the site into `dist` |
-| `npm run make:art` | Create missing placeholder art |
+| `npm run make:art` | Draw missing pictures; `npm run make:art -- --force` redraws all of them |
 | `npm run make:map` | Create the zone maps that are missing |
 
 Both `make` commands keep existing files. Add `-- --force` to replace them, which discards your edits.

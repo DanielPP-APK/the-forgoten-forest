@@ -1,18 +1,21 @@
-// Writes the placeholder art. Existing files are kept unless you pass --force:
+// Writes all the art. Existing files are kept unless you pass --force:
 //   npm run make:art -- --force
 import { drawMatron, drawSmith, drawUnremembered } from './art/bosses.mjs';
 import { writeGenerated } from './art/canvas.mjs';
 import { drawBear, drawGoblin } from './art/enemies-large.mjs';
-import { drawBoar, drawSlime, drawWolf } from './art/enemies.mjs';
+import { drawBoar, drawSlime } from './art/enemies.mjs';
 import { drawFont } from './art/font.mjs';
-import { drawProps } from './art/gear.mjs';
-import { drawArrow, drawCampfire, drawGrave, drawItems, drawMarker } from './art/objects.mjs';
+import { drawItems } from './art/icons.mjs';
+import { drawArrow, drawCampfire, drawGrave, drawMarker, drawProps } from './art/objects.mjs';
 import { drawNpcs } from './art/npcs.mjs';
 import { drawSkeleton } from './art/skeleton.mjs';
 import { drawPlayer, drawPlayerAttack, drawShadow } from './art/player.mjs';
-import { drawForestTiles } from './art/tiles.mjs';
+import { drawFrostEdges } from './art/forest-tiles.mjs';
+import { drawTiles } from './art/tiles.mjs';
+import { drawWolf } from './art/wolf.mjs';
 
-writeGenerated('public/assets/tiles/tiles_forest.png', drawForestTiles().toPng());
+writeGenerated('public/assets/tiles/tiles_forest.png', drawTiles().toPng());
+writeGenerated('public/assets/tiles/tiles_frost_edges.png', drawFrostEdges().toPng());
 writeGenerated('public/assets/sprites/player.png', drawPlayer().toPng());
 writeGenerated('public/assets/sprites/player_attack.png', drawPlayerAttack().toPng());
 writeGenerated('public/assets/sprites/enemy_slime.png', drawSlime().toPng());

@@ -26,6 +26,7 @@ export class Canvas {
   }
 
   set(x, y, name, alpha = 255) {
+    if (!Number.isInteger(x) || !Number.isInteger(y)) throw new Error(`Not a whole pixel: ${x}, ${y}`);
     if (x < 0 || y < 0 || x >= this.width || y >= this.height) return;
     const hex = palette[name];
     if (!hex) throw new Error(`Color "${name}" is not in palette.json`);
@@ -35,6 +36,10 @@ export class Canvas {
 
   rect(x, y, width, height, name) {
     for (let j = 0; j < height; j++) for (let i = 0; i < width; i++) this.set(x + i, y + j, name);
+  }
+
+  clear(x, y, width, height) {
+    for (let j = y; j < y + height; j++) this.data.fill(0, (j * this.width + x) * 4, (j * this.width + x + width) * 4);
   }
 
   /** A view that shifts drawing to one cell and clips anything outside it. */

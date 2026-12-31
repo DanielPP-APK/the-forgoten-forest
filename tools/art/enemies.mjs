@@ -1,4 +1,5 @@
 import { Canvas } from './canvas.mjs';
+import { ball, box, dots, line, part } from './shape.mjs';
 
 // Sheet layout, one row per direction (down, up, right):
 // idle 0-1, walk 2-5, windup 6, attack 7-8, hurt 9. The last row holds die 0-2.
@@ -10,102 +11,121 @@ export const POSES = [
   { bob: 1, hurt: true }
 ];
 
-/** Wolves and boars share a body plan; `look` holds what differs. */
-function drawBeast(cell, side, pose, look) {
-  const { bob = 0, step = 0, stretch = 0, crouch = false, bite = false, hurt = false } = pose;
-  const { dark, main, light, eye, bulk, tusks } = look;
-  const top = 10 - bulk + bob;
-  const leg = (x, forward) => cell.rect(x + forward, 18, 2, crouch ? 4 : 5, dark);
+const HIDE = ['bark_dark', 'bark', 'bark', 'wood'];
+const FACE = ['bark_dark', 'bark', 'wood'];
+const SNOUT = ['bark', 'wood', 'wood_light'];
 
-  if (side === 'right') {
-    leg(8, -step * 2); leg(11, step * 2); leg(19, -step * 2); leg(22, step * 2);
-    cell.rect(6, top, 18, 9 + bulk - (crouch ? 1 : 0), main);
-    cell.rect(7, top, 16, 2, light);
-    cell.rect(6, 17, 18, 2, dark);
-    if (tusks) cell.rect(4, top + 2, 2, 3, dark);
-    else {
-      cell.rect(2, top + (hurt ? 5 : 1), 5, 2, main);
-      cell.rect(1, top + (hurt ? 6 : 0), 2, 2, light);
-    }
-    const x = 21 + stretch;
-    const y = top - (tusks ? 0 : 3) + (crouch ? 2 : 0);
-    cell.rect(x, y, 7, 7, main);
-    cell.rect(x, y, 6, 1, light);
-    cell.rect(x + 6, y + 3, tusks ? 2 : 4, 3, tusks ? dark : light);
-    cell.rect(x + 1, y - 2, 2, 2, dark);
-    cell.set(x + 4, y + 2, eye);
-    if (bite) cell.rect(x + 5, y + 6, 4, 1, 'white');
-    if (tusks) cell.rect(x + 6, y + 2, 1, 2, 'bone');
-    return;
-  }
-
-  const down = side === 'down';
-  leg(10, 0); leg(20, 0);
-  cell.rect(10 - bulk, top, 12 + bulk * 2, 10 + bulk, main);
-  cell.rect(10 - bulk, top, 12 + bulk * 2, 2, light);
-  if (!down) {
-    cell.rect(15, top + 2 + step, 2, tusks ? 3 : 8, tusks ? dark : light);
-    cell.rect(12, top - 2, 2, 2, dark);
-    cell.rect(18, top - 2, 2, 2, dark);
-    return;
-  }
-  const y = top + 1 + Math.floor(stretch / 2) + (crouch ? 2 : 0);
-  cell.rect(11, y, 10, 8, main);
-  cell.rect(11, y, 10, 1, light);
-  cell.rect(11, y - 2, 2, 2, dark);
-  cell.rect(19, y - 2, 2, 2, dark);
-  cell.set(13, y + 3, eye);
-  cell.set(18, y + 3, eye);
-  cell.rect(14, y + 5, 4, 3, tusks ? dark : light);
-  cell.rect(15, y + 5, 2, 1, 'ink');
-  if (bite) cell.rect(14, y + 8, 4, 1, 'white');
-  if (tusks) {
-    cell.rect(13, y + 5, 1, 2, 'bone');
-    cell.rect(18, y + 5, 1, 2, 'bone');
-  }
+function boarLeg(cell, x, lift, name) {
+  part(cell, (g) => {
+    g.rect(x, 16, 3, 6 - lift, name);
+    g.rect(x, 21 - lift, 3, 1, 'stone_dark');
+  });
 }
 
-function beastSheet(look) {
+function drawBoarPose(cell, side, { bob = 0, step = 0, stretch = 0, crouch = false, bite = false, hurt = false }) {
+  const y = 12 + bob;
+  const eye = hurt ? 'bark_dark' : 'crimson';
+  if (side === 'right') {
+    boarLeg(cell, 7 - step * 2, 0, 'bark_dark');
+    boarLeg(cell, 19 + step * 2, 0, 'bark_dark');
+    part(cell, (g) => line(g, [5, y - 1], [2, y - 3], 0.8, FACE));
+    boarLeg(cell, 10 + step * 2, 0, 'bark');
+    boarLeg(cell, 16 - step * 2, 0, 'bark');
+    part(cell, (g) => {
+      ball(g, 13, y, 9.5, 6.3, HIDE);
+      // Bristles along the back
+      for (let x = 7; x < 21; x += 2) g.rect(x, y - 7 + Math.round(Math.abs(x - 14) / 4), 1, 4, x % 4 === 1 ? 'ink' : 'bark_dark');
+    });
+    const [hx, hy] = [22 + (stretch ? 2 : 0) - (hurt ? 1 : 0), y + (crouch ? 3 : 1)];
+    part(cell, (g) => {
+      ball(g, hx, hy, 5, 4.8, FACE);
+      box(g, hx + 3, hy - 1, 4, 5, SNOUT);
+      g.rect(hx + 5, hy + 1, 1, 1, 'ink');
+      line(g, [hx - 1.5, hy - 3], [hx - 3.5, hy - 6], 1.4, FACE, 0.6);
+      g.rect(hx + 1, hy - 2, 1, 1, eye);
+      if (bite) g.rect(hx + 2, hy + 3, 4, 1, 'blood_dark');
+    });
+    dots(cell, 'white', [[hx + 3, hy + 3], [hx + 4, hy + 2], [hx + 4, hy + 1], ...(bite ? [[hx + 5, hy]] : [])]);
+    return;
+  }
+  boarLeg(cell, 10, Math.max(0, step), 'bark');
+  boarLeg(cell, 19, Math.max(0, -step), 'bark_dark');
+  const ears = (at) => part(cell, (g) => {
+    line(g, [12, at], [10, at - 3], 1.5, FACE, 0.7);
+    line(g, [20, at], [22, at - 3], 1.5, FACE, 0.7);
+  });
+  if (side === 'up') {
+    ears(y - 5);
+    part(cell, (g) => {
+      ball(g, 16, y, 8.6, 7.6, HIDE);
+      for (let i = 0; i < 5; i++) g.rect(15 + (i % 2), y - 7 + i * 2, 2, 2, i % 2 ? 'ink' : 'bark_dark');
+      line(g, [16, y + 3], [17 + step, y + 6], 0.8, ['ink', 'bark_dark', 'wood']);
+    });
+    return;
+  }
+  part(cell, (g) => {
+    ball(g, 16, y - 1, 8.6, 7.6, HIDE);
+    for (let x = 11; x < 22; x += 2) g.rect(x, y - 9 + Math.round(Math.abs(x - 16) / 3), 1, 3, 'bark_dark');
+  });
+  const hy = y + 1 + (crouch ? 3 : 0) + (stretch ? 2 : 0);
+  ears(hy - 3);
+  part(cell, (g) => {
+    ball(g, 16, hy, 6, 5.4, FACE);
+    box(g, 13, hy + 1, 6, 4, SNOUT, true);
+    dots(g, 'ink', [[14, hy + 2], [17, hy + 2]]);
+    dots(g, eye, [[12, hy - 1], [19, hy - 1]]);
+    if (bite) g.rect(14, hy + 4, 4, 1, 'blood_dark');
+  });
+  dots(cell, 'white', [[12, hy + 4], [11, hy + 3], [11, hy + 2], [19, hy + 4], [20, hy + 3], [20, hy + 2]]);
+}
+
+export function drawBoar() {
   const sheet = new Canvas(10 * 32, 4 * 24);
   ['down', 'up', 'right'].forEach((side, row) => {
-    POSES.forEach((pose, i) => drawBeast(sheet.cell(i * 32, row * 24, 32, 24), side, pose, look));
+    POSES.forEach((pose, i) => drawBoarPose(sheet.cell(i * 32, row * 24, 32, 24), side, pose));
   });
-  [4, 8].forEach((bob, i) => drawBeast(sheet.cell(i * 32, 72, 32, 23), 'right', { bob, hurt: true }, look));
+  [3, 6].forEach((bob, i) => drawBoarPose(sheet.cell(i * 32, 72, 32, 23), 'right', { bob, hurt: true }));
   const fallen = sheet.cell(64, 72, 32, 24);
-  fallen.rect(5, 18, 21, 5, look.main);
-  fallen.rect(6, 17, 18, 1, look.light);
-  fallen.rect(24, 18, 5, 4, look.main);
-  fallen.rect(5, 22, 23, 1, look.dark);
+  part(fallen, (g) => {
+    ball(g, 13, 18, 10, 4.6, HIDE);
+    for (let x = 6; x < 19; x += 2) g.rect(x, 13 + Math.round(Math.abs(x - 12) / 4), 1, 2, 'bark_dark');
+  });
+  part(fallen, (g) => {
+    ball(g, 23, 19, 4.6, 3.6, FACE);
+    box(g, 26, 18, 3, 4, SNOUT);
+    g.rect(23, 18, 2, 1, 'ink');
+  });
+  for (const x of [8, 16]) part(fallen, (g) => g.rect(x, 21, 5, 2, 'bark_dark'));
   return sheet;
 }
 
-export const drawWolf = () =>
-  beastSheet({ dark: 'slate_dark', main: 'stone_dark', light: 'stone_light', eye: 'gold', bulk: 0, tusks: false });
-
-export const drawBoar = () =>
-  beastSheet({ dark: 'bark_dark', main: 'bark', light: 'wood', eye: 'crimson', bulk: 2, tusks: true });
-
 export function drawSlime() {
   const sheet = new Canvas(10 * 16, 2 * 16);
+  const JELLY = ['grass_light', 'moss', 'moss', 'moss_light'];
   // Width and height of the body in each frame, and how far it is off the ground.
   const shapes = [
-    [12, 9, 0], [13, 8, 0], [13, 7, 0], [10, 11, 1], [10, 11, 3], [12, 8, 0], [16, 5, 0], [10, 12, 2], [11, 11, 1], [14, 7, 0]
+    [12, 9, 0], [13, 8, 0], [13, 7, 0], [10, 11, 1], [10, 11, 3], [12, 8, 0], [14, 5, 0], [10, 12, 2], [11, 11, 1], [14, 7, 0]
   ];
-  const draw = (cell, [width, height, lift], eyes) => {
-    const x = 8 - Math.ceil(width / 2);
-    const y = 16 - height - lift;
-    cell.rect(x + 1, y, width - 2, height, 'moss');
-    cell.rect(x, y + 2, width, height - 3, 'moss');
-    cell.rect(x + 2, y + 1, Math.max(2, width - 7), 2, 'moss_light');
-    cell.rect(x + 1, y + height - 2, width - 2, 2, 'grass');
-    if (!eyes) return;
-    const eyeY = y + Math.floor(height / 2);
-    cell.rect(6, eyeY, 1, 2, 'black');
-    cell.rect(10, eyeY, 1, 2, 'black');
+  const draw = (cell, [width, height, lift], look) => {
+    const [bottom, radius] = [15 - lift, height * 0.62];
+    part(cell, (g) => {
+      ball(g, 8, bottom - height + radius, width / 2, radius, JELLY);
+      // A flat foot, a little wider than the dome
+      ball(g, 8, bottom - 2, width / 2, 2.2, ['grass', 'grass_light', 'moss']);
+      g.rect(0, bottom, 16, 3, null);
+      if (height > 6) g.rect(8 - Math.floor(width / 4), bottom - height + 2, 2, 1, 'bone');
+      if (look === 'none') return;
+      const y = bottom - Math.ceil(height / 2);
+      for (const x of [5, 10]) g.rect(x, look === 'hurt' ? y + 1 : y, 1, look === 'hurt' || height < 6 ? 1 : 2, 'ink');
+      if (look === 'open') g.rect(7, y + 2, 2, 2, 'forest_black');
+      else if (height > 6) g.rect(7, y + 2, 2, 1, 'forest_dark');
+    });
   };
-  shapes.forEach((shape, i) => draw(sheet.cell(i * 16, 0, 16, 16), shape, true));
-  [[14, 5, 0], [16, 3, 0]].forEach((shape, i) => draw(sheet.cell(i * 16, 16, 16, 16), shape, false));
-  const splat = sheet.cell(32, 16, 16, 16);
-  for (const [x, y, w] of [[1, 14, 4], [6, 15, 6], [12, 13, 3]]) splat.rect(x, y, w, 1, 'moss');
+  shapes.forEach((shape, i) => draw(sheet.cell(i * 16, 0, 16, 16), shape, i === 7 || i === 8 ? 'open' : i === 9 ? 'hurt' : 'calm'));
+  [[13, 5, 0], [14, 3, 0]].forEach((shape, i) => draw(sheet.cell(i * 16, 16, 16, 16), shape, 'none'));
+  part(sheet.cell(32, 16, 16, 16), (g) => {
+    for (const [x, y, w] of [[2, 13, 4], [6, 14, 5], [11, 12, 3]]) g.rect(x, y, w, 1, 'moss');
+    dots(g, 'moss_light', [[3, 13], [12, 12]]);
+  });
   return sheet;
 }

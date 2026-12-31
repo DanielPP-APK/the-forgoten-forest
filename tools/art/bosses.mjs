@@ -1,139 +1,226 @@
 import { Canvas } from './canvas.mjs';
 import { POSES } from './enemies.mjs';
+import { ball, box, chain, dots, line, part, rects } from './shape.mjs';
 
 const SIZE = 64;
-const rects = (cell, list) => list.forEach(([x, y, width, height, name]) => cell.rect(x, y, width, height, name));
+const BARK = ['bark_dark', 'bark', 'wood', 'wood_light'];
+const LEAVES = ['forest_dark', 'forest', 'grass_dark', 'grass_light'];
+const BONE = ['sand', 'bone', 'white'];
 
-/** A filled ellipse with a lit top left and a dark rim. */
-function lump(cell, cx, cy, rx, ry, [dark, main, light]) {
-  for (let y = Math.floor(cy - ry); y <= cy + ry; y++) {
-    for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
-      const dx = (x + 0.5 - cx) / rx;
-      const dy = (y + 0.5 - cy) / ry;
-      const far = Math.hypot(dx, dy);
-      if (far > 1) continue;
-      cell.set(x, y, far > 0.86 || dx * 0.5 + dy > 0.6 ? dark : dx + dy * 1.4 < -0.55 ? light : main);
+/** A leafy lump with lighter sprigs on it. */
+function shrub(cell, cx, cy, rx, ry) {
+  part(cell, (g) => {
+    ball(g, cx, cy, rx, ry, LEAVES);
+    for (let i = 0; i < 26; i++) {
+      const [x, y] = [Math.round(cx + Math.cos(i * 2.4) * rx * Math.sqrt(i / 28)), Math.round(cy + Math.sin(i * 2.4) * ry * Math.sqrt(i / 28))];
+      const lit = x - cx + (y - cy) < 0;
+      dots(g, lit ? 'moss' : 'grass', [[x, y], [x + 1, y - 1]]);
+      g.set(x + 1, y, lit ? 'grass_light' : 'forest_dark');
     }
-  }
-}
-
-/** A thick crooked line through points. */
-function limb(cell, points, width, name, edge) {
-  for (let i = 1; i < points.length; i++) {
-    const [ax, ay] = points[i - 1];
-    const [bx, by] = points[i];
-    const steps = Math.max(Math.abs(bx - ax), Math.abs(by - ay), 1);
-    for (let s = 0; s <= steps; s++) {
-      const x = Math.round(ax + ((bx - ax) * s) / steps);
-      const y = Math.round(ay + ((by - ay) * s) / steps);
-      cell.rect(x, y, width, width, name);
-      cell.set(x, y, edge);
-    }
-  }
+  }, 'forest_black');
 }
 
 /** A gardener grown into her own hedge: a skirt of roots, a bark body and a crown of thorns. */
-function drawMatronBody(cell, { bob = 0, step = 0, crouch = false, bite = false, hurt = false }) {
+function drawMatronPose(cell, { bob = 0, step = 0, crouch = false, bite = false, hurt = false }) {
   const y = Math.min(bob, 3) * (crouch ? 2 : 1) + (hurt ? 4 : 0);
-  const sway = step * 2;
-  for (const [i, x] of [12, 20, 29, 38, 47].entries()) {
-    const reach = (i - 2) * 4 + (i % 2 ? sway : -sway);
-    limb(cell, [[x + 2, 44], [x + reach / 2, 54], [x + reach, 61]], 4, 'bark', 'wood');
+  for (const [i, x] of [13, 22, 32, 42, 51].entries()) {
+    const reach = (i - 2) * 4 + (i % 2 ? step : -step) * 2;
+    part(cell, (g) => chain(g, [[x, 46], [x + reach / 2, 54], [x + reach, 60]], 3.2, BARK, 1.2));
   }
-  lump(cell, 32, 46 + y / 2, 18, 12, ['forest_black', 'forest', 'grass']);
-  for (const [x, at] of [[20, 43], [28, 50], [40, 46], [45, 51], [24, 53], [36, 41]]) rects(cell, [[x, at + y / 2, 3, 2, 'moss'], [x + 1, at + y / 2, 1, 1, 'moss_light']]);
-  rects(cell, [[26, 24 + y, 13, 20, 'bark'], [27, 24 + y, 3, 19, 'wood'], [36, 26 + y, 2, 17, 'bark_dark'], [31, 30 + y, 2, 9, 'bark_dark']]);
+  shrub(cell, 32, 46 + Math.floor(y / 2), 19, 11);
+  for (const [x, at] of [[20, 44], [44, 47], [30, 53]]) part(cell, (g) => {
+    ball(g, x, at + Math.floor(y / 2), 2.2, 2.2, ['blood', 'crimson', 'crimson']);
+    g.rect(x - 1, at + Math.floor(y / 2) - 1, 1, 1, 'white');
+  });
+  part(cell, (g) => {
+    line(g, [32, 27 + y], [32, 42], 6.5, BARK, 5.4);
+    rects(g, [[29, 29 + y, 1, 12, 'bark_dark'], [34, 32 + y, 1, 11, 'bark_dark'], [32, 27 + y, 1, 6, 'bark'], [36, 30 + y, 1, 6, 'bark_dark']]);
+  });
   // Arms: hanging, raised before an attack, thrown forward during it
-  const left = crouch ? [[26, 27 + y], [15, 20], [11, 6]] : bite ? [[26, 27 + y], [12, 30], [3, 40]] : [[26, 27 + y], [17, 35 + y], [13, 45 + y]];
-  const right = crouch ? [[37, 27 + y], [47, 20], [51, 6]] : bite ? [[37, 27 + y], [50, 30], [58, 40]] : [[37, 27 + y], [45, 35 + y], [49, 45 + y]];
-  for (const arm of [left, right]) {
-    limb(cell, arm, 4, 'bark', 'wood_light');
-    const [hx, hy] = arm.at(-1);
-    rects(cell, [[hx - 2, hy + 2, 2, 5, 'wood'], [hx + 1, hy + 3, 2, 5, 'wood'], [hx + 4, hy + 2, 2, 5, 'wood'], [hx - 1, hy, 6, 2, 'moss']]);
+  const hanging = [[25, 28 + y], [17, 36 + y], [14, 46 + y]];
+  const left = crouch ? [[25, 28 + y], [14, 21], [11, 9]] : bite ? [[25, 28 + y], [13, 31], [6, 42]] : hanging;
+  for (const mirror of [false, true]) {
+    const points = left.map(([px, py]) => [mirror ? 64 - px : px, py]);
+    const [hx, hy] = points.at(-1);
+    const down = crouch ? -1 : 1;
+    for (const dx of [-3, 0, 3]) part(cell, (g) => line(g, [hx + dx * 0.6, hy], [hx + dx * 1.3, hy + down * 7], 1.4, BARK, 0.5));
+    part(cell, (g) => chain(g, points, 3, BARK, 2.2));
+    part(cell, (g) => ball(g, hx, hy, 3, 2, LEAVES), 'forest_black');
   }
-  // Face, with hair of leaves
-  lump(cell, 32, 17 + y, 9, 9, ['forest_dark', 'grass', 'moss']);
-  rects(cell, [[27, 13 + y, 11, 11, 'sand'], [28, 12 + y, 9, 1, 'sand'], [28, 23 + y, 9, 2, 'wood_light'], [27, 13 + y, 2, 9, 'bone']]);
-  const eyes = hurt ? 'bark_dark' : bite || crouch ? 'crimson' : 'moss_light';
-  rects(cell, [[29, 17 + y, 3, 2, 'ink'], [34, 17 + y, 3, 2, 'ink'], [30, 17 + y, 1, 1, eyes], [35, 17 + y, 1, 1, eyes], [31, 21 + y, 4, bite || crouch ? 2 : 1, 'blood_dark']]);
+  // Hair of leaves, then the face
+  shrub(cell, 32, 17 + y, 11, 10);
+  part(cell, (g) => {
+    ball(g, 32, 18 + y, 6.4, 7.4, ['wood_light', 'sand', 'bone', 'bone']);
+    const eyes = hurt ? 'bark_dark' : bite || crouch ? 'crimson' : 'moss_light';
+    rects(g, [[28, 16 + y, 3, 3, 'ink'], [33, 16 + y, 3, 3, 'ink'], [29, 17 + y, 1, 1, eyes], [34, 17 + y, 1, 1, eyes], [28, 15 + y, 3, 1, 'wood'], [33, 15 + y, 3, 1, 'wood']]);
+    rects(g, bite || crouch ? [[30, 21 + y, 4, 3, 'blood_dark'], [30, 21 + y, 1, 1, 'white'], [33, 21 + y, 1, 1, 'white']] : [[30, 22 + y, 4, 1, 'blood_dark']]);
+    dots(g, 'wood_light', [[27, 20 + y], [28, 21 + y], [36, 20 + y], [36, 21 + y], [32, 19 + y], [32, 20 + y]]);
+  }, 'bark_dark');
   // Crown
-  for (const [x, height] of [[22, 6], [26, 10], [31, 13], [36, 10], [40, 6]]) rects(cell, [[x, 11 + y - height + (x === 31 ? 1 : 0), 2, height, 'bark'], [x, 11 + y - height, 1, 2, 'bone']]);
-  rects(cell, [[24, 9 + y, 3, 3, 'crimson'], [37, 9 + y, 3, 3, 'crimson'], [25, 9 + y, 1, 1, 'white'], [38, 9 + y, 1, 1, 'white']]);
+  for (const [from, to] of [[22, 18], [27, 25], [32, 32], [37, 39], [42, 46]]) {
+    const height = 11 - Math.abs(from - 32) * 0.5;
+    part(cell, (g) => line(g, [from, 11 + y], [to, 11 + y - height], 1.8, BARK, 0.6));
+  }
+  part(cell, (g) => chain(g, [[21, 13 + y], [27, 10 + y], [32, 9.5 + y], [37, 10 + y], [43, 13 + y]], 1.5, BARK));
+  for (const x of [25, 39]) part(cell, (g) => {
+    ball(g, x, 10 + y, 2.6, 2.4, ['blood', 'crimson', 'crimson']);
+    rects(g, [[x - 1, 9 + y, 1, 1, 'white'], [x, 10 + y, 1, 1, 'blood_dark']]);
+  });
+}
+
+const PLATE = ['ink', 'slate_dark', 'slate', 'stone_dark', 'stone'];
+const STEEL = ['slate', 'stone_dark', 'stone', 'stone_light'];
+
+/** A block of iron with a glowing face, on a long handle. */
+function hammer(cell, x, y, sideways) {
+  const [from, to] = sideways ? [[x - 16, y + 8], [x, y + 8]] : [[x + 8, y + 10], [x + 8, y + 36]];
+  part(cell, (g) => line(g, from, to, 1.6, BARK));
+  part(cell, (g) => {
+    const [w, h] = sideways ? [10, 16] : [17, 11];
+    box(g, x, y, w, h, ['slate', 'stone_dark', 'fog']);
+    if (sideways) rects(g, [[x + 2, y + 2, 1, 12, 'stone'], [x + 7, y, 3, 16, 'ember'], [x + 8, y + 2, 2, 12, 'flame'], [x + 9, y + 5, 1, 6, 'gold']]);
+    else rects(g, [[x + 2, y + 2, 13, 1, 'stone'], [x, y + 8, 17, 3, 'ember'], [x + 2, y + 9, 13, 2, 'flame'], [x + 5, y + 10, 7, 1, 'gold']]);
+  });
 }
 
 /** Empty armor around a fire that never goes out, and a hammer as big as a door. */
-function drawSmithBody(cell, { bob = 0, step = 0, crouch = false, bite = false, hurt = false }) {
+function drawSmithPose(cell, { bob = 0, step = 0, crouch = false, bite = false, hurt = false }) {
   const y = Math.min(bob, 3) + (hurt ? 4 : 0);
-  rects(cell, [
-    [21 - step * 2, 46, 8, 13, 'slate_dark'], [35 + step * 2, 46, 8, 13, 'slate_dark'], [22 - step * 2, 46, 2, 12, 'stone_dark'], [36 + step * 2, 46, 2, 12, 'stone_dark'],
-    [18 - step * 2, 58, 12, 4, 'ink'], [34 + step * 2, 58, 12, 4, 'ink']
-  ]);
-  lump(cell, 32, 34 + y, 17, 15, ['ink', 'slate_dark', 'stone_dark']);
-  // The fire inside
-  const core = hurt ? ['rust', 'rust', 'ember'] : ['ember', 'flame', 'gold'];
-  rects(cell, [[25, 30 + y, 14, 11, 'ink'], [26, 31 + y, 12, 9, core[0]], [28, 32 + y, 8, 7, core[1]], [30, 34 + y, 4, 4, core[2]], [29, 30 + y, 1, 11, 'ink'], [34, 30 + y, 1, 11, 'ink']]);
-  rects(cell, [[17, 45 + y, 30, 3, 'bark'], [30, 44 + y, 5, 5, 'gold']]);
-  // Shoulders and helmet
-  lump(cell, 16, 25 + y, 7, 6, ['ink', 'stone_dark', 'stone_light']);
-  lump(cell, 48, 25 + y, 7, 6, ['ink', 'stone_dark', 'stone_light']);
-  rects(cell, [[25, 8 + y, 14, 15, 'stone_dark'], [26, 7 + y, 12, 2, 'stone'], [25, 8 + y, 2, 13, 'stone'], [25, 14 + y, 14, 4, 'ink'], [31, 14 + y, 2, 9, 'ink'], [24, 22 + y, 16, 2, 'slate']]);
-  rects(cell, [[28, 15 + y, 3, 2, hurt ? 'rust' : 'flame'], [34, 15 + y, 3, 2, hurt ? 'rust' : 'flame'], [21, 6 + y, 3, 7, 'bone'], [40, 6 + y, 3, 7, 'bone'], [22, 4 + y, 2, 3, 'fog'], [40, 4 + y, 2, 3, 'fog']]);
-  limb(cell, [[15, 29 + y], [11, 38 + y], [15, 44 + y]], 5, 'slate_dark', 'stone');
+  for (const [x, move] of [[25, -step * 2], [39, step * 2]]) {
+    part(cell, (g) => {
+      box(g, x - 4 + move, 45, 9, 13, ['ink', 'slate_dark', 'stone_dark']);
+      rects(g, [[x - 2 + move, 49, 5, 3, 'slate'], [x - 2 + move, 49, 5, 1, 'stone']]);
+    });
+    part(cell, (g) => box(g, x - 6 + move, 57, 13, 5, ['ink', 'slate_dark', 'slate'], true));
+  }
+  const arm = (points) => {
+    part(cell, (g) => chain(g, points, 3.6, PLATE, 3));
+    part(cell, (g) => ball(g, ...points.at(-1), 3.8, 3.8, STEEL));
+  };
+  arm([[16, 28 + y], [11, 37 + y], [14, 45 + y]]);
+  part(cell, (g) => {
+    ball(g, 32, 34 + y, 17, 14.5, PLATE);
+    for (const [x, at] of [[19, 31], [21, 40], [44, 31], [42, 41], [32, 23]]) g.rect(x, at + y, 2, 1, 'fog');
+  });
+  // The fire inside, behind bars
+  part(cell, (g) => {
+    ball(g, 32, 35 + y, 8, 7, ['black']);
+    const core = hurt ? ['rust', 'rust', 'ember'] : ['ember', 'flame', 'gold'];
+    ball(g, 32, 36.5 + y, 6.6, 5.4, [core[0]]);
+    ball(g, 32, 37.5 + y, 4.8, 4, [core[1]]);
+    ball(g, 32, 38.5 + y, 2.8, 2.6, [core[2]]);
+    for (const x of [28, 32, 36]) g.rect(x - 1, 28 + y, 1, 15, 'ink');
+  }, 'stone_dark');
+  part(cell, (g) => rects(g, [[18, 45 + y, 28, 3, 'bark'], [18, 45 + y, 26, 1, 'wood']]));
+  part(cell, (g) => box(g, 29, 43 + y, 7, 6, ['ember', 'flame', 'gold'], true));
+  for (const x of [16, 48]) part(cell, (g) => {
+    ball(g, x, 25 + y, 7.6, 6.4, STEEL);
+    dots(g, 'fog', [[x - 3, 23 + y], [x + 3, 26 + y], [x, 28 + y]]);
+  });
+  // Horns and helmet
+  for (const side of [-1, 1]) part(cell, (g) => chain(g, [[32 + side * 7, 13 + y], [32 + side * 12, 10 + y], [32 + side * 12, 4 + y]], 2.2, BONE, 0.6));
+  part(cell, (g) => {
+    box(g, 25, 8 + y, 14, 15, ['slate', 'stone_dark', 'stone_light'], true);
+    rects(g, [[27, 6 + y, 10, 2, 'stone'], [31, 5 + y, 2, 9, 'stone_light'], [25, 13 + y, 14, 5, 'black'], [31, 13 + y, 2, 8, 'stone'], [28, 20 + y, 1, 2, 'black'], [30, 20 + y, 1, 2, 'black'], [34, 20 + y, 1, 2, 'black'], [36, 20 + y, 1, 2, 'black']]);
+    const eye = hurt ? 'rust' : 'flame';
+    rects(g, [[27, 15 + y, 3, 2, eye], [34, 15 + y, 3, 2, eye], [28, 15 + y, 1, 1, hurt ? 'rust' : 'gold'], [35, 15 + y, 1, 1, hurt ? 'rust' : 'gold']]);
+  });
   // Hammer: carried, lifted, then on the floor
-  const hammer = (x, top, sideways) => rects(cell, sideways
-    ? [[x - 14, top + 5, 14, 3, 'wood'], [x, top, 10, 14, 'stone_dark'], [x, top, 10, 2, 'fog'], [x + 8, top, 3, 14, 'ember'], [x + 9, top + 3, 2, 8, 'gold']]
-    : [[x + 6, top + 9, 3, 24, 'wood'], [x, top, 15, 10, 'stone_dark'], [x, top, 15, 2, 'fog'], [x, top + 7, 15, 3, 'ember'], [x + 3, top + 8, 9, 2, 'gold']]);
   if (crouch) {
-    limb(cell, [[47, 29], [50, 20], [49, 14]], 5, 'slate_dark', 'stone');
-    hammer(43, 1, false);
+    hammer(cell, 41, 1, false);
+    arm([[47, 28], [51, 21], [49, 14]]);
   } else if (bite) {
-    limb(cell, [[47, 29 + y], [50, 40], [46, 48]], 5, 'slate_dark', 'stone');
-    hammer(52, 47, true);
+    hammer(cell, 53, 45, true);
+    arm([[47, 28 + y], [50, 39], [45, 50]]);
   } else {
-    limb(cell, [[47, 29 + y], [52, 36 + y], [51, 40 + y]], 5, 'slate_dark', 'stone');
-    hammer(46, 18 + y, false);
+    hammer(cell, 45, 18 + y, false);
+    arm([[47, 28 + y], [52, 35 + y], [53, 40 + y]]);
   }
 }
+
+const CLOAK = ['forest_black', 'forest_dark', 'forest', 'grass_dark'];
 
 /** Your own green hood, far too large, over a face with nothing on it. Paper names hang from the cloak. */
-function drawUnrememberedBody(cell, { bob = 0, step = 0, crouch = false, bite = false, hurt = false }) {
+function drawUnrememberedPose(cell, { bob = 0, step = 0, crouch = false, bite = false, hurt = false }) {
   const y = Math.min(bob, 3) + (hurt ? 5 : 0) + (crouch ? 3 : 0);
   // It floats: the cloak ends in rags
-  for (const [i, x] of [16, 22, 28, 34, 40, 45].entries()) rects(cell, [[x + (i % 2 ? step : -step), 48 + y, 5, 8 + ((i * 5) % 7) - y, i % 2 ? 'forest_black' : 'forest_dark']]);
-  lump(cell, 32, 38 + y, 17, 16, ['forest_black', 'forest_dark', 'forest']);
-  rects(cell, [[24, 24 + y, 16, 26, 'forest_dark'], [30, 26 + y, 4, 26, 'ink'], [24, 26 + y, 1, 22, 'forest']]);
-  for (const [x, at, turn] of [[18, 34, 0], [23, 42, 1], [38, 36, 1], [42, 43, 0], [20, 47, 1], [36, 47, 0]]) rects(cell, [[x + step * (turn ? 1 : -1), at + y, 4, 5, 'bone'], [x + 1 + step * (turn ? 1 : -1), at + 1 + y, 2, 1, 'bark'], [x + 1 + step * (turn ? 1 : -1), at + 3 + y, 2, 1, 'bark']]);
-  // Long arms
-  const left = crouch ? [[20, 28 + y], [11, 22], [8, 10]] : bite ? [[20, 28 + y], [9, 33], [2, 38]] : [[20, 28 + y], [14, 38 + y], [13, 49 + y]];
-  const right = crouch ? [[41, 28 + y], [50, 22], [54, 10]] : bite ? [[41, 28 + y], [52, 33], [59, 38]] : [[41, 28 + y], [47, 38 + y], [48, 49 + y]];
-  for (const arm of [left, right]) {
-    limb(cell, arm, 3, 'forest_dark', 'forest');
-    const [hx, hy] = arm.at(-1);
-    rects(cell, [[hx - 1, hy, 5, 3, 'fog'], [hx - 1, hy + 3, 1, 4, 'fog'], [hx + 1, hy + 3, 1, 5, 'fog'], [hx + 3, hy + 3, 1, 4, 'fog']]);
+  for (const [i, x] of [17, 23, 29, 35, 41, 47].entries()) {
+    part(cell, (g) => line(g, [x, 46 + y], [x + (i % 2 ? step : -step) * 1.5, 56 + ((i * 5) % 7)], 3.4, i % 2 ? CLOAK.slice(0, 2) : CLOAK.slice(0, 3), 0.8), 'black');
+  }
+  part(cell, (g) => {
+    line(g, [32, 28 + y], [32, 42 + y], 11, CLOAK, 16.5);
+    g.rect(0, 53 + y, 64, 20, null);
+    for (const [x, top] of [[22, 34], [27, 30], [38, 31], [43, 36]]) rects(g, [[x, top + y, 1, 53 - top, 'forest_black'], [x - 1, top + y + 2, 1, 14, 'grass_dark']]);
+    for (let j = 0; j < 26; j++) g.rect(32 - Math.floor(j / 7), 27 + y + j, 1 + Math.floor(j / 3.5), 1, 'black');
+  }, 'black');
+  for (const [i, [x, at]] of [[17, 36], [24, 43], [38, 38], [43, 45], [20, 48], [36, 48]].entries()) part(cell, (g) => {
+    const sway = x + (i % 2 ? step : -step);
+    rects(g, [[sway, at + y, 4, 7, 'bone'], [sway, at + y, 3, 1, 'white'], [sway + 3, at + y, 1, 7, 'sand']]);
+    for (const row of [2, 4]) rects(g, [[sway + (row === 4 ? 1 : 0), at + row + y, 2, 1, 'bark']]);
+  }, 'forest_black');
+  // Long arms with hands of bone
+  const left = crouch ? [[21, 28 + y], [11, 23], [9, 12]] : bite ? [[21, 28 + y], [10, 33], [5, 40]] : [[21, 28 + y], [14, 38 + y], [13, 48 + y]];
+  for (const mirror of [false, true]) {
+    const points = left.map(([px, py]) => [mirror ? 64 - px : px, py]);
+    const [hx, hy] = points.at(-1);
+    const down = crouch ? -1 : 1;
+    for (const dx of [-3, -1, 1, 3]) part(cell, (g) => line(g, [hx + dx * 0.7, hy], [hx + dx * 1.2, hy + down * (Math.abs(dx) === 1 ? 8 : 6.5)], 0.9, ['stone_light', 'fog', 'white'], 0.5));
+    part(cell, (g) => chain(g, points, 3.8, CLOAK, 3), 'black');
   }
   // Hood and the empty face
-  lump(cell, 32, 16 + y, 12, 13, ['forest_black', 'forest', 'grass_dark']);
-  rects(cell, [[30, 1 + y, 4, 4, 'forest'], [25, 11 + y, 14, 14, 'ink'], [27, 10 + y, 10, 1, 'ink'], [27, 12 + y, 10, 11, 'bone'], [28, 23 + y, 8, 1, 'sand'], [27, 12 + y, 2, 10, 'white']]);
-  if (hurt) rects(cell, [[32, 12 + y, 1, 5, 'ink'], [31, 16 + y, 1, 4, 'ink'], [33, 15 + y, 3, 1, 'ink'], [30, 19 + y, 1, 4, 'ink']]);
-  else if (bite || crouch) rects(cell, [[29, 15 + y, 2, 3, 'violet'], [34, 15 + y, 2, 3, 'violet'], [30, 20 + y, 5, 2, 'violet']]);
+  part(cell, (g) => {
+    ball(g, 32, 17 + y, 13, 13, CLOAK);
+    line(g, [32, 8 + y], [34, 2 + y], 4, CLOAK, 1);
+    for (const [x, at] of [[22, 13], [24, 9], [41, 12]]) line(g, [x, at + y], [x + 1, at + y + 8], 0.6, ['forest_black']);
+  }, 'black');
+  part(cell, (g) => ball(g, 32, 18.5 + y, 8, 8.6, ['black']), 'forest_black');
+  part(cell, (g) => {
+    ball(g, 32, 18.5 + y, 6, 6.8, ['sand', 'bone', 'white', 'white']);
+    if (hurt) for (const [from, to] of [[[32, 12], [31, 17]], [[31, 17], [34, 20]], [[31, 17], [28, 22]], [[34, 20], [33, 25]]]) line(g, [from[0], from[1] + y], [to[0], to[1] + y], 0.6, ['ink']);
+    else if (bite || crouch) rects(g, [[28, 16 + y, 3, 3, 'violet'], [33, 16 + y, 3, 3, 'violet'], [29, 17 + y, 1, 1, 'orchid'], [34, 17 + y, 1, 1, 'orchid'], [30, 21 + y, 4, 3, 'plum']]);
+    else dots(g, 'sand', [[29, 17 + y], [30, 17 + y], [34, 17 + y], [35, 17 + y]]);
+  }, 'black');
 }
 
-function drawBoss(body, remains) {
+function drawBoss(pose, remains) {
   const sheet = new Canvas(10 * SIZE, 2 * SIZE);
-  POSES.forEach((pose, i) => body(sheet.cell(i * SIZE, 0, SIZE, SIZE), pose));
+  POSES.forEach((one, i) => pose(sheet.cell(i * SIZE, 0, SIZE, SIZE), one));
   // Sinking into the ground, then what is left
-  [10, 26].forEach((down, i) => body(sheet.cell(i * SIZE, SIZE + down, SIZE, SIZE - down), { hurt: true }));
-  rects(sheet.cell(2 * SIZE, SIZE, SIZE, SIZE), remains);
+  [10, 26].forEach((down, i) => pose(sheet.cell(i * SIZE, SIZE + down, SIZE, SIZE - 1 - down), { hurt: true }));
+  remains(sheet.cell(2 * SIZE, SIZE, SIZE, SIZE));
   return sheet;
 }
 
-export const drawMatron = () => drawBoss(drawMatronBody, [
-  [14, 56, 36, 5, 'bark'], [18, 53, 9, 4, 'wood'], [36, 54, 10, 3, 'wood'], [28, 51, 8, 7, 'sand'], [30, 53, 2, 1, 'ink'], [33, 53, 2, 1, 'ink'], [22, 51, 3, 3, 'crimson'], [42, 52, 3, 3, 'crimson'], [12, 59, 40, 2, 'forest']
-]);
-export const drawSmith = () => drawBoss(drawSmithBody, [
-  [14, 55, 34, 6, 'slate_dark'], [18, 52, 11, 6, 'stone_dark'], [31, 50, 12, 9, 'stone_dark'], [32, 54, 10, 2, 'ink'], [44, 53, 11, 8, 'stone_dark'], [44, 53, 11, 2, 'fog'], [20, 58, 3, 2, 'ember'], [38, 59, 4, 1, 'ember']
-]);
-export const drawUnremembered = () => drawBoss(drawUnrememberedBody, [
-  [12, 57, 40, 5, 'forest_dark'], [16, 54, 30, 4, 'forest'], [18, 55, 12, 1, 'grass_dark'], [27, 50, 11, 9, 'bone'], [27, 50, 2, 8, 'white'], [32, 50, 1, 4, 'ink'], [33, 53, 2, 1, 'ink'],
-  [10, 59, 4, 3, 'bone'], [20, 60, 4, 2, 'bone'], [43, 58, 4, 4, 'bone'], [50, 60, 4, 2, 'bone'], [44, 59, 2, 1, 'bark']
-]);
+export const drawMatron = () => drawBoss(drawMatronPose, (cell) => {
+  for (const points of [[[10, 60], [20, 55], [30, 58]], [[54, 60], [46, 54], [36, 57]], [[16, 61], [32, 60], [50, 61]]]) part(cell, (g) => chain(g, points, 2.6, BARK, 1.6));
+  shrub(cell, 24, 56, 8, 5);
+  part(cell, (g) => {
+    ball(g, 35, 55, 5, 5.4, ['wood_light', 'sand', 'bone']);
+    rects(g, [[32, 54, 2, 1, 'ink'], [36, 54, 2, 1, 'ink'], [34, 58, 3, 1, 'blood_dark']]);
+  }, 'bark_dark');
+  for (const [x, y] of [[20, 53], [46, 57]]) part(cell, (g) => ball(g, x, y, 2.4, 2.2, ['blood', 'crimson', 'crimson']));
+});
+
+export const drawSmith = () => drawBoss(drawSmithPose, (cell) => {
+  part(cell, (g) => ball(g, 23, 57, 10, 5, PLATE));
+  part(cell, (g) => ball(g, 15, 58, 5, 3.6, STEEL));
+  part(cell, (g) => {
+    box(g, 33, 48, 12, 12, ['slate', 'stone_dark', 'stone_light'], true);
+    rects(g, [[33, 53, 12, 3, 'black'], [38, 53, 2, 6, 'stone']]);
+  });
+  part(cell, (g) => box(g, 47, 51, 11, 10, ['slate', 'stone_dark', 'fog']));
+  dots(cell, 'ember', [[21, 57], [22, 57], [24, 58], [56, 56], [56, 57], [56, 58]]);
+});
+
+export const drawUnremembered = () => drawBoss(drawUnrememberedPose, (cell) => {
+  part(cell, (g) => ball(g, 32, 58, 21, 4.6, CLOAK), 'black');
+  part(cell, (g) => ball(g, 27, 55, 11, 4, CLOAK), 'black');
+  part(cell, (g) => {
+    ball(g, 34, 53, 5.4, 6, ['sand', 'bone', 'white']);
+    chain(g, [[35, 47], [34, 51], [36, 54], [34, 58]], 0.6, ['ink']);
+  }, 'black');
+  for (const [x, y] of [[8, 57], [18, 59], [44, 56], [52, 58]]) part(cell, (g) => {
+    box(g, x, y, 5, 4, BONE);
+    g.rect(x + 1, y + 1, 2, 1, 'bark');
+  }, 'forest_black');
+});

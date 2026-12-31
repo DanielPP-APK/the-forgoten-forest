@@ -8,6 +8,7 @@ export const DEPTH = {
   ground: 0,
   detail: 1,
   solid: 2,
+  edges: 3,
   objects: 5,
   shadow: 9,
   entities: 10,

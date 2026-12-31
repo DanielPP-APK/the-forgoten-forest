@@ -1,60 +1,82 @@
 import { Canvas } from './canvas.mjs';
+import { stamp } from './stamp.mjs';
 
 // Sheet layout, one row per direction (down, up, right), 16x24 frames:
 // idle 0-1, walk 2-5, run 6-9, gather 10-13, hurt 14. Row 4 holds die 0-3.
 // Attack poses are a sheet of their own: player_attack, 4 frames per direction.
 const COLUMNS = 15;
 const ROWS = 4;
+const KEY = {
+  o: 'ink', d: 'forest_dark', f: 'forest', g: 'grass_dark', G: 'grass_light', s: 'skin', S: 'skin_dark', i: 'ink',
+  w: 'wood', W: 'wood_light', y: 'gold', B: 'bark_dark', b: 'bark'
+};
 
-// Leg lift for left and right foot, and body bob, for each step of a stride.
-const STRIDE = [
-  { left: 0, right: 2, bob: 0 },
-  { left: 0, right: 0, bob: 1 },
-  { left: 2, right: 0, bob: 0 },
-  { left: 0, right: 0, bob: 1 }
+const HEAD = {
+  down: [
+    '....oooo....', '..ooGGggoo..', '.oGGggggffo.', '.oGggggggfo.', 'oGggddddgffo', 'oGgdSSSSdffo',
+    'oGgsissisfdo', 'oGgsissisfdo', 'oggSssssSfdo', '.ogfSSSSfdo.', '..offfffdo..'
+  ],
+  up: [
+    '....oooo....', '..ooGGggoo..', '.oGGggggffo.', '.oGggggggfo.', 'oGGgggggfffo', 'oGggggggffdo',
+    'oGgggggfffdo', 'oggggggfffdo', 'ogggggffffdo', '.oggffffddo.', '..offfdddo..'
+  ],
+  right: [
+    '...ooooo....', '..oGGggfoo..', '.oGGgggggfo.', 'oGGgggggggfo', 'oGggggddddfo', 'oGggggdSSSdo',
+    'oggggfdsisso', 'ogggffdsisso', 'ogggffdSssso', '.ogfffdSSSo.', '..offffddo..'
+  ]
+};
+const BODY = {
+  down: [
+    '..oGgyygfo..', '.oGggffggfo.', '.oGgfwwfgdo.', 'oGggfwwfgfdo', 'oGgfwWWwfgdo', 'oGgfByyBfgdo', 'oggfwwwwfgdo', 'ogffwwwwffdo', '.oodfbbfdoo.'
+  ],
+  up: [
+    '..oggggffo..', '.oGggggfffo.', '.oGgggfffdo.', 'oGggggfffddo', 'oGggfggffddo', 'oGgfggfffddo', 'oggfgffdffdo', 'ogffgffdffdo', '.ooffffddoo.'
+  ],
+  right: [
+    '..oggffyfo..', '.oGggffffo..', '.oGgggfwwo..', 'oGgggffwWwo.', 'oGgggffwWwo.', 'oGggfffByBo.', 'ogggfffwwwo.', 'oggffffwwdo.', '.oodffddoo..'
+  ]
+};
+
+// How high each foot is, how far the feet are apart from the side, and the bob of the body, per step of a stride.
+const WALK = [
+  { left: 0, right: 2, apart: 3, bob: 0 }, { left: 0, right: 0, apart: 0, bob: 1 },
+  { left: 2, right: 0, apart: -3, bob: 0 }, { left: 0, right: 0, apart: 0, bob: 1 }
+];
+const RUN = [
+  { left: 0, right: 3, apart: 5, bob: 0, lean: 1 }, { left: 1, right: 1, apart: 1, bob: 1, lean: 1 },
+  { left: 3, right: 0, apart: -5, bob: 0, lean: 1 }, { left: 1, right: 1, apart: -1, bob: 1, lean: 1 }
 ];
 
-function drawBody(cell, side, { left, right, bob, lean = 0 }) {
-  const y = bob;
-  const x = lean;
+function boot(cell, x, lift, name) {
+  const y = 18 - lift;
+  cell.rect(x, y, 4, 5, 'ink');
+  cell.rect(x + 1, y, 2, 4, name);
+  cell.rect(x + 1, y + 3, 2, 1, 'bark_dark');
+}
 
+function hand(cell, x, y) {
+  cell.rect(x - 1, y - 1, 4, 4, 'ink');
+  cell.rect(x, y, 2, 2, 'skin');
+}
+
+function drawBody(cell, side, { left = 0, right = 0, apart = 0, bob = 0, lean = 0, arms = true, hurt = false }) {
+  const x = 2 + (side === 'right' ? lean : 0);
   if (side === 'right') {
-    // Legs swing forward and back when seen from the side.
-    cell.rect(6 - left, 19, 3, 4 - Math.min(left, 1), 'bark_dark');
-    cell.rect(7 + right, 19, 3, 4 - Math.min(right, 1), 'bark');
+    boot(cell, 5 - Math.round(apart / 2), left, 'bark');
+    boot(cell, 7 + Math.round(apart / 2), right, 'wood');
   } else {
-    cell.rect(5, 19, 2, 4 - left, 'bark');
-    cell.rect(9, 19, 2, 4 - right, 'bark');
+    boot(cell, 4, left, 'wood');
+    boot(cell, 8, right, 'bark');
   }
-
-  // Cloak
-  cell.rect(4 + x, 11 + y, 8, 9, 'forest');
-  cell.rect(3 + x, 13 + y, 10, 6, 'forest');
-  cell.rect(4 + x, 11 + y, 2, 8, 'grass_light');
-  cell.rect(11 + x, 13 + y, 2, 6, 'forest_dark');
-  cell.rect(4 + x, 16 + y, 8, 1, 'wood');
-
-  // Hood
-  cell.rect(4 + x, 3 + y, 8, 9, 'grass_dark');
-  cell.rect(5 + x, 2 + y, 6, 1, 'grass_light');
-  cell.rect(4 + x, 3 + y, 1, 6, 'grass_light');
-  cell.rect(11 + x, 5 + y, 1, 6, 'forest_dark');
-
-  if (side === 'down') {
-    cell.rect(5 + x, 6 + y, 6, 4, 'skin');
-    cell.rect(5 + x, 5 + y, 6, 1, 'forest_dark');
-    cell.set(6 + x, 7 + y, 'ink');
-    cell.set(9 + x, 7 + y, 'ink');
-    cell.rect(6 + x, 9 + y, 4, 1, 'skin_dark');
-    cell.set(7 + x, 16 + y, 'gold');
-    cell.set(8 + x, 16 + y, 'gold');
-  }
-  if (side === 'right') {
-    cell.rect(8 + x, 6 + y, 4, 4, 'skin');
-    cell.rect(8 + x, 5 + y, 4, 1, 'forest_dark');
-    cell.set(10 + x, 7 + y, 'ink');
-    cell.rect(8 + x, 9 + y, 3, 1, 'skin_dark');
-    cell.rect(7 + x, 13 + y, 2, 4, 'forest_dark');
+  stamp(cell, x, 11 + bob, BODY[side], KEY);
+  stamp(cell, x, 1 + bob, HEAD[side], hurt ? { ...KEY, i: 'skin_dark' } : KEY);
+  if (!arms) return;
+  // The hands swing against the feet.
+  const swing = Math.sign(right - left);
+  if (side === 'right') cell.rect(x + 4 - swing * 2, 17 + bob, 2, 2, 'skin');
+  else {
+    cell.rect(x + 1, 17 + bob - Math.max(0, swing), 1, 2, 'skin');
+    cell.rect(x + 10, 17 + bob - Math.max(0, -swing), 1, 2, 'skin_dark');
   }
 }
 
@@ -62,40 +84,27 @@ export function drawPlayer() {
   const sheet = new Canvas(COLUMNS * 16, ROWS * 24);
   ['down', 'up', 'right'].forEach((side, row) => {
     const frame = (column) => sheet.cell(column * 16, row * 24, 16, 24);
-    for (let i = 0; i < 2; i++) drawBody(frame(i), side, { left: 0, right: 0, bob: i });
-    STRIDE.forEach((step, i) => {
-      const lean = side === 'right' ? 1 : 0;
-      drawBody(frame(2 + i), side, step);
-      drawBody(frame(6 + i), side, { ...step, left: step.left * 1.5, right: step.right * 1.5, lean });
-    });
-  });
-  // Gather: raise both hands, then bring them down.
-  ['down', 'up', 'right'].forEach((side, row) => {
-    [[7, 0], [5, 0], [13, 1], [15, 1]].forEach(([hand, bob], i) => {
-      const cell = sheet.cell((10 + i) * 16, row * 24, 16, 24);
-      drawBody(cell, side, { left: 0, right: 0, bob });
-      if (side === 'right') cell.rect(12, hand, 3, 2, 'skin');
+    for (let i = 0; i < 2; i++) drawBody(frame(i), side, { bob: i });
+    WALK.forEach((pose, i) => drawBody(frame(2 + i), side, pose));
+    RUN.forEach((pose, i) => drawBody(frame(6 + i), side, pose));
+    // Gather: raise both hands, then bring them down.
+    [[7, 0], [5, 0], [13, 1], [15, 1]].forEach(([y, bob], i) => {
+      const cell = frame(10 + i);
+      drawBody(cell, side, { bob, arms: false });
+      if (side === 'right') hand(cell, 13, y);
       else {
-        cell.rect(1, hand, 2, 2, 'skin');
-        cell.rect(13, hand, 2, 2, 'skin');
+        hand(cell, 1, y);
+        hand(cell, 13, y);
       }
     });
-  });
-
-  ['down', 'up', 'right'].forEach((side, row) => {
-    drawBody(sheet.cell(14 * 16, row * 24, 16, 24), side, { left: 1, right: 0, bob: 2, lean: side === 'right' ? -1 : 0 });
+    drawBody(frame(14), side, { left: 1, bob: 2, lean: -1, hurt: true });
   });
 
   // Die: sink to the ground until only the cloak is left.
-  [0, 5, 10].forEach((bob, i) => {
-    drawBody(sheet.cell(i * 16, 72, 16, 23), 'down', { left: 4, right: 4, bob });
-  });
-  const fallen = sheet.cell(48, 72, 16, 24);
-  fallen.rect(1, 18, 14, 5, 'forest');
-  fallen.rect(2, 17, 9, 1, 'grass_light');
-  fallen.rect(10, 16, 5, 6, 'grass_dark');
-  fallen.rect(1, 22, 14, 1, 'forest_dark');
-
+  [1, 5, 9].forEach((bob, i) => drawBody(sheet.cell(i * 16, 72, 16, 23), 'down', { left: 1, right: 1, bob, hurt: true }));
+  stamp(sheet.cell(48, 72, 16, 24), 0, 14, [
+    '.........oooo...', '.......ooGGggo..', '...oooogGggggfo.', '.ooGGgggggddggfo', 'oGGgggggffdSSdfo', 'oGggfgggffdSsdfo', 'ogffggffffddddo.', '.offffffddddoo..', '..ooooooooooo...'
+  ], KEY);
   return sheet;
 }
 
@@ -103,16 +112,16 @@ export function drawPlayer() {
 export function drawPlayerAttack() {
   const sheet = new Canvas(4 * 16, 3 * 24);
   const poses = [
-    { left: 0, right: 0, bob: 1, lean: -1, hand: [3, 9] },
-    { left: 0, right: 1, bob: 0, lean: 1, hand: [13, 11] },
-    { left: 0, right: 2, bob: 1, lean: 1, hand: [13, 14] },
-    { left: 0, right: 0, bob: 1, lean: 0, hand: [12, 15] }
+    { bob: 1, lean: -1, at: [3, 9] },
+    { right: 1, apart: 2, lean: 1, at: [13, 11] },
+    { right: 2, apart: 3, bob: 1, lean: 1, at: [13, 14] },
+    { bob: 1, at: [12, 15] }
   ];
   ['down', 'up', 'right'].forEach((side, row) => {
-    poses.forEach(({ hand: [x, y], ...pose }, i) => {
+    poses.forEach(({ at, ...pose }, i) => {
       const cell = sheet.cell(i * 16, row * 24, 16, 24);
-      drawBody(cell, side, side === 'right' ? pose : { ...pose, lean: 0 });
-      cell.rect(x, y, 2, 2, 'skin');
+      drawBody(cell, side, { ...pose, arms: false });
+      hand(cell, ...at);
     });
   });
   return sheet;
