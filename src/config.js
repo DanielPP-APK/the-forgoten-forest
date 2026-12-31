@@ -8,6 +8,7 @@ export const DEPTH = {
   ground: 0,
   detail: 1,
   solid: 2,
+  water: 2.5, // moving water, over the still water of the map
   edges: 3,
   objects: 5,
   shadow: 9,

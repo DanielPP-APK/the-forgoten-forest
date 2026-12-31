@@ -63,7 +63,7 @@ export class SettingsPanel extends Panel {
     this.toggle(118, 'Screen shake', settings.shake, () => this.flip('shake'));
     this.toggle(140, 'Show FPS', settings.fps, () => this.flip('fps'));
     this.toggle(162, 'Low effects', settings.lowEffects, () => this.flip('lowEffects'));
-    this.text(12, 184, 'For slow computers: simpler darkness, rain and fog.', 'stone_light');
+    this.text(12, 184, 'For slow computers: simple light, no small effects.', 'stone_light');
     if (this.message) this.text(12, HEIGHT - 19, this.message.text, this.message.tone);
   }
 

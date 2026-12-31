@@ -6,6 +6,7 @@
       "map": { "key": "map_forest", "file": "assets/maps/map_forest.json" },
       "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" },
       "music": "forest",
+      "drift": "leaf",
       "ambience": {"loops": {"wind": 0.25}, "day": ["bird"], "night": ["cricket", "cricket", "owl"], "every": [3, 9]},
       "temperature": 55,
       "weather": { "clear": 6, "rain": 2, "fog": 2 }
@@ -15,6 +16,7 @@
       "map": { "key": "map_village", "file": "assets/maps/map_village.json" },
       "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" },
       "music": "forest",
+      "drift": "leaf",
       "ambience": {"loops": {"wind": 0.2}, "day": ["bird"], "night": ["cricket"], "every": [4, 10]},
       "temperature": 55,
       "weather": { "clear": 7, "rain": 2, "fog": 1 },
@@ -25,6 +27,7 @@
       "map": { "key": "map_wilderness", "file": "assets/maps/map_wilderness.json" },
       "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" },
       "music": "highlands",
+      "drift": "snow",
       "ambience": {"loops": {"wind": 1}, "day": [], "night": ["owl"], "every": [12, 25]},
       "temperature": 25,
       "weather": { "clear": 5, "rain": 2, "fog": 3 }
@@ -54,6 +57,7 @@
       "map": { "key": "map_grove", "file": "assets/maps/map_grove.json" },
       "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" },
       "music": "underground",
+      "drift": "leaf",
       "ambience": {"loops": {"wind": 0.4}},
       "temperature": 50,
       "weather": { "clear": 1 },

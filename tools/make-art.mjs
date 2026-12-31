@@ -2,6 +2,7 @@
 //   npm run make:art -- --force
 import { drawMatron, drawSmith, drawUnremembered } from './art/bosses.mjs';
 import { writeGenerated } from './art/canvas.mjs';
+import { drawBits, drawTabIcon, drawWaves } from './art/effects.mjs';
 import { drawBear, drawGoblin } from './art/enemies-large.mjs';
 import { drawBoar, drawSlime } from './art/enemies.mjs';
 import { drawFont } from './art/font.mjs';
@@ -16,6 +17,9 @@ import { drawWolf } from './art/wolf.mjs';
 
 writeGenerated('public/assets/tiles/tiles_forest.png', drawTiles().toPng());
 writeGenerated('public/assets/tiles/tiles_frost_edges.png', drawFrostEdges().toPng());
+writeGenerated('public/assets/tiles/tiles_waves.png', drawWaves().toPng());
+writeGenerated('public/assets/sprites/fx_bits.png', drawBits().toPng());
+writeGenerated('public/favicon.png', drawTabIcon().toPng());
 writeGenerated('public/assets/sprites/player.png', drawPlayer().toPng());
 writeGenerated('public/assets/sprites/player_attack.png', drawPlayerAttack().toPng());
 writeGenerated('public/assets/sprites/enemy_slime.png', drawSlime().toPng());

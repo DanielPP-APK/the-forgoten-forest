@@ -1,3 +1,5 @@
+import { addSheet } from './extraTiles.js';
+
 /**
  * Grass growing over the edge of paths and ponds. Which sides have grass (1 up, 2 right, 4 down, 8 left)
  * picks one of 15 tiles, which sit in slots of the tile sheet that no map uses.
@@ -23,22 +25,12 @@ export function edgeAt(ground, solid, x, y) {
   return frost ? FROST_EDGES + frost - 1 : EDGE_TILES[sides(isGrass)];
 }
 
-/** Phaser can't add a sheet that the Tiled file doesn't know, so this puts it in the map's own lists. */
-function addFrostSheet(map, tileset) {
-  const first = tileset.firstgid + FROST_EDGES;
-  const sheet = new tileset.constructor('frost_edges', first, 16, 16, 0, 0);
-  sheet.setImage(map.scene.textures.get('frost_edges'));
-  const place = map.tilesets.push(sheet) - 1;
-  for (let i = 0; i < sheet.total; i++) map.tiles[first + i] = [i * 16, 0, place];
-  return sheet;
-}
-
 /** A layer of its own that is only seen: nothing collides with it and nothing is saved. */
 export function createEdges(map, tileset, layers) {
   const first = tileset.firstgid;
   const reader = (layer) => (x, y) => (layer.getTileAt(x, y)?.index ?? first - 1) - first;
   const [ground, solid] = [reader(layers.ground), reader(layers.solid)];
-  const frost = addFrostSheet(map, tileset);
+  const frost = addSheet(map, tileset, 'frost_edges', FROST_EDGES);
   const edges = map.createBlankLayer('edges', [tileset, frost]);
   for (let y = 0; y < map.height; y++) {
     for (let x = 0; x < map.width; x++) {

@@ -35,6 +35,7 @@ import { LampSystem } from '../systems/LampSystem.js';
 import { LightingSystem } from '../systems/LightingSystem.js';
 import { LootSystem } from '../systems/LootSystem.js';
 import { NpcSystem } from '../systems/NpcSystem.js';
+import { ParticleSystem } from '../systems/ParticleSystem.js';
 import { PlaceableSystem } from '../systems/PlaceableSystem.js';
 import { ProgressionSystem } from '../systems/ProgressionSystem.js';
 import { ProjectileSystem } from '../systems/ProjectileSystem.js';
@@ -52,7 +53,7 @@ const LAYERS = ['ground', 'detail', 'solid', 'above'];
 const SYSTEMS = [
   ClockSystem, EffectsSystem, SurvivalSystem, GatheringSystem, GateSystem, DungeonSystem, TreasureSystem, LampSystem, NpcSystem, CampfireSystem, PlaceableSystem, DeathSystem,
   InteractionSystem, EquipmentSystem, ItemUseSystem, SleepSystem, EnemySystem, EliteSystem, BossSystem, DodgeSystem, SpellSystem, CombatSystem, HazardSystem, ProjectileSystem, LootSystem,
-  ProgressionSystem, QuestSystem, EndingSystem, FxSystem, WeatherSystem, TemperatureSystem, TravelSystem, AutosaveSystem, AmbienceSystem, StepSystem
+  ProgressionSystem, QuestSystem, EndingSystem, FxSystem, WeatherSystem, TemperatureSystem, TravelSystem, AutosaveSystem, AmbienceSystem, StepSystem, ParticleSystem
 ];
 
 /** Runs any zone. The zone's map and tileset load on entry, not at startup. */

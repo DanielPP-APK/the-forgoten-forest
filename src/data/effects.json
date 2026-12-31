@@ -1,0 +1,27 @@
+{
+  "max": 110,
+  "water": { "secondsPerFrame": 0.5 },
+  "drift": {
+    "leaf": {
+      "frames": [0, 1, 2, 3], "fps": 5, "perSecond": 4, "life": [3.5, 6], "fromTrees": true,
+      "speedX": [-14, -5], "speedY": [9, 16], "sway": 5, "colors": ["moss_light", "sand", "gold", "flame"]
+    },
+    "snow": {
+      "frames": [8, 6], "fps": 0, "perSecond": 13, "life": [3, 6],
+      "speedX": [-16, -6], "speedY": [14, 24], "sway": 4, "colors": ["white", "ice", "fog"]
+    }
+  },
+  "dust": {
+    "frames": [4, 4, 5, 6], "every": 13, "amount": 2, "life": [0.4, 0.65], "speedX": [-5, 5], "speedY": [-9, -3], "sway": 0,
+    "grounds": [
+      { "from": 0, "to": 3, "colors": ["moss", "moss_light"] },
+      { "from": 4, "to": 6, "colors": ["sand", "bone"] },
+      { "from": 20, "to": 23, "colors": ["white", "fog"] },
+      { "from": 80, "to": 91, "colors": ["stone_light"] }
+    ]
+  },
+  "sparks": {
+    "frames": [7, 6], "perSecond": 5, "life": [0.6, 1.4], "speedX": [-5, 5], "speedY": [-34, -18], "sway": 2,
+    "colors": ["flame", "gold", "ember"]
+  }
+}

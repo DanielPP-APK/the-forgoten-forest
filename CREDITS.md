@@ -2,7 +2,7 @@
 
 | Asset | Source | License |
 |---|---|---|
-| All files in `public/assets/` | Original pictures and maps, drawn by `tools/make-art.mjs` and `tools/make-maps.mjs` | Original work for this project |
+| All files in `public/assets/`, and `public/favicon.png` | Original pictures and maps, drawn by `tools/make-art.mjs` and `tools/make-maps.mjs` | Original work for this project |
 | Music (`src/data/music.json`) and sounds (`src/data/sounds.json`) | Original, played by the game's own code; there are no recordings | Original work for this project |
 
 | Library | Version | License |

@@ -6,12 +6,12 @@ import { stamp } from './stamp.mjs';
 // Attack poses are a sheet of their own: player_attack, 4 frames per direction.
 const COLUMNS = 15;
 const ROWS = 4;
-const KEY = {
+export const KEY = {
   o: 'ink', d: 'forest_dark', f: 'forest', g: 'grass_dark', G: 'grass_light', s: 'skin', S: 'skin_dark', i: 'ink',
   w: 'wood', W: 'wood_light', y: 'gold', B: 'bark_dark', b: 'bark'
 };
 
-const HEAD = {
+export const HEAD = {
   down: [
     '....oooo....', '..ooGGggoo..', '.oGGggggffo.', '.oGggggggfo.', 'oGggddddgffo', 'oGgdSSSSdffo',
     'oGgsissisfdo', 'oGgsissisfdo', 'oggSssssSfdo', '.ogfSSSSfdo.', '..offfffdo..'

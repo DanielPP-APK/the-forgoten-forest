@@ -1,7 +1,7 @@
 # Project state
 
-**Current stage:** 9B. All art is redrawn in the style the player approved (dark outlines, light from the top left).
-**Next:** small moving effects, then the release check. Cloudflare Pages comes last, from branch V1, and only when the player says so.
+**Current stage:** 9B. All art is redrawn in the style the player approved (dark outlines, light from the top left). Small effects are in: falling leaves, snow in the highlands, dust when running, moving water, sparks over campfires, and an icon in the browser tab.
+**Next:** the release check. Cloudflare Pages comes last, from branch V1, and only when the player says so.
 **Fun check after stage 3:** the player said combat feels fine, so its numbers were kept.
 
 ## Finished
@@ -129,7 +129,9 @@
 - All tracks share the motif A4 C5 B4 E4 (moved for the keys that need it).
 - `playMusic(name)` can be called at any time. AmbienceSystem does it for zones and bosses; the title and the ending do it themselves. `debug.music()` tells what is playing.
 - Each zone names its `music` and `ambience` in zones.json. Which ground makes which footstep is in sounds.json (`steps`, by tile number).
-- Soft edges along paths and ponds are not in the maps: `src/core/edges.js` adds them as a layer when a zone loads. Frost edges have a sheet of their own (`tiles_frost_edges.png`), which that file adds to the map's lists by hand, because Phaser can't add a sheet the Tiled file doesn't name. `map.tilesets[0]` stays the main sheet.
+- Soft edges along paths and ponds are not in the maps: `src/core/edges.js` adds them as a layer when a zone loads. Frost edges have a sheet of their own (`tiles_frost_edges.png`), which `src/core/extraTiles.js` adds to the map's lists by hand, because Phaser can't add a sheet the Tiled file doesn't name. `map.tilesets[0]` stays the main sheet.
+- Small effects: `src/systems/ParticleSystem.js` (one pool, at most `max` pictures), numbers and colors in effects.json, and `drift` in zones.json says what falls from the sky there. They are only seen: they never touch the save or the rules.
+- Moving water is a layer over the still water (`src/core/waves.js`). Swapping the sheet's picture places moves all of it at once. "Low effects" hides it, and the still water shows.
 - Art tools: `tools/art/shape.mjs` (shaded shapes, each part with an outline), `stamp.mjs` (pictures written as text), one file per group of pictures. Every group of tiles has its own random seed, so one can change without the others.
 - No red cross on healing items: the emblem is protected by law.
 - In a dungeon with solid scatter, call `keepTunnelsFree()` first, or ore narrows the tunnels.
