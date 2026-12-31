@@ -10,7 +10,9 @@ import { restore } from './vitals.js';
 
 /** Eating, lighting torches and starting to place things, from quick slots or the bag. */
 export class ItemUseSystem {
-  constructor({ scene, state, controls, player, lights }) {
+  constructor(context) {
+    const { scene, state, controls, player, lights } = context;
+    this.context = context;
     Object.assign(this, { state, controls, player });
     this.light = { x: 0, y: 0, radius: 0, flicker: true };
     lights.add(this.light);
@@ -30,7 +32,7 @@ export class ItemUseSystem {
     }
     this.light.x = this.player.x;
     this.light.y = this.player.y - 10;
-    this.light.radius = lit ? balance.light.torchRadius : 0;
+    this.light.radius = lit && !this.context.snuffed ? balance.light.torchRadius : 0;
   }
 
   use(id) {
@@ -57,7 +59,7 @@ export class ItemUseSystem {
   consume(id, item) {
     const { stats, effects } = this.state.player;
     const { max, food, potency } = playerStats();
-    const bonus = { food, tool: potency }[item.category] ?? 0;
+    const bonus = { food, tool: potency, potion: potency }[item.category] ?? 0;
     const amounts = Object.fromEntries(Object.entries(item.restore).map(([name, amount]) => [name, Math.round(amount * (1 + bonus))]));
     const cured = (item.cures ?? []).filter((name) => effects[name]);
     // Look before eating, so a full bag can't swallow the drink and keep the bottle.
@@ -71,9 +73,9 @@ export class ItemUseSystem {
     restore(stats, amounts, max);
     cured.forEach((name) => delete effects[name]);
     playSound('eat');
-    const verb = { food: 'You eat', drink: 'You drink' }[item.category] ?? 'Used';
+    const verb = { food: 'You eat', drink: 'You drink', potion: 'You drink' }[item.category] ?? 'Used';
     notice(`${verb}: ${item.name}`);
-    if (item.gives) EventBus.emit('effect:add', { effect: item.gives });
+    if (item.gives) EventBus.emit('effect:add', { effect: item.gives, longer: item.category === 'potion' ? potency : 0 });
     if (item.risk) EventBus.emit('effect:add', item.risk);
   }
 

@@ -10,6 +10,7 @@ import { QuestPanel } from '../ui/panels/QuestPanel.js';
 import { ShelterPanel } from '../ui/panels/ShelterPanel.js';
 import { ShopPanel } from '../ui/panels/ShopPanel.js';
 import { SkillPanel } from '../ui/panels/SkillPanel.js';
+import { SpellPanel } from '../ui/panels/SpellPanel.js';
 import { TalkPanel } from '../ui/panels/TalkPanel.js';
 import { ConfirmPanel, DeathPanel, PausePanel, SavesPanel, TitlePanel } from '../ui/panels/system.js';
 import { color } from '../ui/theme.js';
@@ -28,6 +29,7 @@ const PANELS = {
   quests: QuestPanel,
   shop: ShopPanel,
   skills: SkillPanel,
+  spells: SpellPanel,
   talk: TalkPanel
 };
 const OPENERS = { inventory: 'inventory', crafting: 'crafting', character: 'character', quests: 'quests', cancel: 'pause' };
@@ -47,6 +49,7 @@ export class MenuScene extends Phaser.Scene {
       this.input.setDefaultCursor(!this.top ? 'crosshair' : this.top.hover(pointer) ? 'pointer' : 'default');
     });
     this.input.on('pointerdown', (pointer) => this.top?.click(pointer));
+    this.input.on('wheel', (_pointer, _over, _dx, dy) => this.top?.wheel(Math.sign(dy)));
     this.input.keyboard.on('keydown', (event) => this.onKey(event));
     this.scale.on('resize', () => this.top?.redraw());
     // This scene lives as long as the game, so these are never removed.

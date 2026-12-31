@@ -1,5 +1,6 @@
 import items from '../data/items.json';
 import placeables from '../data/placeables.json';
+import zones from '../data/zones.json';
 import { DEPTH } from '../config.js';
 import { blockTile } from '../core/blockTile.js';
 import { EventBus, listen } from '../core/EventBus.js';
@@ -72,6 +73,10 @@ export class PlaceableSystem {
   }
 
   place(type) {
+    if (zones.zones[this.zoneId].outside) {
+      notice('Nothing you build would last here', 'warn');
+      return;
+    }
     const { tiles, slots, respawn } = placeables[type];
     const { center } = this.player.body;
     const [dx, dy] = AHEAD[this.player.facing];

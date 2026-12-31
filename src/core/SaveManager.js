@@ -1,5 +1,6 @@
 import { emptyEquipment } from '../systems/equipmentRules.js';
 import { removeItem } from '../systems/inventoryRules.js';
+import { addMagic } from './addMagic.js';
 import { clearCaveRoad } from './clearCaveRoad.js';
 import { moveToForest } from './moveToForest.js';
 import { SAVE_VERSION } from './state.js';
@@ -37,7 +38,9 @@ const migrations = {
   // Stage 6 added quests and shops.
   4: (state) => Object.assign(state, { quests: {}, trackedQuest: null, shops: {} }),
   // Stage 7 added skills, and a road to the caves.
-  5: clearCaveRoad
+  5: clearCaveRoad,
+  // Stage 8 added Intellect, spells and bosses.
+  6: addMagic
 };
 
 function checksum(text) {
@@ -58,11 +61,13 @@ function isValid(state, { items, zones }) {
   const quest = (value) => ['active', 'done'].includes(value?.status) && Array.isArray(value.counts) && value.counts.every(number);
   const goods = (stock) => stock && Object.entries(stock).every(([id, qty]) => items[id] && number(qty));
   const shop = (value) => number(value?.day) && number(value.gold) && goods(value.stock);
+  const boss = (value) => number(value?.kills) && number(value.returnsAt);
   return Boolean(
+    state?.bosses && Object.values(state.bosses).every(boss) &&
     state?.quests && Object.values(state.quests).every(quest) && state.shops && Object.values(state.shops).every(shop) &&
     player && world && zones[player.zone] && place(player.x) && place(player.y) && number(player.gold) &&
       ['level', 'exp', 'points'].every((name) => number(player[name])) &&
-      ['strength', 'agility', 'vitality', 'endurance'].every((name) => number(player.attributes?.[name])) &&
+      ['strength', 'agility', 'vitality', 'endurance', 'intellect'].every((name) => number(player.attributes?.[name])) &&
       Object.keys(emptyEquipment()).every((name) => gear(player.equipment?.[name])) && player.effects && Array.isArray(player.discovered) &&
       Array.isArray(player.skills) && player.skills.every((id) => typeof id === 'string') &&
       ['health', 'stamina', 'hunger', 'thirst', 'temperature'].every((name) => number(player.stats?.[name])) &&

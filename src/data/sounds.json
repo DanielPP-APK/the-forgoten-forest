@@ -26,6 +26,12 @@
     "craft": { "wave": "triangle", "from": 330, "to": 660, "ms": 180, "gain": 0.5 },
     "levelup": { "wave": "triangle", "from": 440, "to": 1320, "ms": 600, "gain": 0.6 },
     "die": { "wave": "sawtooth", "from": 300, "to": 40, "ms": 900, "gain": 0.6 },
+    "creak": { "wave": "sawtooth", "from": 70, "to": 130, "ms": 520, "gain": 0.7 },
+    "clang": { "wave": "square", "from": 640, "to": 180, "ms": 260, "gain": 0.5 },
+    "ember": { "wave": "noise", "from": 700, "to": 1600, "ms": 200, "gain": 0.5 },
+    "ward": { "wave": "sine", "from": 500, "to": 900, "ms": 320, "gain": 0.5 },
+    "roots": { "wave": "sawtooth", "from": 60, "to": 160, "ms": 260, "gain": 0.6 },
+    "veil": { "wave": "sine", "from": 900, "to": 200, "ms": 260, "gain": 0.5 },
     "dusk": { "wave": "sine", "from": 330, "to": 165, "ms": 1200, "gain": 0.6 }
   }
 }

@@ -1,7 +1,7 @@
 # Project state
 
-**Current stage:** 7 (Depth), built and waiting for the player's test.
-**Next stage:** 8 (Endgame): dungeons, three bosses, magic, Intellect, epic and better gear.
+**Current stage:** 8A (Endgame, first half), built and waiting for the player's test.
+**Next stage:** 8B: The Unremembered (last boss) and the ending, legendary and mythical gear, treasure maps, three hidden dungeons. Then 9 (Polish).
 **Fun check after stage 3:** the player said combat feels fine, so its numbers were kept.
 
 ## Finished
@@ -18,7 +18,7 @@
 - Melee (club, spear, fists) with left mouse, bow and arrows with right mouse, equipped from bag or quick slots
 - Wolves (packs, circle and lunge), boars (charge, then stunned), slimes (leap, split); all with warnings and home areas
 - Animals stay out of campfire light; a wolf pack hunts near the start at night
-- Loot on the ground, EXP, levels, 4 attributes on the character screen (C), bleeding and bandages
+- Loot on the ground, EXP, levels, 5 attributes on the character screen (C), bleeding and bandages
 - Placeholder sounds made in code; damage numbers and health bars
 - Equipment screen with 8 worn slots, armor, accessories, item rarity and comparison with what is worn
 - Crafting lists by station: by hand, workbench, campfire (Q switches)
@@ -33,27 +33,32 @@
 - Weather: clear, rain, fog. Temperature bar: cold slows, freezing hurts, heat doubles thirst
 - Warmth on clothes, bear pelt and fur coat; fires and shelters protect from the cold; clean water from the well
 - Six villagers with conversations: Wren (forest, near the start), Maren, Hale, Pell, Odile, Bram
-- Five main story quests, ending at the Hollow Smith's sealed door, and seven side quests
-- Quest screen (J), the tracked quest on the HUD, "!" and "?" signs above villagers
+- Seven main story quests, up to the Hollow Smith, and seven side quests
+- Quest screen (J) with a scrolling list, the tracked quest on the HUD, "!" and "?" signs above villagers
 - Gold from quests, goblins and selling; shops of Hale, Pell and Odile with daily goods and gold
 - The Hollow Deep (caves, behind a rockfall that needs a copper pick) and the Sunken Halls (ruins, behind a door that needs three rune shards). Both always dark, with lamps on the map
 - Skeletons (shield in front, turn slowly), venom slimes, poison and antidotes
 - Elites: 2.5 times the health, a colored glow and one ability (call, summon, rage, poison trail), better loot
 - Iron: ore needs the pick; sword, helmet, plate and greaves. Night Charm from Dark Essence
 - 18 skills in three trees (C, then Q), one point every 2 levels; Dodge Step uses Space
+- Magic: F casts, R turns to the next spell. Ember Bolt and Pale Ward come from Intellect, Root Snare and Veilstep from the bosses
+- The Briar Matron (Sunken Grove, behind briars in the far west of the highlands) and the Hollow Smith (Deep Forge, behind the door in the caves): three attacks and two phases each. They return 5 days after a defeat
+- Epic gear from what bosses drop: Briarblade, Thornbow, Seer's Knot and the Cinder armor. Four draughts from the campfire
+- Saves from before stage 8 can take back all attribute points once, for free
 
 ## Files
 | Path | Purpose |
 |---|---|
 | `src/main.js`, `src/config.js` | Startup, technical constants |
-| `src/core/` | session and state (the running game), flow (start, save, quit), SaveManager and saves, EventBus, Input and bindings, Scaling and viewSize, CameraRig, message, debug, playerStats, sfx (sounds), Pool, mapObjects (reads Tiled objects), blockTile (invisible solid tile), moveToForest and clearCaveRoad (save upgrades that move things) |
+| `src/core/` | session and state (the running game), flow (start, save, quit), SaveManager and saves, EventBus, Input and bindings, Scaling and viewSize, CameraRig, message, debug, playerStats, sfx (sounds), Pool, mapObjects (reads Tiled objects), blockTile (invisible solid tile), moveToForest and clearCaveRoad and addMagic (save upgrades) |
 | `src/scenes/` | Boot, Title, Zone (any map), Hud, Menu (always running, holds panels) |
 | `src/entities/Player.js` | Player sprite, control and actions |
 | `src/entities/Enemy.js`, `src/entities/ai/` | Pooled enemy; brain (shared states), moves (steering), one file per behavior |
-| `src/systems/*System.js` | Clock, Survival, Interaction, Gathering, Campfire, ItemUse, Lighting, Death, Autosave, Enemy, Combat, Projectile, Loot, Progression, Effects, Fx, Equipment, Placeable, Sleep, Gate (gates and found chests), Travel, Weather, Temperature, Npc, Quest, Lamp, Elite, Dodge |
+| `src/entities/Boss.js`, `src/entities/bosses/` | A boss is an Enemy that BossSystem directs; one file per boss with its attacks |
+| `src/systems/*System.js` | Clock, Survival, Interaction, Gathering, Campfire, ItemUse, Lighting, Death, Autosave, Enemy, Combat, Projectile, Loot, Progression, Effects, Fx, Equipment, Placeable, Sleep, Gate (gates and found chests), Travel, Weather, Temperature, Npc, Quest, Lamp, Elite, Dodge, Boss, Hazard, Spell |
 | `src/systems/*Rules.js`, `vitals.js`, `movement.js` | Pure rules, covered by tests |
 | `src/ui/` | theme, itemText (item descriptions), questText (goals and rewards), titleArt, Panel (base class) and `panels/` |
-| `src/data/` | balance, items, recipes, placeables, enemies, loot, attributes, sounds, nodes, controls, zones, gates, caches (contents of found chests), npcs (villagers and what they say), quests, shops, skills, assets, palette |
+| `src/data/` | balance, items, recipes, placeables, enemies, loot, attributes, sounds, nodes, controls, zones, gates, caches (contents of found chests), npcs (villagers and what they say), quests, shops, skills, bosses, spells, assets, palette |
 | `tools/` | Placeholder art (`npm run make:art`) and maps (`npm run make:map`, one file per zone in `tools/map/`) |
 | `tests/` | Run with `npm test` |
 
@@ -73,7 +78,7 @@
 - Placed things live in the zone's `placed` list. Each puts an invisible solid tile ("blocked") on the map, so walking, arrows and enemies need no special cases.
 - Stations are functions in `context.stations`. Menus ask `session.nearStations()`.
 - An item's `gives` and `risk`, and a node's `risk`, name effects in balance.json. Systems add effects with the `effect:add` event.
-- Map objects by type: `spawn`, `enemies`, `exit` (`to`, `at`), `arrival`, `gate` (name in gates.json), `cache` (name in caches.json). Opened gates and chests are listed in the zone's `opened`.
+- Map objects by type: `spawn`, `enemies`, `exit` (`to`, `at`), `arrival`, `gate` (name in gates.json), `cache` (name in caches.json), `lamp` (`radius`), `boss` (name in bosses.json, `radius` of its arena in pixels). Opened gates and chests are listed in the zone's `opened`.
 - On arrival the new zone sets the player's position from `at`. The old scene still writes its own position until it stops, so it must not be set earlier.
 - Enemies exist only within `enemies.activeDistance` of the player, so map size does not cost frame time.
 - Weather is one repeating picture per kind. It lowers `context.sight`, which is how far enemies notice the player.
@@ -89,22 +94,28 @@
 - All lights cut their holes in the darkness in one pass (`cover.erase(list)`). One pass per light cost 1.5 ms in the ruins.
 - An elite is an ordinary enemy whose `def` went through `eliteOf()`, so read numbers from `enemy.def`, never from enemies.json by type.
 - Skill points are never saved: they are level / 2 minus the skills learned. Skills only add stats, which `deriveStats` sums up; the system concerned reads them from `playerStats()`.
-- In gates.json `keep` means the item is only shown, and `sealed` that the gate never opens (the forge, until stage 8).
-- In crafting, `list` in recipes.json puts a recipe on another tab than its station (Metal).
+- In gates.json `keep` means the item is only shown, and `boss` that this boss must have been beaten.
+- In crafting, `list` in recipes.json puts a recipe on another tab than its station (Metal, Epic, Brews).
+- Everything a boss does to the ground is a hazard (hazardRules.js): shown for `warn` seconds, then it hurts for `active` seconds. Hazards are drawn above the darkness, so a warning is always visible.
+- `tests/endgame.test.js` plays every boss attack against a walking player and fails if one can't be escaped, or misses someone who stands still. Run it after changing bosses.json.
+- A zone with `outside` in zones.json is a lair: graves and waking up go to that place, and nothing can be built there. It must match the arrival point in front of the lair.
+- Attacks in `entities/bosses/` only use the `fight` object (BossSystem), so the tests can run them without Phaser.
+- `context.ward` is the damage Pale Ward still takes. `context.snuffed` is true while torches don't burn.
+- Spell cooldowns and wards are not saved. A boss is always at full health after loading.
 - Maximums and bonuses always come from `playerStats()`, never straight from balance.json.
 - An enemy's aim locks `aimLockMs` before it strikes. That is what makes stepping aside work.
-- `SAVE_VERSION` is 6. `tests/fixtures/` holds saves made with the code of stages 2 to 6, used to test the upgrades.
+- `SAVE_VERSION` is 7. `tests/fixtures/` holds saves made with the code of stages 2 to 7, used to test the upgrades.
 
 ## Known limits
-- House doors do not open. The forge door in the caves stays sealed until stage 8.
+- House doors do not open.
 - Skills can't be unlearned.
-- The quest list holds at most 12 quests: it needs scrolling when stage 8 adds more.
 - A shop window shows at most 24 kinds of goods.
-- Someone who dies without a shelter wakes at the start point of the zone they died in.
-- Loot lying on the ground is not saved.
+- Someone who dies without a shelter wakes at the start point of the zone they died in, or in front of the lair of a boss.
+- Loot lying on the ground is not saved, so pick up what a boss drops before leaving.
 
 ## Not yet verified
 - Frame rate on the low-end target laptop
 - Opening the maps in Tiled itself
 - The Cloudflare Pages deployment
+- How hard the bosses feel to a person. Only a simulated player has fought them.
 - How the placeholder sounds actually sound (only that they are defined and cause no errors)

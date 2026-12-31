@@ -38,6 +38,23 @@
       "temperature": 40,
       "weather": { "clear": 1 },
       "dark": true
+    },
+    "grove": {
+      "name": "The Sunken Grove",
+      "map": { "key": "map_grove", "file": "assets/maps/map_grove.json" },
+      "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" },
+      "temperature": 50,
+      "weather": { "clear": 1 },
+      "outside": {"zone": "wilderness", "x": 104, "y": 600}
+    },
+    "forge": {
+      "name": "The Deep Forge",
+      "map": { "key": "map_forge", "file": "assets/maps/map_forge.json" },
+      "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" },
+      "temperature": 58,
+      "weather": { "clear": 1 },
+      "dark": true,
+      "outside": {"zone": "caves", "x": 1032, "y": 872}
     }
   }
 }

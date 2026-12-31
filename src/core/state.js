@@ -1,7 +1,7 @@
 import { emptyEquipment } from '../systems/equipmentRules.js';
 import { addItem } from '../systems/inventoryRules.js';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 /** A new game. The result is plain data, because it is exactly what gets saved. */
 export function createState(balance, items, startZone) {
@@ -18,7 +18,9 @@ export function createState(balance, items, startZone) {
       level: 1,
       exp: 0,
       points: 0,
-      attributes: { strength: 0, agility: 0, vitality: 0, endurance: 0 },
+      attributes: { strength: 0, agility: 0, vitality: 0, endurance: 0, intellect: 0 },
+      freeReset: false, // may every attribute point be taken back once?
+      spell: null, // the spell that F casts
       equipment: emptyEquipment(), // item ids; worn items are not in the bag
       skills: [], // ids from skills.json
       effects: {}, // name: seconds left
@@ -28,6 +30,7 @@ export function createState(balance, items, startZone) {
     inventory,
     quests: {}, // id: { status, counts }, see questRules.js
     trackedQuest: null, // the quest shown on the HUD
+    bosses: {}, // id: { kills, returnsAt }, see bossRules.js
     shops: {}, // id: { day, gold, stock }, see shopRules.js
     quickSlots: ['berries', ...new Array(balance.inventory.quickSlots - 1).fill(null)],
     world: { minutes: balance.clock.startMinute, torchUntil: 0, respawn: null, graves: [], zones: {}, weather: { kind: 'clear', until: balance.clock.startMinute + balance.weather.firstClearMinutes } }

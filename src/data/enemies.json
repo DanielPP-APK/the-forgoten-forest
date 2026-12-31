@@ -73,5 +73,12 @@
     "detect": 180, "lose": 260, "leash": 400, "speed": 80, "patrolSpeed": 28,
     "radius": 6, "height": 17, "body": { "width": 10, "height": 6 },
     "respawnHours": 48, "loot": "skeleton_frail", "sound": "rattle"
+  },
+  "seedling": {
+    "name": "Seedling", "sheet": "enemy_slime", "behavior": "slime", "directions": 1, "scale": 0.8, "tint": "crimson",
+    "health": 22, "damage": 14, "armor": 0, "exp": 0, "windupMs": 650, "aimLockMs": 350,
+    "detect": 300, "lose": 500, "leash": 600, "speed": 90, "patrolSpeed": 40,
+    "radius": 6, "height": 9, "body": { "width": 10, "height": 6 },
+    "respawnHours": 1, "loot": "seedling", "sound": "squelch"
   }
 }

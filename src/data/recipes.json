@@ -23,7 +23,7 @@
   "skewer": {"output": {"id": "skewer", "qty": 1}, "station": "campfire", "needs": {"mushroom": 2}},
   "stew": {"output": {"id": "stew", "qty": 1}, "station": "campfire", "needs": {"meat": 1, "mushroom": 1, "berries": 3}},
   "water": {"output": {"id": "water", "qty": 1}, "station": "campfire", "needs": {"water_raw": 1}},
-  "salve": {"output": {"id": "salve", "qty": 1}, "station": "campfire", "needs": {"gel": 3, "mushroom": 1}},
+  "salve": {"output": {"id": "salve", "qty": 1}, "station": "campfire", "list": "brews", "needs": {"gel": 3, "mushroom": 1}},
   "copper_bar": {"output": {"id": "copper_bar", "qty": 1}, "station": "campfire", "needs": {"copper_ore": 2, "wood": 1}},
   "copper_pick": {"output": {"id": "copper_pick", "qty": 1}, "station": "workbench", "list": "metal", "needs": {"copper_bar": 3, "wood": 3}},
   "iron_sword": {"output": {"id": "iron_sword", "qty": 1}, "station": "workbench", "list": "metal", "needs": {"iron_bar": 4, "wood": 2, "hide": 2}},
@@ -31,6 +31,17 @@
   "iron_plate": {"output": {"id": "iron_plate", "qty": 1}, "station": "workbench", "list": "metal", "needs": {"iron_bar": 5, "hide": 2}},
   "iron_greaves": {"output": {"id": "iron_greaves", "qty": 1}, "station": "workbench", "list": "metal", "needs": {"iron_bar": 4, "hide": 1}},
   "night_charm": {"output": {"id": "night_charm", "qty": 1}, "station": "workbench", "list": "metal", "needs": {"essence": 3, "iron_bar": 1, "bone": 4}},
-  "antidote": {"output": {"id": "antidote", "qty": 1}, "station": "campfire", "needs": {"glowcap": 2, "berries": 2}},
-  "iron_bar": {"output": {"id": "iron_bar", "qty": 1}, "station": "campfire", "needs": {"iron_ore": 3, "wood": 2}}
+  "antidote": {"output": {"id": "antidote", "qty": 1}, "station": "campfire", "list": "brews", "needs": {"glowcap": 2, "berries": 2}},
+  "iron_bar": {"output": {"id": "iron_bar", "qty": 1}, "station": "campfire", "needs": {"iron_ore": 3, "wood": 2}},
+  "health_potion": {"output": {"id": "health_potion", "qty": 1}, "station": "campfire", "list": "brews", "needs": {"salve": 1, "glowcap": 2, "berries": 2}},
+  "vigor_potion": {"output": {"id": "vigor_potion", "qty": 1}, "station": "campfire", "list": "brews", "needs": {"berries": 4, "glowcap": 1, "fang": 1}},
+  "stone_potion": {"output": {"id": "stone_potion", "qty": 1}, "station": "campfire", "list": "brews", "needs": {"bone": 3, "iron_ore": 1, "gel": 2}},
+  "mind_potion": {"output": {"id": "mind_potion", "qty": 1}, "station": "campfire", "list": "brews", "needs": {"essence": 1, "glowcap": 2, "mushroom": 1}},
+  "briarblade": {"output": {"id": "briarblade", "qty": 1}, "station": "workbench", "list": "epic", "needs": {"heartwood": 2, "iron_bar": 5, "essence": 2}},
+  "thornbow": {"output": {"id": "thornbow", "qty": 1}, "station": "workbench", "list": "epic", "needs": {"heartwood": 2, "bone": 6, "essence": 2}},
+  "seers_knot": {"output": {"id": "seers_knot", "qty": 1}, "station": "workbench", "list": "epic", "needs": {"heartwood": 1, "essence": 3}},
+  "cinder_helm": {"output": {"id": "cinder_helm", "qty": 1}, "station": "workbench", "list": "epic", "needs": {"ember_core": 1, "iron_bar": 4, "hide": 2}},
+  "cinder_plate": {"output": {"id": "cinder_plate", "qty": 1}, "station": "workbench", "list": "epic", "needs": {"ember_core": 2, "iron_bar": 6, "hide": 3}},
+  "cinder_greaves": {"output": {"id": "cinder_greaves", "qty": 1}, "station": "workbench", "list": "epic", "needs": {"ember_core": 1, "iron_bar": 5, "hide": 2}},
+  "cinder_boots": {"output": {"id": "cinder_boots", "qty": 1}, "station": "workbench", "list": "epic", "needs": {"ember_core": 1, "iron_bar": 3, "hide": 2}}
 }

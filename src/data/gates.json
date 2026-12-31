@@ -16,6 +16,9 @@
     "missing": "Three pieces are missing from the door", "done": "The runes light up one by one. The door sinks away."
   },
   "forge_door": {
-    "label": "Listen at the door", "needs": {}, "sealed": true, "missing": "Sealed. Behind it, something is hammering, slowly."
-  }
+    "label": "Speak a name", "needs": {}, "boss": "matron",
+    "missing": "It listens for a name, and you have none to give. Behind it, something is hammering, slowly.",
+    "done": "You speak the name the Matron kept. The door opens."
+  },
+  "briar_gate": {"label": "Burn the briars", "needs": {"torch": 1, "essence": 1}, "missing": "Fire alone won't take them. It needs something darker: Dark Essence.", "done": "The briars scream, and burn. Something behind them wakes up."}
 }

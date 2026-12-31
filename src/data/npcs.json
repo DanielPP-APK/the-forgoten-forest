@@ -15,7 +15,9 @@
     "greetings": [
       {"text": "Another one from the trees. Sit, if you like. Nobody here will ask your name. We know better."},
       {"after": "three_names", "text": "Three names to take back, and one of them is yours. Rest while you can."},
-      {"after": "hall_of_names", "text": "Some nights I can hear the hammer from here. I used to think it was my heart."}
+      {"after": "hall_of_names", "text": "Some nights I can hear the hammer from here. I used to think it was my heart."},
+      {"after": "first_name", "text": "There are apple blossoms on my table. In this weather. I think someone is saying goodbye."},
+      {"after": "second_name", "text": "I slept through the night. Two names are free. The last one is the oldest, and it knows you."}
     ],
     "topics": [
       {"ask": "What is this place?", "answer": "Hollow Village. There were forty houses once. Then people died in the forest, one by one, and we forgot them. There are empty beds here, and none of us can say who slept in them."},
@@ -44,6 +46,7 @@
     "greetings": [{"text": "You look pale. Everyone who comes out of the forest looks pale. Are you eating?"}],
     "shop": "odile",
     "topics": [
+      {"ask": "Can people here use magic?", "answer": "Everyone could, once. It only takes a clear head. Put a point into Intellect and you will feel it: a little fire, right behind the eyes. F lets it out, and R turns to another spell. The stronger ones have to be taken from those who hold them."},
       {"ask": "How do I stay healthy?", "answer": "Cook your meat and boil pond water. Our well is clean, so drink from it as much as you like. A good hot meal closes wounds slowly for a few minutes."},
       {"ask": "How do I survive the cold?", "answer": "Stay near a fire or a shelter at night. Hide clothes help a little. In the highlands you want a fur coat, and for that you need two bears to lose an argument with you."},
       {"ask": "What helps against poison?", "answer": "Glowcaps, the pale blue mushrooms that grow in caves. Two of them and some berries, warmed over a fire. It tastes awful and it works at once."}

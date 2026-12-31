@@ -1,15 +1,33 @@
 import zones from '../data/zones.json';
+import { listen } from '../core/EventBus.js';
 import { objectsOf, property } from '../core/mapObjects.js';
 import { notice } from '../core/session.js';
 
 /** Lights that belong to the map: points of type "lamp" with a radius. */
 export class LampSystem {
-  constructor({ map, state, zoneId, lights }) {
-    for (const lamp of objectsOf(map, 'lamp')) {
-      lights.add({ x: lamp.x, y: lamp.y, radius: property(lamp, 'radius'), flicker: true, dim: 0.85 });
-    }
+  constructor({ scene, map, layers, state, zoneId, lights }) {
+    this.lamps = objectsOf(map, 'lamp').map((lamp) => {
+      const radius = property(lamp, 'radius');
+      const light = { x: lamp.x, y: lamp.y, radius, flicker: true, dim: 0.85 };
+      lights.add(light);
+      return { light, radius, tile: layers.solid.getTileAtWorldXY(lamp.x, lamp.y) };
+    });
+    const [tileset] = map.tilesets;
+    this.tiles = Object.fromEntries(
+      Object.entries(tileset.tileProperties).map(([id, { name }]) => [name, Number(id) + tileset.firstgid])
+    );
     this.world = state.world;
     this.wait = zones.zones[zoneId].dark ? 1.5 : 0;
+    listen(scene, 'lamps:set', ({ on }) => this.set(on));
+  }
+
+  /** A forge fire that goes out also looks cold. */
+  set(on) {
+    const { forgeFire, forgeCold } = this.tiles;
+    for (const { light, radius, tile } of this.lamps) {
+      light.radius = on ? radius : 0;
+      if (tile && [forgeFire, forgeCold].includes(tile.index)) tile.index = on ? forgeFire : forgeCold;
+    }
   }
 
   update(seconds) {

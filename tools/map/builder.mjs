@@ -194,6 +194,11 @@ export class MapBuilder {
     this.point('lamp', 'lamp', x, y, { radius });
   }
 
+  /** Where a boss waits, with the size of its arena in tiles. */
+  boss(name, x, y, radius) {
+    this.point(name, 'boss', x, y, { radius: radius * 16 });
+  }
+
   /** Remove trees and rocks from finished ground, without using random numbers. */
   clear(x, y, width, height) {
     this.area(x, y, width, height, (i, j) => {

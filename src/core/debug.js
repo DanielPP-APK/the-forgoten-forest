@@ -21,6 +21,8 @@ window.debug = {
   weather: (kind) => EventBus.emit('weather:set', { kind }),
   /** debug.level(12) */
   level: (level) => (session.state.player.level = level),
+  /** debug.beat('matron') counts a boss as beaten */
+  beat: (boss) => (session.state.bosses[boss] = { kills: 1, returnsAt: 0 }),
   /** debug.go('wilderness') travels there */
   go: (zone) => travel(window.game.scene.getScene('Zone'), zone, 'spawn'),
   state: () => session.state

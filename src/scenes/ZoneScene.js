@@ -11,6 +11,7 @@ import { AUTO } from '../core/saves.js';
 import { session } from '../core/session.js';
 import { Player } from '../entities/Player.js';
 import { AutosaveSystem } from '../systems/AutosaveSystem.js';
+import { BossSystem } from '../systems/BossSystem.js';
 import { CampfireSystem } from '../systems/CampfireSystem.js';
 import { ClockSystem } from '../systems/ClockSystem.js';
 import { CombatSystem } from '../systems/CombatSystem.js';
@@ -23,6 +24,7 @@ import { EquipmentSystem } from '../systems/EquipmentSystem.js';
 import { FxSystem } from '../systems/FxSystem.js';
 import { GateSystem } from '../systems/GateSystem.js';
 import { GatheringSystem } from '../systems/GatheringSystem.js';
+import { HazardSystem } from '../systems/HazardSystem.js';
 import { InteractionSystem } from '../systems/InteractionSystem.js';
 import { ItemUseSystem } from '../systems/ItemUseSystem.js';
 import { LampSystem } from '../systems/LampSystem.js';
@@ -34,6 +36,7 @@ import { ProgressionSystem } from '../systems/ProgressionSystem.js';
 import { ProjectileSystem } from '../systems/ProjectileSystem.js';
 import { QuestSystem } from '../systems/QuestSystem.js';
 import { SleepSystem } from '../systems/SleepSystem.js';
+import { SpellSystem } from '../systems/SpellSystem.js';
 import { SurvivalSystem } from '../systems/SurvivalSystem.js';
 import { TemperatureSystem } from '../systems/TemperatureSystem.js';
 import { TravelSystem } from '../systems/TravelSystem.js';
@@ -42,7 +45,7 @@ import { WeatherSystem } from '../systems/WeatherSystem.js';
 const LAYERS = ['ground', 'detail', 'solid', 'above'];
 const SYSTEMS = [
   ClockSystem, EffectsSystem, SurvivalSystem, GatheringSystem, GateSystem, LampSystem, NpcSystem, CampfireSystem, PlaceableSystem, DeathSystem,
-  InteractionSystem, EquipmentSystem, ItemUseSystem, SleepSystem, EnemySystem, EliteSystem, DodgeSystem, CombatSystem, ProjectileSystem, LootSystem,
+  InteractionSystem, EquipmentSystem, ItemUseSystem, SleepSystem, EnemySystem, EliteSystem, BossSystem, DodgeSystem, SpellSystem, CombatSystem, HazardSystem, ProjectileSystem, LootSystem,
   ProgressionSystem, QuestSystem, FxSystem, WeatherSystem, TemperatureSystem, TravelSystem, AutosaveSystem
 ];
 
@@ -93,6 +96,8 @@ export class ZoneScene extends Phaser.Scene {
       stations: [], // functions that list crafting stations: { station, x, y }
       enemies: new Set(), // replaced by EnemySystem
       inCombat: () => false,
+      ward: { left: 0, seconds: 0 }, // damage that Pale Ward still takes
+      snuffed: false, // true while a boss keeps torches from burning
       sight: 1 // how far enemies see; WeatherSystem lowers it in fog
     };
     session.nearStations = () => this.nearStations(context.stations);

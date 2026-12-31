@@ -36,10 +36,10 @@ export function buildCaves() {
   map.rectangle('to ruins', 'exit', 82, 31, 2, 3, { to: 'ruins', at: 'from_caves' });
   map.point('from_ruins', 'arrival', 79, 32);
 
-  // Where the Hollow Smith works. It stays shut until its own stage.
+  // Where the Hollow Smith works.
   const door = 55;
   map.area(63, door, 4, 3, (x, y) => map.put('solid', x, y, y === door ? TILE.forgeDoor : TILE.caveTop));
-  map.rectangle('forge_door', 'gate', 63, door, 4, 1);
+  map.rectangle('forge_door', 'gate', 63, door, 4, 2);
   map.reserve(61, door - 3, 8, 6);
 
   map.cache('shard_pool', 19, 49);
@@ -65,5 +65,12 @@ export function buildCaves() {
     [0.035, 'solid', TILE.rock], [0.022, 'solid', TILE.iron], [0.012, 'solid', TILE.copper],
     [0.03, 'detail', TILE.glowcap], [0.02, 'detail', TILE.bones], [0.07, 'detail', TILE.pebbles]
   ]);
+  // The way in, behind the door. No random numbers here, so the rest of the map stays the same.
+  map.area(63, door, 4, 3, (x, y) => {
+    map.put('ground', x, y, TILE.ruinFloor + ((x + y) % 4));
+    if (y === door + 2) map.put('solid', x, y, null);
+  });
+  map.rectangle('to forge', 'exit', 63, door + 2, 4, 1, { to: 'forge', at: 'from_caves' });
+  map.point('from_forge', 'arrival', 64, 54);
   map.write('public/assets/maps/map_caves.json');
 }

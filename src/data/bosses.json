@@ -1,0 +1,29 @@
+{
+  "matron": {
+    "name": "The Briar Matron", "sheet": "boss_matron", "directions": 1, "boss": true,
+    "health": 600, "armor": 15, "exp": 900, "gold": {"min": 120, "max": 160}, "loot": "matron", "sound": "creak",
+    "height": 42, "radius": 18, "body": {"width": 26, "height": 10}, "shadow": 3, "knockback": 0,
+    "speed": 24, "near": 40, "wakeAt": 120, "phaseAt": 0.5, "pause": [1.1, 0.7], "returnDays": 5,
+    "wakes": "Roots pull themselves out of the ground", "phaseText": "The thorns close in", "beaten": "She lets go of a name. It is not yours, but you can carry it.",
+    "adds": {"type": "seedling", "count": 2, "every": 13, "most": 4},
+    "ring": {"to": 100, "seconds": 5, "damage": 12},
+    "attacks": {
+      "roots": {"warn": 0.95, "active": 0.25, "rest": 0.9, "damage": 28, "lines": [3, 5], "gap": 0.46, "length": 210, "width": 16, "again": 0.75, "from": 0, "to": 400},
+      "volley": {"warn": 0.75, "rest": 0.9, "damage": 18, "poisonChance": 0.25, "shots": 7, "spread": 1.9, "speed": 125, "size": 5, "reach": 240, "waves": [1, 2], "again": 0.65, "from": 45, "to": 400},
+      "sweep": {"warn": 1.2, "active": 0.2, "rest": 1.1, "damage": 34, "radius": 62, "from": 0, "to": 58}
+    }
+  },
+  "smith": {
+    "name": "The Hollow Smith", "sheet": "boss_smith", "directions": 1, "boss": true,
+    "health": 1000, "armor": 25, "exp": 1700, "gold": {"min": 180, "max": 240}, "loot": "smith", "sound": "clang",
+    "height": 46, "radius": 18, "body": {"width": 26, "height": 10}, "shadow": 3, "knockback": 0,
+    "speed": 46, "near": 34, "wakeAt": 120, "phaseAt": 0.5, "pause": [0.9, 0.6], "returnDays": 5,
+    "wakes": "The hammering stops", "phaseText": "Every fire goes out", "beaten": "The hammer falls. Another name comes loose. Still not yours.",
+    "hammerLight": 88,
+    "attacks": {
+      "slam": {"warn": 1.15, "active": 0.2, "rest": 1.0, "damage": 40, "radius": 44, "ahead": 34, "cracks": [0, 6], "crackWarn": 0.85, "crackLength": 150, "crackWidth": 14, "crackDamage": 26, "from": 0, "to": 70},
+      "arc": {"warn": 1.2, "active": 0.2, "rest": 0.9, "damage": 32, "radius": 140, "arc": 1.57, "embers": [4, 7], "emberSize": 12, "emberSeconds": 3.5, "emberDamage": 14, "from": 0, "to": 130},
+      "chain": {"warn": 0.8, "active": 0.2, "rest": 0.7, "damage": 16, "length": 230, "width": 16, "pull": 480, "slamAfter": 0.35, "from": 60, "to": 400}
+    }
+  }
+}

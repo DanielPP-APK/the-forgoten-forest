@@ -4,11 +4,11 @@
     "stock": {"copper_ore": 8, "copper_bar": 3, "flint": 6, "arrow": 30, "copper_sword": 1, "copper_helmet": 1, "copper_pick": 1}
   },
   "pell": {
-    "gold": 100, "buys": ["weapon", "armor", "ammo", "resource", "accessory", "food", "drink", "tool", "building"],
+    "gold": 100, "buys": ["weapon", "armor", "ammo", "resource", "accessory", "food", "drink", "tool", "building", "potion"],
     "stock": {"wood": 20, "fiber": 20, "hide": 4, "torch": 5, "waterskin": 2, "berries": 10, "arrow": 20, "shelter": 1, "fang_necklace": 1}
   },
   "odile": {
-    "gold": 80, "buys": ["food", "drink", "resource"],
-    "stock": {"bandage": 5, "salve": 3, "water": 3, "cooked_meat": 4, "stew": 2, "mushroom": 6, "antidote": 2}
+    "gold": 80, "buys": ["food", "drink", "resource", "potion"],
+    "stock": {"bandage": 5, "salve": 3, "water": 3, "cooked_meat": 4, "stew": 2, "mushroom": 6, "antidote": 2, "health_potion": 1}
   }
 }

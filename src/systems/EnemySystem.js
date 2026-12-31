@@ -55,12 +55,14 @@ export class EnemySystem {
   }
 
   react(enemy) {
+    if (enemy.def.boss) return;
     if (enemy.def.fearsFire && nearFire(this.player, this.world)) enemy.enter('flee', 2.5);
     else if (CALM.has(enemy.state)) enemy.enter('chase', 0);
     rally(enemy, this.world);
   }
 
   onDeath(enemy) {
+    if (enemy.def.boss) return;
     const { def, spawnKey, x, y } = enemy;
     if (spawnKey) this.memory[spawnKey] = Math.round(this.state.world.minutes + def.respawnHours * 60);
     for (let i = 0; i < (def.split?.count ?? 0); i++) {
@@ -125,7 +127,7 @@ export class EnemySystem {
     }
     const { activeDistance } = balance.enemies;
     for (const enemy of [...this.enemies]) {
-      if (!CALM.has(enemy.state) || this.inView(enemy, 0)) continue;
+      if (enemy.def.boss || !CALM.has(enemy.state) || this.inView(enemy, 0)) continue;
       const far = distance(enemy, this.player) > activeDistance + 100;
       if (far || (enemy.nightOnly && !isNight)) this.remove(enemy);
     }
@@ -160,6 +162,7 @@ export class EnemySystem {
       .map((light) => ({ x: light.x, y: light.y, safe: light.radius * balance.enemies.fireSafety }));
 
     for (const enemy of [...this.enemies]) {
+      if (enemy.def.boss) continue; // BossSystem directs those
       enemy.tick(seconds);
       if (enemy.state === 'dying') {
         enemy.timer -= seconds;

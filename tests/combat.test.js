@@ -25,10 +25,10 @@ test('enemy, loot, weapon and sound data only mention things that exist', () => 
 });
 
 test('spawn points in maps name real enemies', () => {
-  for (const { map, safe } of Object.values(data('zones').zones)) {
+  for (const { map, safe, outside } of Object.values(data('zones').zones)) {
     const { layers } = JSON.parse(fs.readFileSync(new URL(`../public/${map.file}`, import.meta.url)));
     const points = layers.find(({ name }) => name === 'objects').objects.filter(({ type }) => type === 'enemies');
-    assert.equal(points.length > 0, !safe);
+    assert.equal(points.length > 0, !safe && !outside);
     for (const { properties } of points) assert.ok(enemies[properties.find(({ name }) => name === 'enemy').value]);
   }
 });

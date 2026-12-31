@@ -1,4 +1,5 @@
 import balance from '../data/balance.json';
+import zones from '../data/zones.json';
 import { DEPTH } from '../config.js';
 import { EventBus, listen } from '../core/EventBus.js';
 import { playerStats } from '../core/playerStats.js';
@@ -40,6 +41,10 @@ export class CampfireSystem {
   }
 
   place() {
+    if (zones.zones[this.zoneId].outside) {
+      notice('Nothing you build would last here', 'warn');
+      return;
+    }
     const [dx, dy] = AHEAD[this.player.facing];
     const { center } = this.player.body;
     const tileX = Math.floor((center.x + dx) / 16);

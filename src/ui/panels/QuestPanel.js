@@ -8,12 +8,14 @@ import { Panel } from '../Panel.js';
 
 const ROW = 18;
 const HEIGHT = 254;
+const VISIBLE = 11;
 const INFO = 200;
 
 /** Active and finished quests on the left, the chosen one on the right. */
 export class QuestPanel extends Panel {
   hotkey = 'quests';
   selected = null;
+  first = 0; // the quest at the top of the list
 
   build() {
     const { state } = session;
@@ -25,7 +27,9 @@ export class QuestPanel extends Panel {
       return;
     }
     if (!list.includes(this.selected)) this.selected = list.includes(state.trackedQuest) ? state.trackedQuest : list[0];
-    list.forEach((id, i) => {
+    this.list = list;
+    this.scrollTo(list.indexOf(this.selected));
+    list.slice(this.first, this.first + VISIBLE).forEach((id, i) => {
       const y = 25 + i * ROW;
       this.box(12, y, 180, ROW - 1, id === this.selected ? 'slate' : 'slate_dark');
       const tint = isDone(state, id) ? 'stone_light' : quests[id].kind === 'main' ? 'gold' : 'white';
@@ -33,7 +37,33 @@ export class QuestPanel extends Panel {
       if (id === state.trackedQuest) this.text(180, y + 5, '*', 'gold');
       this.choice(12, y, 180, ROW - 1, () => this.track(id), { quest: id });
     });
+    if (list.length > VISIBLE) {
+      const last = Math.min(list.length, this.first + VISIBLE);
+      this.text(18, HEIGHT - 26, `${this.first + 1} to ${last} of ${list.length}`, 'stone_light');
+    }
+    this.focused = list.indexOf(this.selected) - this.first;
     this.details(this.selected, state);
+  }
+
+  /** Move the list as little as possible, so that this row can be seen. */
+  scrollTo(index) {
+    this.first = Math.max(index - VISIBLE + 1, Math.min(this.first, index));
+    this.first = Math.max(0, Math.min(this.first, this.list.length - VISIBLE));
+  }
+
+  select(step) {
+    if (!this.list) return;
+    const index = Math.max(0, Math.min(this.list.length - 1, this.list.indexOf(this.selected) + step));
+    this.selected = this.list[index];
+    this.redraw();
+  }
+
+  move(_dx, dy) {
+    if (dy) this.select(dy);
+  }
+
+  wheel(step) {
+    this.select(step);
   }
 
   focus(index) {

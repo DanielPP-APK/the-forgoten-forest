@@ -1,5 +1,6 @@
 import { Canvas } from './canvas.mjs';
 import { drawGearIcons } from './gear.mjs';
+import { drawMagicIcons } from './magic-icons.mjs';
 
 /** Four burning frames, then cold ash. */
 export function drawCampfire() {
@@ -59,9 +60,10 @@ export function drawArrow() {
 
 /** 60 item icons, 10 across. The order matches "icon" in items.json. */
 export function drawItems() {
-  const sheet = new Canvas(10 * 16, 6 * 16);
+  const sheet = new Canvas(10 * 16, 8 * 16);
   const at = (i) => sheet.cell((i % 10) * 16, Math.floor(i / 10) * 16, 16, 16);
 
+  drawMagicIcons(at);
   const wood = at(0);
   for (const [x, y] of [[2, 9], [4, 5]]) {
     wood.rect(x, y, 10, 4, 'wood');

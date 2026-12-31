@@ -61,7 +61,10 @@
     "poisoned": { "name": "Poisoned", "damagePerSecond": 1, "seconds": 10, "message": "You are poisoned. An antidote stops it." },
     "sick": { "name": "Sick", "damagePerSecond": 0.5, "seconds": 20, "message": "Your stomach turns. Cook meat and boil water." },
     "well_fed": { "name": "Well fed", "good": true, "healPerSecond": 0.5, "seconds": 180, "message": "Well fed: you slowly heal" },
-    "rested": { "name": "Rested", "good": true, "seconds": 300, "expBonus": 0.1, "staminaBonus": 0.1 }
+    "rested": { "name": "Rested", "good": true, "seconds": 300, "expBonus": 0.1, "staminaBonus": 0.1 },
+    "vigor": { "name": "Vigor", "good": true, "seconds": 90, "staminaBonus": 0.6, "message": "You could run all night" },
+    "stoneskin": { "name": "Stoneskin", "good": true, "seconds": 90, "stats": { "armor": 20 }, "message": "Your skin turns hard" },
+    "insight": { "name": "Insight", "good": true, "seconds": 90, "stats": { "magic": 0.3 }, "message": "Your thoughts burn bright" }
   },
   "sleep": { "wakeMinute": 360, "temperature": 50, "hunger": 25, "thirst": 30, "minimum": 5, "enemyDistance": 140, "fadeMs": 700 },
   "shops": { "sellFactor": 0.25 },
@@ -71,6 +74,8 @@
     "pointsPerLevel": 2, "attributeCap": 30
   },
   "skills": { "levelsPerPoint": 2, "tierNeeds": [0, 1, 3], "lastStandBelow": 0.25 },
+  "magic": { "hasteCap": 0.4 },
+  "bosses": { "leaveMargin": 45, "leaveSeconds": 2.5, "dieSeconds": 1.8 },
   "dodge": { "speed": 270, "seconds": 0.16, "safeSeconds": 0.3, "stamina": 20, "cooldown": 0.7 },
   "elites": {
     "chance": 0.06, "fromLevel": 5,

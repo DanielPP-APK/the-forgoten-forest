@@ -1,6 +1,7 @@
 const NO_SKILLS = {
   forage: 0, mine: 0, sleepSaving: 0, noSick: 0, burn: 0, dodge: 0, critDamage: 0, guard: 0, steady: 0,
-  lastStand: 0, food: 0, potency: 0, thrifty: 0, armorFactor: 0
+  lastStand: 0, food: 0, potency: 0, thrifty: 0, armorFactor: 0,
+  magic: 0, haste: 0
 };
 
 export const expToNext = (level, rules) => Math.round(rules.expBase * level ** rules.expPower);
@@ -26,7 +27,18 @@ export function spendPoint(player, attribute, rules) {
   return true;
 }
 
-/** Everything the attributes, worn items and learned skills add up to. */
+/** Take back every spent point. Allowed once, for saves from before Intellect existed. */
+export function resetPoints(player) {
+  if (!player.freeReset) return false;
+  for (const name of Object.keys(player.attributes)) {
+    player.points += player.attributes[name];
+    player.attributes[name] = 0;
+  }
+  player.freeReset = false;
+  return true;
+}
+
+/** Everything the attributes, worn items, learned skills and potions add up to. */
 export function deriveStats(player, balance, attributes, items, skills = {}) {
   const total = { melee: 0, ranged: 0, knockback: 0, crit: 0, speed: 0, health: 0, stamina: 0, resist: 0, thrift: 0, armor: 0, warmth: 0, ...NO_SKILLS };
   for (const [name, { perPoint }] of Object.entries(attributes)) {
@@ -41,6 +53,9 @@ export function deriveStats(player, balance, attributes, items, skills = {}) {
     for (const [stat, amount] of Object.entries(skills[id]?.stats ?? {})) total[stat] += amount;
   }
   total.armor += Math.round(worn * total.armorFactor);
+  for (const name of Object.keys(player.effects)) {
+    for (const [stat, amount] of Object.entries(balance.effects[name]?.stats ?? {})) total[stat] += amount;
+  }
   if (player.stats.health < balance.skills.lastStandBelow * (balance.player.maxStats.health + total.health)) {
     total.melee += total.lastStand;
     total.ranged += total.lastStand;

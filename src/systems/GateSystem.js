@@ -7,13 +7,14 @@ import { objectsOf } from '../core/mapObjects.js';
 import { giveItem, notice, takeItem } from '../core/session.js';
 import { playSound } from '../core/sfx.js';
 import { zoneMemory } from '../core/state.js';
+import { isBeaten } from './bossRules.js';
 import { canCraft, countItem, fits } from './inventoryRules.js';
 
 const CLOSED = 1; // frames in props.png
 const OPENED = 3;
 
 /** Things in the world that open once and stay open: gates (gates.json, where
- * `keep` means the item is only shown and `sealed` that it never opens) and found chests (caches.json). */
+ * `keep` means the item is only shown and `boss` names the boss that must have been beaten) and found chests (caches.json). */
 export class GateSystem {
   constructor(context) {
     Object.assign(this, context);
@@ -47,16 +48,16 @@ export class GateSystem {
     ];
   }
 
-  labelOf({ label, needs, sealed }) {
-    if (sealed) return label;
+  labelOf({ label, needs, boss }) {
+    if (boss) return label;
     const { inventory } = this.state;
     const parts = Object.entries(needs).map(([id, qty]) => `${items[id].name} ${countItem(inventory, id)}/${qty}`);
     return `${label} (${parts.join(', ')})`;
   }
 
   open(gate) {
-    const { needs, missing, done, keep, sealed } = gates[gate.name];
-    if (sealed || !canCraft(this.state.inventory, { needs })) {
+    const { needs, missing, done, keep, boss } = gates[gate.name];
+    if ((boss && !isBeaten(this.state, boss)) || !canCraft(this.state.inventory, { needs })) {
       notice(missing, 'warn');
       return;
     }

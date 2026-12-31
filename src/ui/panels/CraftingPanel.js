@@ -13,9 +13,12 @@ const TABS = [
   { id: 'hand', label: 'By hand' },
   { id: 'workbench', label: 'Workbench', missing: 'Stand near a workbench' },
   { id: 'metal', label: 'Metal', station: 'workbench', missing: 'Stand near a workbench' },
-  { id: 'campfire', label: 'Campfire', missing: 'Stand near a burning campfire' }
+  { id: 'epic', label: 'Epic', station: 'workbench', missing: 'Stand near a workbench' },
+  { id: 'campfire', label: 'Campfire', missing: 'Stand near a burning campfire' },
+  { id: 'brews', label: 'Brews', station: 'campfire', missing: 'Stand near a burning campfire' }
 ];
 const ROW = 18;
+const TAB = 67;
 const listFor = (tab) => Object.values(recipes).filter(({ station = 'hand', list = station }) => list === tab);
 const HEIGHT = 58 + ROW * Math.max(9, ...TABS.map(({ id }) => listFor(id).length));
 
@@ -29,7 +32,7 @@ export class CraftingPanel extends Panel {
     this.list = listFor(this.tab);
     const { station = this.tab } = TABS.find(({ id }) => id === this.tab);
     this.near = this.tab === 'hand' || session.nearStations().has(station);
-    this.window(424, HEIGHT, 'Crafting');
+    this.window(424, HEIGHT, `Crafting   [${keyLabel('switch')}] next list`);
 
     // The recipes come first, so the first one has the focus when the screen opens.
     this.list.forEach((recipe, i) => {
@@ -43,10 +46,9 @@ export class CraftingPanel extends Panel {
       this.choice(12, y, 170, ROW - 1, () => this.make(i), { recipe: i });
     });
     TABS.forEach(({ id, label }, i) => {
-      this.button(12 + i * 78, 24, 74, label, () => this.show(id));
-      if (id === this.tab) this.box(12 + i * 78, 41, 74, 2, 'gold');
+      this.button(12 + i * TAB, 24, TAB - 4, label, () => this.show(id));
+      if (id === this.tab) this.box(12 + i * TAB, 41, TAB - 4, 2, 'gold');
     });
-    this.text(342, 29, `[${keyLabel('switch')}] next`, 'stone_light');
     this.details(this.list[this.selected], inventory);
   }
 
@@ -88,8 +90,8 @@ export class CraftingPanel extends Panel {
     if (!this.near) this.text(202, bottom - 13, missing, 'gold');
     this.button(202, bottom, 96, 'Craft', () => this.make(this.selected), this.near && canCraft(inventory, { needs }));
     const { thing, fire } = this.data;
-    if (thing && this.tab === 'workbench') this.button(308, bottom, 96, 'Pack up', () => this.leave('placed:pack', thing));
-    if (fire && this.tab === 'campfire') this.button(308, bottom, 96, 'Add wood', () => EventBus.emit('campfire:feed', fire));
+    if (thing && ['workbench', 'metal', 'epic'].includes(this.tab)) this.button(308, bottom, 96, 'Pack up', () => this.leave('placed:pack', thing));
+    if (fire && ['campfire', 'brews'].includes(this.tab)) this.button(308, bottom, 96, 'Add wood', () => EventBus.emit('campfire:feed', fire));
   }
 
   leave(event, data) {

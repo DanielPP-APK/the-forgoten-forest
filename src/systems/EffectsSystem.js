@@ -11,15 +11,15 @@ export class EffectsSystem {
     listen(scene, 'effect:add', (effect) => this.add(effect));
   }
 
-  /** `chance` is for things that only sometimes go wrong, such as raw meat. */
-  add({ effect, chance = 1 }) {
+  /** `chance` is for things that only sometimes go wrong, such as raw meat. `longer` is for stronger potions. */
+  add({ effect, chance = 1, longer = 0 }) {
     if (Math.random() >= chance) return;
     const { noSick, resist } = playerStats();
     if (effect === 'sick' && noSick) return;
     const { effects } = this.state.player;
     const { seconds, message, good } = balance.effects[effect];
     if (!effects[effect] && message) notice(message, good ? 'good' : 'bad');
-    effects[effect] = good ? seconds : seconds * (1 - resist);
+    effects[effect] = good ? seconds * (1 + longer) : seconds * (1 - resist);
   }
 
   update(seconds) {

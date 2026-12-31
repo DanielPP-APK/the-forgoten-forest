@@ -4,6 +4,7 @@ import test from 'node:test';
 import { SaveManager } from '../src/core/SaveManager.js';
 import { moveToForest } from '../src/core/moveToForest.js';
 import { createState, zoneMemory } from '../src/core/state.js';
+import { resetPoints } from '../src/systems/progressionRules.js';
 import { countItem } from '../src/systems/inventoryRules.js';
 
 const data = (name) => JSON.parse(fs.readFileSync(new URL(`../src/data/${name}.json`, import.meta.url)));
@@ -73,7 +74,7 @@ test('valid files with impossible contents are refused', () => {
 test('saves from a newer game are left alone', () => {
   const { map, saves, state } = setup();
   saves.save('1', state);
-  map.set(KEY, map.get(KEY).replace('"version":6', '"version":99'));
+  map.set(KEY, map.get(KEY).replace('"version":7', '"version":99'));
   assert.equal(saves.load('1').status, 'newer');
 });
 
@@ -163,6 +164,23 @@ test('a stage 6 save keeps its quests, and nothing is buried under the new rockf
   const people = [state.player, state.world.respawn, state.world.graves[0]].map(tile);
   for (const { x, y } of [...spots, ...people]) assert.ok(isFree(x, y) && x < 90, `${x},${y}`);
   assert.equal(new Set([...spots, ...people].map(({ x, y }) => `${x},${y}`)).size, 7, 'no two in one place');
+});
+
+test('a stage 7 save gets Intellect and one free reset, and keeps the rest', () => {
+  const { map, saves } = setup();
+  map.set(KEY, fs.readFileSync(new URL('./fixtures/save-v6.json', import.meta.url), 'utf8').trim());
+  const { status, state } = saves.load('1');
+  assert.equal(status, 'ok');
+  const { player } = state;
+  assert.deepEqual([player.attributes.intellect, player.attributes.strength, player.points, player.freeReset], [0, 10, 3, true]);
+  assert.deepEqual([state.bosses, player.spell, player.skills.length, state.quests.hall_of_names.status], [{}, null, 5, 'done']);
+  assert.equal(resetPoints(player), true);
+  assert.deepEqual([player.points, Object.values(player.attributes)], [26, [0, 0, 0, 0, 0]]);
+  assert.equal(resetPoints(player), false, 'only once');
+  assert.equal(createState(balance, items, 'forest').player.freeReset, false);
+  state.bosses.matron = { kills: 1 };
+  saves.save('1', state);
+  assert.equal(saves.load('1').status, 'damaged');
 });
 
 test('damaged quests and shops are noticed', () => {

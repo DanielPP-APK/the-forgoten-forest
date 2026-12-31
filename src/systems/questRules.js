@@ -18,6 +18,7 @@ export function progressOf(quest, id, state) {
     let have = 0;
     if (goal.type === 'kill') have = state.quests[id]?.counts[i] ?? 0;
     if (goal.type === 'bring') have = countItem(state.inventory, goal.item);
+    if (goal.type === 'boss') have = state.bosses[goal.boss]?.kills ?? 0;
     // Read from the world itself, so what was opened before the quest began also counts.
     if (goal.type === 'open') {
       const opened = state.world.zones[goal.zone]?.opened ?? [];

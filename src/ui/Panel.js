@@ -150,6 +150,9 @@ export class Panel {
     this.choices[this.focused]?.onConfirm?.();
   }
 
+  /** The mouse wheel: 1 is down, -1 is up. */
+  wheel(_step) {}
+
   /** Other actions, such as quick slot keys. */
   key(_action) {}
 }

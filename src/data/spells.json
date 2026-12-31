@@ -1,0 +1,22 @@
+{
+  "ember_bolt": {
+    "name": "Ember Bolt", "icon": 70, "needs": {"intellect": 1}, "stamina": 14, "cooldown": 1.4,
+    "text": "A bolt of fire toward the cursor.",
+    "damage": 22, "range": 230, "speed": 240, "knockback": 60
+  },
+  "pale_ward": {
+    "name": "Pale Ward", "icon": 71, "needs": {"intellect": 5}, "stamina": 22, "cooldown": 18,
+    "text": "A shell of light that takes the next blows for you.",
+    "absorb": 40, "seconds": 9
+  },
+  "root_snare": {
+    "name": "Root Snare", "icon": 72, "needs": {"boss": "matron"}, "stamina": 22, "cooldown": 9,
+    "text": "Roots hold everything around the cursor. Bosses can't be held, but it hurts them twice as much.",
+    "damage": 18, "radius": 38, "range": 150, "seconds": 2.5, "bossFactor": 2
+  },
+  "veilstep": {
+    "name": "Veilstep", "icon": 73, "needs": {"boss": "smith"}, "stamina": 24, "cooldown": 6,
+    "text": "Step through the dark toward the cursor. Walls and water still stop you.",
+    "range": 95, "safeSeconds": 0.4
+  }
+}

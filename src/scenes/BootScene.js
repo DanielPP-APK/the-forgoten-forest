@@ -84,6 +84,10 @@ export class BootScene extends Phaser.Scene {
 
     this.createWeather();
 
+    const bolt = this.make.graphics({ add: false });
+    bolt.fillStyle(0xffffff, 0.5).fillEllipse(8, 5, 15, 9).fillStyle(0xffffff).fillCircle(11, 5, 3);
+    bolt.generateTexture('fx_bolt', 16, 10).destroy();
+
     const hit = this.make.graphics({ add: false });
     hit.lineStyle(1, 0xf6f1de).strokeCircle(6, 6, 4);
     hit.generateTexture('fx_hit', 12, 12).destroy();

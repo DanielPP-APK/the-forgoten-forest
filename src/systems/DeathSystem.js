@@ -1,5 +1,6 @@
 import balance from '../data/balance.json';
 import items from '../data/items.json';
+import zones from '../data/zones.json';
 import { DEPTH } from '../config.js';
 import { EventBus, listen } from '../core/EventBus.js';
 import { AUTO } from '../core/saves.js';
@@ -37,9 +38,10 @@ export class DeathSystem {
     session.dead = true;
     this.player.die();
     playSound('die');
-    const result = applyDeath(this.state, items, playerStats().max, balance.death);
+    const { outside } = zones.zones[this.zoneId];
+    const result = applyDeath(this.state, items, playerStats().max, balance.death, outside);
     saveTo(AUTO);
-    this.scene.time.delayedCall(1500, () => EventBus.emit('menu:open', { panel: 'death', data: result }));
+    this.scene.time.delayedCall(1500, () => EventBus.emit('menu:open', { panel: 'death', data: { ...result, lair: Boolean(outside) } }));
   }
 
   recover(grave) {

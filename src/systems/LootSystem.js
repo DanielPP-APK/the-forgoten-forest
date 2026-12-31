@@ -15,16 +15,17 @@ export class LootSystem {
     this.pool = new Pool(() => scene.add.image(0, 0, 'items', 0).setDepth(DEPTH.objects + 1).setScale(0.75));
     listen(scene, 'enemy:died', ({ enemy: { def }, x, y }) => {
       const drops = Array.from({ length: def.lootRolls ?? 1 }, () => rollYields(loot[def.loot])).flat();
-      for (const { id, qty } of [...drops, ...rollYields(def.extraLoot ?? [])]) this.drop(id, qty, x, y);
+      for (const { id, qty } of [...drops, ...rollYields(def.extraLoot ?? [])]) this.drop(id, qty, x, y, def.boss ? Infinity : balance.loot.lifeSeconds);
     });
   }
 
-  drop(id, qty, x, y) {
+  /** `lasts` is how many seconds it stays. What a boss leaves behind doesn't fade. */
+  drop(id, qty, x, y, lasts = balance.loot.lifeSeconds) {
     const sprite = this.pool.take();
     sprite.setFrame(items[id].icon).setVisible(true).setAlpha(1);
     sprite.drop = {
       id, qty, x: x + (Math.random() - 0.5) * 18, y: y - 4 + (Math.random() - 0.5) * 10,
-      age: 0, wait: 0.5
+      age: 0, wait: 0.5, lasts
     };
   }
 
@@ -41,7 +42,7 @@ export class LootSystem {
         drop.qty = left;
         drop.wait = 3; // with a full bag, don't complain every frame
       }
-      if (drop.qty > 0 && drop.age < balance.loot.lifeSeconds) continue;
+      if (drop.qty > 0 && drop.age < drop.lasts) continue;
       sprite.setVisible(false);
       this.pool.release(sprite);
     }

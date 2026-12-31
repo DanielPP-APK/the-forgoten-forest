@@ -5,6 +5,7 @@ import { playSound } from '../core/sfx.js';
 import { notice, noticeOnce, session, takeItem } from '../core/session.js';
 import { inSwing, rollDamage } from './combatRules.js';
 import { countItem } from './inventoryRules.js';
+import { soak } from './spellRules.js';
 import { spendStamina } from './vitals.js';
 
 const rules = balance.combat;
@@ -23,8 +24,9 @@ export class CombatSystem {
     listen(this.scene, 'player:struck', (blow) => this.takeBlow(blow));
     listen(this.scene, 'player:dodge', ({ seconds }) => (this.invulnerable = Math.max(this.invulnerable, seconds)));
     listen(this.scene, 'projectile:hit', ({ enemy, weapon, angle }) =>
-      this.strike(enemy, weapon, angle, playerStats().ranged)
+      this.strike(enemy, weapon, angle, weapon.magic ? playerStats().magic : playerStats().ranged)
     );
+    listen(this.scene, 'spell:hit', ({ enemy, weapon, angle }) => this.strike(enemy, weapon, angle, playerStats().magic));
   }
 
   get middle() {
@@ -125,19 +127,33 @@ export class CombatSystem {
     if (enemy.takeHit(result.amount, angle, weapon.knockback * (1 + knockback) * (blocked ? 0.3 : 1))) playSound('death');
   }
 
-  takeBlow({ damage, angle, bleedChance, poisonChance = 0 }) {
+  /** `force` is how hard the blow pushes, if that is not the usual amount. */
+  takeBlow({ damage, angle, bleedChance, poisonChance = 0, force = rules.playerKnockback }) {
     if (this.invulnerable > 0 || session.dead) return;
     const { player } = session.state;
     const { armor, guard, steady } = playerStats();
-    const { amount, crit } = rollDamage({ damage, multiplier: 1 - guard, critChance: rules.critChance, armor }, rules);
+    const blow = rollDamage({ damage, multiplier: 1 - guard, critChance: rules.critChance, armor }, rules);
+    const { crit } = blow;
+    const amount = soak(this.context.ward, blow.amount);
+    if (amount === 0) {
+      this.absorb();
+      return;
+    }
     player.stats.health = Math.max(0, player.stats.health - amount);
     this.invulnerable = rules.invulnerableSeconds;
-    this.player.stagger(angle, rules.playerKnockback * (1 - steady));
+    this.player.stagger(angle, force * (1 - steady));
     this.scene.cameras.main.shake(110, 0.004);
     playSound('hurt');
     EventBus.emit('fx:number', { x: this.player.x, y: this.player.y - 24, text: `-${amount}`, tone: 'bad' });
     if (crit || Math.random() < bleedChance) this.bleed(player, bleedChance);
     EventBus.emit('effect:add', { effect: 'poisoned', chance: poisonChance });
+  }
+
+  /** A ward took the whole blow: no wound, no push. */
+  absorb() {
+    this.invulnerable = rules.invulnerableSeconds / 2;
+    playSound('block');
+    EventBus.emit('fx:number', { x: this.player.x, y: this.player.y - 24, text: 'warded', tone: 'info' });
   }
 
   /** Only enemies with teeth cause bleeding. */

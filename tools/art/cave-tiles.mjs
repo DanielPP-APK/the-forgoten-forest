@@ -65,4 +65,22 @@ export function drawCaveTiles({ at, random, speckle, blob }) {
   rects(at(TILE.bones), [
     [3, 5, 5, 4, 'bone'], [4, 6, 1, 1, 'ink'], [6, 6, 1, 1, 'ink'], [4, 9, 3, 1, 'fog'], [8, 11, 6, 1, 'bone'], [8, 10, 1, 1, 'white'], [13, 12, 1, 1, 'white'], [10, 7, 4, 1, 'fog']
   ]);
+  drawLairTiles(at);
+}
+
+/** Tiles for the two lairs. They use no random numbers, so older tiles stay as they were. */
+function drawLairTiles(at) {
+  rects(at(TILE.briar), [
+    [0, 0, 16, 16, 'forest_black'], [0, 3, 16, 2, 'bark'], [0, 9, 16, 3, 'bark'], [3, 0, 2, 16, 'wood'], [10, 0, 3, 16, 'bark'], [6, 5, 2, 8, 'wood'],
+    [2, 6, 1, 2, 'bone'], [8, 2, 2, 1, 'bone'], [13, 7, 2, 1, 'bone'], [5, 13, 1, 2, 'bone'], [9, 13, 1, 1, 'bone'], [14, 1, 1, 2, 'bone'], [7, 7, 2, 2, 'crimson'], [12, 13, 2, 2, 'crimson']
+  ]);
+  const furnace = (cell, fire) => {
+    rects(cell, [[0, 2, 16, 14, 'slate_dark'], [0, 2, 16, 2, 'stone'], [1, 6, 14, 1, 'ink'], [0, 13, 16, 3, 'ink'], [3, 6, 10, 8, 'ink']]);
+    rects(cell, fire);
+  };
+  furnace(at(TILE.forgeFire), [[4, 8, 8, 6, 'ember'], [5, 7, 2, 4, 'ember'], [9, 7, 2, 4, 'ember'], [5, 10, 6, 4, 'flame'], [7, 8, 2, 4, 'flame'], [6, 12, 4, 2, 'gold']]);
+  furnace(at(TILE.forgeCold), [[4, 12, 8, 2, 'slate'], [6, 11, 3, 1, 'slate'], [10, 13, 1, 1, 'rust']]);
+  rects(at(TILE.anvil), [[1, 4, 14, 4, 'stone_dark'], [1, 4, 14, 1, 'fog'], [0, 5, 2, 2, 'stone_dark'], [5, 8, 6, 3, 'slate'], [3, 11, 10, 4, 'slate_dark'], [3, 11, 10, 1, 'stone_dark']]);
+  rects(at(TILE.roots), [[1, 3, 6, 1, 'bark'], [6, 4, 4, 1, 'wood'], [9, 5, 5, 1, 'bark'], [3, 10, 5, 1, 'wood'], [7, 11, 6, 1, 'bark'], [5, 6, 1, 4, 'bark'], [12, 6, 1, 3, 'wood']]);
+  rects(at(TILE.glowflower), [[7, 8, 1, 6, 'moss'], [5, 5, 5, 3, 'orchid'], [6, 4, 3, 1, 'orchid'], [7, 5, 1, 2, 'white'], [9, 11, 2, 1, 'moss_light'], [3, 10, 2, 2, 'violet'], [4, 12, 1, 2, 'moss']]);
 }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { createState, zoneMemory } from '../src/core/state.js';
+import { recordBossKill } from '../src/systems/bossRules.js';
 import { addItem, countItem } from '../src/systems/inventoryRules.js';
 import {
   acceptQuest, endOf, finishQuest, isAvailable, isReady, progressOf, questsAt, recordKill
@@ -13,6 +14,7 @@ const [items, balance, npcs, quests, shops, enemies, recipes, assets, gates, cac
   ['items', 'balance', 'npcs', 'quests', 'shops', 'enemies', 'recipes', 'assets', 'gates', 'caches', 'zones']
     .map((name) => json(`src/data/${name}.json`));
 const skills = json('src/data/skills.json');
+const bosses = json('src/data/bosses.json');
 const fresh = () => createState(balance, items, start);
 
 test('every villager stands somewhere, has pictures, and says things that fit the window', () => {
@@ -37,6 +39,7 @@ test('quests only mention things that exist, and their texts fit', () => {
     for (const { id: item } of [...(quest.gives ?? []), ...(quest.reward.items ?? [])]) assert.ok(items[item], id);
     for (const goal of quest.goals) {
       if (goal.type === 'kill') assert.ok(goal.elite || enemies[goal.enemy], id);
+      else if (goal.type === 'boss') assert.ok(bosses[goal.boss], id);
       else if (goal.type === 'bring') assert.ok(items[goal.item], id);
       else {
         const names = goal.names ?? [goal.name];
@@ -61,6 +64,13 @@ test('the main story can be played from start to end', () => {
     assert.deepEqual(questsAt(quests, state, endOf(quests[id])).ready, [id]);
     assert.equal(finishQuest(quests[id], id, state, items), 'ok');
     assert.equal(isAvailable(quests, state, id), false);
+  }
+  for (const [id, boss] of [['first_name', 'matron'], ['second_name', 'smith']]) {
+    assert.ok(isAvailable(quests, state, id), id);
+    acceptQuest(quests[id], id, state, items);
+    assert.equal(isReady(quests[id], id, state), false);
+    recordBossKill(state, boss, bosses[boss]);
+    assert.equal(finishQuest(quests[id], id, state, items), 'ok');
   }
   assert.equal(countItem(state.inventory, 'stew'), 2);
 });

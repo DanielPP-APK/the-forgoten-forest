@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import balance from '../data/balance.json';
 import items from '../data/items.json';
+import spells from '../data/spells.json';
 import zones from '../data/zones.json';
 import { keyLabel } from '../core/bindings.js';
 import { listen } from '../core/EventBus.js';
@@ -10,11 +11,13 @@ import { dayOf, timeText } from '../systems/clockRules.js';
 import { countItem } from '../systems/inventoryRules.js';
 import { expToNext } from '../systems/progressionRules.js';
 import { skillPoints } from '../systems/skillRules.js';
+import { chosenSpell } from '../systems/spellRules.js';
 import { currentGoal } from '../ui/questText.js';
 import { TONES, addText, color } from '../ui/theme.js';
 
 const MARGIN = 6;
 const BAR_WIDTH = 80;
+const BOSS_WIDTH = 220;
 const BARS = [
   { stat: 'health', label: 'HP', fill: 'crimson' },
   { stat: 'stamina', label: 'ST', fill: 'moss' },
@@ -46,6 +49,8 @@ export class HudScene extends Phaser.Scene {
     this.slots = state.quickSlots.map((_, i) => this.createSlot(i));
     this.notices = [];
     this.createExp();
+    this.createSpell();
+    this.createBoss();
 
     this.layout();
     this.scale.on('resize', this.layout, this);
@@ -107,6 +112,50 @@ export class HudScene extends Phaser.Scene {
     this.expBar = this.add.rectangle(0, 0, 80, 3, color('gold')).setOrigin(0);
   }
 
+  /** The chosen spell, to the right of the quick slots. A shade shrinks while it is not ready. */
+  createSpell() {
+    const slot = this.createSlot(0);
+    slot.number.setText(keyLabel('cast'));
+    this.spell = { ...slot, shade: this.add.rectangle(0, 0, 20, 0, color('black'), 0.7).setOrigin(0) };
+    this.spell.icon.setDepth(0);
+  }
+
+  createBoss() {
+    this.boss = null;
+    this.bossName = addText(this, 0, 0, '', 'gold').setOrigin(0.5, 0);
+    this.bossBack = this.add.rectangle(0, 0, BOSS_WIDTH + 2, 8, color('black')).setOrigin(0);
+    this.bossBar = this.add.rectangle(0, 0, BOSS_WIDTH, 6, color('crimson')).setOrigin(0);
+    this.bossMark = this.add.rectangle(0, 0, 1, 8, color('gold')).setOrigin(0);
+    listen(this, 'boss:start', ({ boss }) => this.setBoss(boss));
+    listen(this, 'boss:end', () => this.setBoss(null));
+  }
+
+  setBoss(boss) {
+    this.boss = boss;
+    this.placeNotices();
+  }
+
+  showBoss() {
+    const { boss } = this;
+    for (const part of [this.bossName, this.bossBack, this.bossBar, this.bossMark]) part.setVisible(Boolean(boss));
+    if (!boss) return;
+    this.setText(this.bossName, boss.def.name);
+    this.bossBar.width = Math.ceil((Math.max(0, boss.hp) / boss.def.health) * BOSS_WIDTH);
+    this.bossMark.x = this.bossBack.x + 1 + Math.round(boss.def.phaseAt * BOSS_WIDTH);
+  }
+
+  showSpell() {
+    const id = chosenSpell(session.state, spells);
+    const { frame, icon, number, count, shade } = this.spell;
+    for (const part of [frame, icon, number, count, shade]) part.setVisible(Boolean(id));
+    if (!id) return;
+    icon.setFrame(spells[id].icon);
+    const wait = session.spellWaits?.[id] ?? 0;
+    shade.height = Math.ceil(20 * Math.min(1, wait / spells[id].cooldown));
+    this.setText(count, wait > 0 ? String(Math.ceil(wait)) : '');
+    icon.setAlpha(session.state.player.stats.stamina < spells[id].stamina ? 0.35 : 1);
+  }
+
   createSlot(i) {
     const frame = this.add.rectangle(0, 0, 22, 22, color('ink'), 0.85).setOrigin(0);
     frame.setStrokeStyle(1, color('stone'));
@@ -123,14 +172,19 @@ export class HudScene extends Phaser.Scene {
     const middle = Math.round(width / 2);
     this.clock.setPosition(middle, MARGIN);
     this.fps.setPosition(width - MARGIN, MARGIN);
-    this.title.setPosition(middle, 40);
     this.prompt.setPosition(middle, height - 40);
     this.level.setPosition(MARGIN, height - 22);
     this.points.setPosition(MARGIN, height - 34);
     this.expBack.setPosition(MARGIN, height - 11);
     this.expBar.setPosition(MARGIN + 1, height - 10);
-    this.slots.forEach(({ frame, icon, number, count }, i) => {
-      const x = middle - this.slots.length * 13 + i * 26;
+    this.bossName.setPosition(middle, 22);
+    this.bossBack.setPosition(middle - BOSS_WIDTH / 2 - 1, 34);
+    this.bossBar.setPosition(middle - BOSS_WIDTH / 2, 35);
+    this.bossMark.setPosition(middle, 34);
+    this.title.setPosition(middle, 48);
+    this.spell.shade.setPosition(middle + this.slots.length * 13 + 9, height - 29);
+    [...this.slots, this.spell].forEach(({ frame, icon, number, count }, i) => {
+      const x = middle - this.slots.length * 13 + i * 26 + (i === this.slots.length ? 8 : 0);
       const y = height - 30;
       frame.setPosition(x, y);
       icon.setPosition(x + 3, y + 3);
@@ -190,6 +244,8 @@ export class HudScene extends Phaser.Scene {
     const { minutes } = state.world;
     this.setText(this.clock, `Day ${dayOf(minutes)}  ${timeText(minutes)}`);
     this.placeNotices();
+    this.showSpell();
+    this.showBoss();
   }
 
   pointsText(points, skills) {
@@ -220,7 +276,8 @@ export class HudScene extends Phaser.Scene {
   }
 
   placeNotices() {
-    this.notices.forEach((label, i) => label.setPosition(this.scale.width - MARGIN, 22 + i * 12));
+    const top = this.boss ? 48 : 22; // below the bar of a boss
+    this.notices.forEach((label, i) => label.setPosition(this.scale.width - MARGIN, top + i * 12));
   }
 
   showTitle(name) {

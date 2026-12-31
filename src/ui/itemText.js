@@ -21,9 +21,11 @@ const STATS = {
   speed: (value) => `Speed ${percent(value)}`,
   crit: (value) => `Critical ${percent(value)}`,
   melee: (value) => `Melee ${percent(value)}`,
-  ranged: (value) => `Bow ${percent(value)}`
+  ranged: (value) => `Bow ${percent(value)}`,
+  magic: (value) => `Magic ${percent(value)}`,
+  haste: (value) => `Spells ready ${Math.round(value * 100)}% sooner`
 };
-const BARS = { hunger: 'Food', thirst: 'Water', health: 'Health' };
+const BARS = { hunger: 'Food', thirst: 'Water', health: 'Health', stamina: 'Stamina' };
 
 export const rarityColor = ({ rarity = 'common' }) => RARITIES[rarity].color;
 
@@ -36,6 +38,13 @@ function difference(item, value, read) {
   if (!worn || worn === item) return '';
   const change = value - read(worn);
   return change === 0 ? ' (same)' : ` (${change > 0 ? '+' : ''}${change})`;
+}
+
+/** What a good effect does, for example "Stoneskin: Armor +20 for 90s". */
+function giftText({ name, stats, staminaBonus, seconds }) {
+  if (stats) return `${name}: ${Object.entries(stats).map(([stat, value]) => STATS[stat](value)).join(', ')} for ${seconds}s`;
+  if (staminaBonus) return `${name}: faster stamina for ${seconds}s`;
+  return `${name}: heals over time`;
 }
 
 /** What an item does, at most three short lines. */
@@ -57,7 +66,7 @@ export function effectLines(id) {
   if (item.restore) {
     lines.push(Object.entries(item.restore).map(([name, amount]) => `${BARS[name]} +${amount}`).join('  '));
   }
-  if (item.gives) lines.push(`${balance.effects[item.gives].name}: heals over time`);
+  if (item.gives) lines.push(giftText(balance.effects[item.gives]));
   if (item.cures) lines.push(`Stops: ${item.cures.map((name) => balance.effects[name].name.toLowerCase()).join(', ')}`);
   if (item.risk) lines.push(`${Math.round(item.risk.chance * 100)}% chance to feel sick`);
   return lines;

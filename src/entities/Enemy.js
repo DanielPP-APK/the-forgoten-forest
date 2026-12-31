@@ -19,7 +19,11 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
 
   /** Bring it into the world. `spawnKey` links it to a spawn point, or is null. */
   spawn(type, x, y, spawnKey = null, elite = false) {
-    const def = elite ? eliteOf(enemies[type], balance.elites) : enemies[type];
+    return this.setup(type, elite ? eliteOf(enemies[type], balance.elites) : enemies[type], x, y, spawnKey, elite);
+  }
+
+  /** Start afresh with the given numbers. */
+  setup(type, def, x, y, spawnKey = null, elite = false) {
     Object.assign(this, {
       type, def, spawnKey,
       elite: elite ? def.elite : null, // its special ability
@@ -58,6 +62,11 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
 
   get alive() {
     return this.state !== 'retired' && this.state !== 'dying';
+  }
+
+  /** Can nothing hold it in place? */
+  get steadfast() {
+    return false;
   }
 
   get middleY() {

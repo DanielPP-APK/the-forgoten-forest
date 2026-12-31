@@ -6,6 +6,8 @@
     "right": ["D", "RIGHT"],
     "run": ["SHIFT"],
     "dodge": ["SPACE"],
+    "cast": ["F"],
+    "spell": ["R"],
     "interact": ["E"],
     "confirm": ["ENTER"],
     "inventory": ["I"],

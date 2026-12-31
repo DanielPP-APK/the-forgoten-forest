@@ -39,6 +39,7 @@ export function buildWilderness() {
   ]);
   map.copper(20, () => true);
   caveEntrance(map);
+  groveEntrance(map);
   map.write('public/assets/maps/map_wilderness.json');
 }
 
@@ -55,4 +56,19 @@ function caveEntrance(map) {
   map.rectangle('rockfall', 'gate', 92, 55, 2, 3);
   map.rectangle('to caves', 'exit', 94, 55, 2, 3, { to: 'caves', at: 'from_wilderness' });
   map.point('from_caves', 'arrival', 89, 56);
+}
+
+/**
+ * The way to the Briar Matron, in the west. Added in stage 8. Only the outermost two columns get
+ * something new and solid. Nobody could ever build there, so no save has anything in the way.
+ */
+function groveEntrance(map) {
+  map.clear(2, 36, 15, 3);
+  map.area(0, 36, 17, 3, (x, y) => map.put('ground', x, y, TILE.path + ((x * 7 + y * 3) % 2)));
+  map.area(0, 36, 1, 3, (x, y) => map.put('solid', x, y, null));
+  map.area(1, 36, 1, 3, (x, y) => map.put('solid', x, y, TILE.briar));
+  for (const [x, y] of [[3, 36], [5, 38], [8, 37]]) map.put('detail', x, y, TILE.roots);
+  map.rectangle('briar_gate', 'gate', 1, 36, 1, 3);
+  map.rectangle('to grove', 'exit', 0, 36, 1, 3, { to: 'grove', at: 'from_wilderness' });
+  map.point('from_grove', 'arrival', 6, 37);
 }
