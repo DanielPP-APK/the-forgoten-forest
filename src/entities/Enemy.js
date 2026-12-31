@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
+import assets from '../data/assets.json';
 import balance from '../data/balance.json';
 import enemies from '../data/enemies.json';
 import { DEPTH } from '../config.js';
 import { EventBus } from '../core/EventBus.js';
 import { eliteOf } from '../systems/eliteRules.js';
-import { color } from '../ui/theme.js';
 
 /** One reusable enemy. Its numbers come from enemies.json, its decisions from entities/ai. */
 export class Enemy extends Phaser.Physics.Arcade.Sprite {
@@ -35,7 +35,10 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
       state: 'idle',
       timer: 0.5 + Math.random() * 2,
       aim: 0,
-      facing: 'down',
+      left: Math.random() < 0.5, // art is drawn facing right
+      upright: Math.random() < 0.5, // facing up or down, not to a side
+      up: false,
+      hold: 0, // seconds until it may turn again
       struck: false, // whether the current attack already hit
       provoked: 0,
       avoid: 0, avoidSide: 1,
@@ -43,11 +46,13 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
       knock: { x: 0, y: 0, left: 0 },
       memory: {} // scratch space for its behavior
     });
-    this.setTexture(def.sheet).setOrigin(0.5, 1).setScale(def.scale ?? 1).setAlpha(1);
+    const detail = assets.sheets[def.sheet].detail ?? 1; // pixels of the picture for each pixel of the world
+    this.setTexture(def.sheet).setOrigin(0.5, 1).setScale((def.scale ?? 1) / detail).setAlpha(1);
     this.untint();
     this.enableBody(true, x, y, true, true);
-    this.body.setSize(def.body.width, def.body.height, false);
-    this.body.setOffset((this.width - def.body.width) / 2, this.height - def.body.height);
+    const [width, height] = [def.body.width * detail, def.body.height * detail];
+    this.body.setSize(width, height, false);
+    this.body.setOffset((this.width - width) / 2, this.height - height);
     this.shadow.setVisible(true).setScale(def.shadow ?? def.scale ?? 1);
     this.animate('idle');
     return this;
@@ -79,8 +84,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   }
 
   untint() {
-    if (this.def.tint) this.setTint(color(this.def.tint));
-    else this.clearTint();
+    this.clearTint();
   }
 
   enrage(def) {
@@ -119,28 +123,42 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.enter('dying', 0.45);
     this.setVelocity(0, 0);
     this.body.enable = false;
-    this.play(`${this.def.sheet}_die`);
+    this.setFlipX(this.left).play(`${this.def.sheet}_die`); // drawn from the side only
     EventBus.emit('enemy:died', { enemy: this, type: this.type, x: this.x, y: this.y });
     return true;
   }
 
+  /** The side of it that we see. */
+  get view() {
+    if (this.upright) return this.up ? 'up' : 'down';
+    return this.left ? 'left' : 'right';
+  }
+
   faceAngle(angle) {
-    const dx = Math.cos(angle);
-    const dy = Math.sin(angle);
-    if (Math.abs(dx) > Math.abs(dy) * 0.9) this.facing = dx > 0 ? 'right' : 'left';
-    else this.facing = dy > 0 ? 'down' : 'up';
+    // In a crowd every push changes its path, so a walker keeps its view for a moment.
+    if (this.hold > 0 && this.state !== 'windup' && this.state !== 'alert') return;
+    const before = this.view;
+    const [dx, dy] = [Math.cos(angle), Math.sin(angle)];
+    if (Math.abs(dx) > 0.15) this.left = dx < 0; // going straight up or down, it keeps its side
+    if (Math.abs(dy) > 0.15) this.up = dy < 0;
+    // On a diagonal it keeps the view it has, so it does not flicker between two.
+    this.upright = Math.abs(dy) > Math.abs(dx) * (this.upright ? 0.8 : 1.25);
+    if (this.view !== before) this.hold = 0.25;
   }
 
   animate(action) {
-    const { sheet, directions } = this.def;
-    const side = directions === 1 ? 'any' : this.facing === 'left' ? 'right' : this.facing;
-    this.setFlipX(this.facing === 'left');
+    const { sheet } = this.def;
+    const { rows } = assets.directional[sheet];
+    const { view } = this;
+    const side = rows.length === 1 ? rows[0] : view === 'left' ? 'right' : view;
+    this.setFlipX(rows.length === 1 ? this.left : view === 'left');
     this.play(`${sheet}_${action}_${side}`, true);
   }
 
   /** Runs every frame, whatever it is doing. */
   tick(seconds) {
     this.provoked = Math.max(0, this.provoked - seconds);
+    this.hold = Math.max(0, this.hold - seconds);
     if (this.flash > 0) {
       this.flash -= seconds;
       if (this.flash <= 0) this.untint();

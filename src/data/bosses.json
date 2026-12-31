@@ -1,6 +1,6 @@
 {
   "matron": {
-    "name": "The Briar Matron", "sheet": "boss_matron", "directions": 1, "boss": true,
+    "name": "The Briar Matron", "sheet": "boss_matron", "boss": true,
     "health": 600, "armor": 15, "exp": 900, "gold": {"min": 120, "max": 160}, "loot": "matron", "sound": "creak",
     "height": 42, "radius": 18, "body": {"width": 26, "height": 10}, "shadow": 3, "knockback": 0,
     "speed": 24, "near": 40, "wakeAt": 120, "phaseAt": 0.5, "pause": [1.1, 0.7], "returnDays": 5,
@@ -14,7 +14,7 @@
     }
   },
   "smith": {
-    "name": "The Hollow Smith", "sheet": "boss_smith", "directions": 1, "boss": true,
+    "name": "The Hollow Smith", "sheet": "boss_smith", "boss": true,
     "health": 1200, "armor": 25, "exp": 1700, "gold": {"min": 180, "max": 240}, "loot": "smith", "sound": "clang",
     "height": 46, "radius": 18, "body": {"width": 26, "height": 10}, "shadow": 3, "knockback": 0,
     "speed": 46, "near": 34, "wakeAt": 120, "phaseAt": 0.5, "pause": [0.9, 0.6], "returnDays": 5,
@@ -27,7 +27,7 @@
     }
   },
   "unremembered": {
-    "name": "The Unremembered", "sheet": "boss_unremembered", "directions": 1, "boss": true,
+    "name": "The Unremembered", "sheet": "boss_unremembered", "boss": true,
     "health": 1600, "armor": 30, "exp": 2600, "gold": {"min": 300, "max": 400}, "loot": "unremembered", "sound": "whisper",
     "height": 48, "radius": 16, "body": {"width": 22, "height": 10}, "shadow": 2, "knockback": 0,
     "speed": [50, 50, 62], "near": 36, "wakeAt": 120, "phaseAt": [0.5, 0.2], "pause": [0.9, 0.7, 0.45], "returnDays": 5,

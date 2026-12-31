@@ -16,7 +16,7 @@ Both `make` commands keep existing files. Add `-- --force` to replace them, whic
 **Cloudflare Pages:** build command `npm run build`, output folder `dist`.
 
 - Replace art by overwriting its file in `public/assets/` at the same size and layout.
-- The character and the item icons are not redrawn by `make:art`. Their pictures have two pixels for each pixel of the world (`detail` in `src/data/assets.json`).
+- The character, the item icons and the monsters are not redrawn by `make:art`. Their pictures have two pixels for each pixel of the world (`detail` in `src/data/assets.json`).
 - Edit maps by opening `public/assets/maps/*.json` in Tiled. Painted trees, rocks, bushes, redcaps, grass tufts and water can all be gathered from.
 - With `npm run dev`, the browser console offers testing shortcuts such as `debug.hour(20)`, `debug.stat('health', 5)` and `debug.give('wood', 10)`.
 - Falling leaves, snow, dust, sparks and water are set in `src/data/effects.json`.

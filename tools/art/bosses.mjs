@@ -1,5 +1,5 @@
 import { Canvas } from './canvas.mjs';
-import { POSES } from './enemies.mjs';
+import { POSES } from './poses.mjs';
 import { ball, box, chain, dots, line, part, rects } from './shape.mjs';
 
 const SIZE = 64;

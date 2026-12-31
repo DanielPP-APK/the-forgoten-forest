@@ -8,12 +8,16 @@
     "sketches": {"file": "assets/sprites/sketches.png", "frameWidth": 120, "frameHeight": 84},
     "player_attack": {"file": "assets/sprites/player_attack.png", "frameWidth": 40, "frameHeight": 48, "detail": 2},
     "fx_bits": {"file": "assets/sprites/fx_bits.png", "frameWidth": 5, "frameHeight": 5},
-    "enemy_slime": {"file": "assets/sprites/enemy_slime.png", "frameWidth": 16, "frameHeight": 16},
-    "enemy_wolf": {"file": "assets/sprites/enemy_wolf.png", "frameWidth": 32, "frameHeight": 24},
-    "enemy_boar": {"file": "assets/sprites/enemy_boar.png", "frameWidth": 32, "frameHeight": 24},
-    "enemy_goblin": {"file": "assets/sprites/enemy_goblin.png", "frameWidth": 16, "frameHeight": 24},
-    "enemy_skeleton": {"file": "assets/sprites/enemy_skeleton.png", "frameWidth": 16, "frameHeight": 24},
-    "enemy_bear": {"file": "assets/sprites/enemy_bear.png", "frameWidth": 40, "frameHeight": 32},
+    "enemy_slime": {"file": "assets/sprites/enemy_slime.png", "frameWidth": 48, "frameHeight": 34, "detail": 2},
+    "enemy_slime_small": {"file": "assets/sprites/enemy_slime_small.png", "frameWidth": 32, "frameHeight": 28, "detail": 2},
+    "enemy_wolf": {"file": "assets/sprites/enemy_wolf.png", "frameWidth": 68, "frameHeight": 42, "detail": 2},
+    "enemy_boar": {"file": "assets/sprites/enemy_boar.png", "frameWidth": 72, "frameHeight": 44, "detail": 2},
+    "enemy_goblin": {"file": "assets/sprites/enemy_goblin.png", "frameWidth": 52, "frameHeight": 50, "detail": 2},
+    "enemy_bear": {"file": "assets/sprites/enemy_bear.png", "frameWidth": 88, "frameHeight": 70, "detail": 2},
+    "enemy_slime_venom": {"file": "assets/sprites/enemy_slime_venom.png", "frameWidth": 52, "frameHeight": 46, "detail": 2},
+    "enemy_skeleton": {"file": "assets/sprites/enemy_skeleton.png", "frameWidth": 52, "frameHeight": 54, "detail": 2},
+    "enemy_skeleton_frail": {"file": "assets/sprites/enemy_skeleton_frail.png", "frameWidth": 44, "frameHeight": 48, "detail": 2},
+    "enemy_seedling": {"file": "assets/sprites/enemy_seedling.png", "frameWidth": 40, "frameHeight": 40, "detail": 2},
     "boss_matron": {"file": "assets/sprites/boss_matron.png", "frameWidth": 64, "frameHeight": 64},
     "boss_smith": {"file": "assets/sprites/boss_smith.png", "frameWidth": 64, "frameHeight": 64},
     "boss_unremembered": {"file": "assets/sprites/boss_unremembered.png", "frameWidth": 64, "frameHeight": 64}
@@ -52,6 +56,28 @@
         "swing": {"from": 0, "count": 4, "fps": 14, "loop": false}
       }
     },
+    "enemy_slime": {
+      "columns": 13,
+      "rows": ["any"],
+      "actions": {
+        "idle": {"from": 0, "count": 2, "fps": 2},
+        "walk": {"from": 2, "count": 4, "fps": 9},
+        "windup": {"from": 6, "count": 1, "fps": 1},
+        "attack": {"from": 7, "count": 2, "fps": 10},
+        "hurt": {"from": 9, "count": 1, "fps": 1}
+      }
+    },
+    "enemy_slime_small": {
+      "columns": 13,
+      "rows": ["any"],
+      "actions": {
+        "idle": {"from": 0, "count": 2, "fps": 2},
+        "walk": {"from": 2, "count": 4, "fps": 9},
+        "windup": {"from": 6, "count": 1, "fps": 1},
+        "attack": {"from": 7, "count": 2, "fps": 10},
+        "hurt": {"from": 9, "count": 1, "fps": 1}
+      }
+    },
     "enemy_wolf": {
       "columns": 10,
       "rows": ["down", "up", "right"],
@@ -85,6 +111,28 @@
         "hurt": {"from": 9, "count": 1, "fps": 1}
       }
     },
+    "enemy_bear": {
+      "columns": 10,
+      "rows": ["down", "up", "right"],
+      "actions": {
+        "idle": {"from": 0, "count": 2, "fps": 2},
+        "walk": {"from": 2, "count": 4, "fps": 9},
+        "windup": {"from": 6, "count": 1, "fps": 1},
+        "attack": {"from": 7, "count": 2, "fps": 10},
+        "hurt": {"from": 9, "count": 1, "fps": 1}
+      }
+    },
+    "enemy_slime_venom": {
+      "columns": 13,
+      "rows": ["any"],
+      "actions": {
+        "idle": {"from": 0, "count": 2, "fps": 2},
+        "walk": {"from": 2, "count": 4, "fps": 9},
+        "windup": {"from": 6, "count": 1, "fps": 1},
+        "attack": {"from": 7, "count": 2, "fps": 10},
+        "hurt": {"from": 9, "count": 1, "fps": 1}
+      }
+    },
     "enemy_skeleton": {
       "columns": 10,
       "rows": ["down", "up", "right"],
@@ -96,12 +144,23 @@
         "hurt": {"from": 9, "count": 1, "fps": 1}
       }
     },
-    "enemy_bear": {
+    "enemy_skeleton_frail": {
       "columns": 10,
       "rows": ["down", "up", "right"],
       "actions": {
         "idle": {"from": 0, "count": 2, "fps": 2},
-        "walk": {"from": 2, "count": 4, "fps": 6},
+        "walk": {"from": 2, "count": 4, "fps": 9},
+        "windup": {"from": 6, "count": 1, "fps": 1},
+        "attack": {"from": 7, "count": 2, "fps": 10},
+        "hurt": {"from": 9, "count": 1, "fps": 1}
+      }
+    },
+    "enemy_seedling": {
+      "columns": 13,
+      "rows": ["any"],
+      "actions": {
+        "idle": {"from": 0, "count": 2, "fps": 2},
+        "walk": {"from": 2, "count": 4, "fps": 9},
         "windup": {"from": 6, "count": 1, "fps": 1},
         "attack": {"from": 7, "count": 2, "fps": 10},
         "hurt": {"from": 9, "count": 1, "fps": 1}
@@ -139,17 +198,6 @@
         "attack": {"from": 7, "count": 2, "fps": 8},
         "hurt": {"from": 9, "count": 1, "fps": 1}
       }
-    },
-    "enemy_slime": {
-      "columns": 10,
-      "rows": ["any"],
-      "actions": {
-        "idle": {"from": 0, "count": 2, "fps": 2},
-        "walk": {"from": 2, "count": 4, "fps": 9},
-        "windup": {"from": 6, "count": 1, "fps": 1},
-        "attack": {"from": 7, "count": 2, "fps": 10},
-        "hurt": {"from": 9, "count": 1, "fps": 1}
-      }
     }
   },
   "animations": {
@@ -161,14 +209,18 @@
     "npc_bram": {"sheet": "npcs", "from": 10, "count": 2, "fps": 1.4, "loop": true},
     "player_die": {"sheet": "player", "from": 45, "count": 4, "fps": 5, "loop": false},
     "campfire_lit": {"sheet": "campfire", "from": 0, "count": 4, "fps": 8, "loop": true},
+    "enemy_slime_die": {"sheet": "enemy_slime", "from": 10, "count": 3, "fps": 8, "loop": false},
+    "enemy_slime_small_die": {"sheet": "enemy_slime_small", "from": 10, "count": 3, "fps": 8, "loop": false},
     "enemy_wolf_die": {"sheet": "enemy_wolf", "from": 30, "count": 3, "fps": 7, "loop": false},
     "enemy_boar_die": {"sheet": "enemy_boar", "from": 30, "count": 3, "fps": 7, "loop": false},
     "enemy_goblin_die": {"sheet": "enemy_goblin", "from": 30, "count": 3, "fps": 7, "loop": false},
-    "enemy_skeleton_die": {"sheet": "enemy_skeleton", "from": 30, "count": 3, "fps": 7, "loop": false},
     "enemy_bear_die": {"sheet": "enemy_bear", "from": 30, "count": 3, "fps": 7, "loop": false},
+    "enemy_slime_venom_die": {"sheet": "enemy_slime_venom", "from": 10, "count": 3, "fps": 8, "loop": false},
+    "enemy_skeleton_die": {"sheet": "enemy_skeleton", "from": 30, "count": 3, "fps": 7, "loop": false},
+    "enemy_skeleton_frail_die": {"sheet": "enemy_skeleton_frail", "from": 30, "count": 3, "fps": 7, "loop": false},
+    "enemy_seedling_die": {"sheet": "enemy_seedling", "from": 10, "count": 3, "fps": 8, "loop": false},
     "boss_matron_die": {"sheet": "boss_matron", "from": 10, "count": 3, "fps": 3, "loop": false},
     "boss_smith_die": {"sheet": "boss_smith", "from": 10, "count": 3, "fps": 3, "loop": false},
-    "boss_unremembered_die": {"sheet": "boss_unremembered", "from": 10, "count": 3, "fps": 3, "loop": false},
-    "enemy_slime_die": {"sheet": "enemy_slime", "from": 10, "count": 3, "fps": 8, "loop": false}
+    "boss_unremembered_die": {"sheet": "boss_unremembered", "from": 10, "count": 3, "fps": 3, "loop": false}
   }
 }

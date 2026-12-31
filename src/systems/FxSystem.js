@@ -69,7 +69,7 @@ export class FxSystem {
     for (const enemy of this.context.enemies) {
       if (!enemy.alive || enemy.def.boss || enemy.hp >= enemy.def.health) continue; // bosses have a bar on the HUD
       const x = Math.round(enemy.x) - 9;
-      const y = Math.round(enemy.y - enemy.height * enemy.scaleY) - 3;
+      const y = Math.round(enemy.y - (enemy.def.height + 8) * (enemy.def.scale ?? 1)) - 3;
       this.bars.fillStyle(color('black')).fillRect(x, y, 18, 3);
       this.bars.fillStyle(color('crimson')).fillRect(x + 1, y + 1, Math.ceil((enemy.hp / enemy.def.health) * 16), 1);
     }
