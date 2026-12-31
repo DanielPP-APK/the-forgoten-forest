@@ -14,9 +14,8 @@ const { detail, frameWidth, frameHeight } = assets.sheets.player;
 const GRIP = {
   blade: [0.12, 0.88], // also torches and tools: they point to the upper right
   bow: [0.35, 0.5],
-  lantern: [0.5, 0.12]
+  lantern: [0.48, 0.15]
 };
-const LANTERN_SIZE = 0.5; // next to its icon
 const FORWARD = 0.6; // seen from the side, a blade is lowered so that it does not cover the face
 
 /** Shows what the player holds: the weapon in one hand, and a bow, lantern or burning torch in the other. */
@@ -76,10 +75,9 @@ export class HeldSystem {
     const behind = side === 'up' || (side === 'right' && isOff);
     const lowered = side === 'right' && kind === 'blade' && !isOff && !player.action;
     image
-      .setFrame(item.icon)
+      .setFrame(item.heldIcon ?? item.icon) // a lantern has a smaller picture for the hand
       .setFlipX(flip)
       .setOrigin(flip ? 1 - gripX : gripX, gripY)
-      .setScale((kind === 'lantern' ? LANTERN_SIZE : 1) / detail)
       .setRotation(lowered ? FORWARD * mirror : 0)
       .setPosition(
         player.x + ((hand[0] + 0.5 - frameWidth / 2) / detail) * mirror,

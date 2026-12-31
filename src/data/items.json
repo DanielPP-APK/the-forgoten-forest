@@ -77,6 +77,6 @@
   "map_mine": {"name": "The Miner's Map", "category": "quest", "stack": 1, "icon": 82, "description": "Soot on every fold.", "use": "map"},
   "map_house": {"name": "The Family Map", "category": "quest", "stack": 1, "icon": 83, "description": "A child has drawn small birds in the corners.", "use": "map"},
   "nightroot": {"name": "Nightroot", "category": "weapon", "rarity": "mythical", "stack": 1, "price": 6000, "icon": 79, "description": "It was planted, not forged. It still grows toward the dark.", "weapon": {"hand": "main", "type": "melee", "damage": 50, "reach": 40, "arc": 55, "cooldownMs": 540, "stamina": 13, "knockback": 120}},
-  "quiet_lantern": {"name": "The Quiet Lantern", "category": "accessory", "rarity": "mythical", "stack": 1, "price": 6000, "icon": 80, "description": "The last light in the mine. Held in the off hand, instead of a bow.", "equip": "off", "glow": 125, "stats": {"magic": 0.3, "haste": 0.15}},
+  "quiet_lantern": {"name": "The Quiet Lantern", "category": "accessory", "rarity": "mythical", "stack": 1, "price": 6000, "icon": 80, "heldIcon": 84, "description": "The last light in the mine. Held in the off hand, instead of a bow.", "equip": "off", "glow": 125, "stats": {"magic": 0.3, "haste": 0.15}},
   "crown_of_no_one": {"name": "Crown of No One", "category": "armor", "rarity": "mythical", "stack": 1, "price": 6000, "icon": 81, "description": "Whoever wears it is nobody's subject.", "equip": "head", "stats": {"armor": 27, "crit": 0.1, "warmth": 6}}
 }
