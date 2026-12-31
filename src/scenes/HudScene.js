@@ -8,6 +8,7 @@ import { settings } from '../core/settings.js';
 import { listen } from '../core/EventBus.js';
 import { playerStats } from '../core/playerStats.js';
 import { session } from '../core/session.js';
+import { useView, view } from '../core/view.js';
 import { dayOf, timeText } from '../systems/clockRules.js';
 import { countItem } from '../systems/inventoryRules.js';
 import { expToNext } from '../systems/progressionRules.js';
@@ -37,6 +38,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   create() {
+    useView(this);
     const { state } = session;
     this.bars = BARS.map((bar, i) => this.createBar(bar, MARGIN, MARGIN + i * 12));
     this.status = addText(this, MARGIN, MARGIN + 62, '', 'crimson');
@@ -179,7 +181,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   layout() {
-    const { width, height } = this.scale;
+    const { width, height } = view;
     const middle = Math.round(width / 2);
     this.clock.setPosition(middle, MARGIN);
     this.fps.setPosition(width - MARGIN, MARGIN);
@@ -288,7 +290,7 @@ export class HudScene extends Phaser.Scene {
 
   placeNotices() {
     const top = this.boss ? 48 : 22; // below the bar of a boss
-    this.notices.forEach((label, i) => label.setPosition(this.scale.width - MARGIN, top + i * 12));
+    this.notices.forEach((label, i) => label.setPosition(view.width - MARGIN, top + i * 12));
   }
 
   showTitle(name) {

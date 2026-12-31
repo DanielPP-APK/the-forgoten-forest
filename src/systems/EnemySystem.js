@@ -143,8 +143,8 @@ export class EnemySystem {
   inView({ x, y }, margin) {
     const view = this.scene.cameras.main;
     return (
-      x > view.scrollX - margin && x < view.scrollX + view.width + margin &&
-      y > view.scrollY - margin && y < view.scrollY + view.height + margin
+      x > view.scrollX - margin && x < view.scrollX + view.displayWidth + margin &&
+      y > view.scrollY - margin && y < view.scrollY + view.displayHeight + margin
     );
   }
 

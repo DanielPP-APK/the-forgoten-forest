@@ -3,6 +3,7 @@ import { actionsFor } from '../core/bindings.js';
 import { EventBus } from '../core/EventBus.js';
 import { session } from '../core/session.js';
 import { playSound } from '../core/sfx.js';
+import { useView, view } from '../core/view.js';
 import { CharacterPanel } from '../ui/panels/CharacterPanel.js';
 import { ChestPanel } from '../ui/panels/ChestPanel.js';
 import { CraftingPanel } from '../ui/panels/CraftingPanel.js';
@@ -49,6 +50,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   create() {
+    useView(this);
     this.stack = [];
     this.handled = new WeakSet();
     this.shade = this.add.rectangle(-1, -1, 1, 1, color('black'), 0.55).setOrigin(0).setVisible(false);
@@ -119,7 +121,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   update() {
-    const { width, height } = this.scale;
+    const { width, height } = view;
     this.shade.setVisible(Boolean(this.top && session.state)).setSize(width + 2, height + 2);
     this.top?.flush();
   }

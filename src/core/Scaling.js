@@ -1,29 +1,29 @@
-import { VIEW } from '../config.js';
-import { computeView } from './viewSize.js';
+import { EventBus } from './EventBus.js';
+import { settings } from './settings.js';
+import { filterFineArt, measureView, view } from './view.js';
 
-function screenSize() {
+function measure() {
   const ratio = window.devicePixelRatio || 1;
-  return {
-    ratio,
-    width: Math.floor(window.innerWidth * ratio),
-    height: Math.floor(window.innerHeight * ratio)
-  };
+  const width = Math.floor(window.innerWidth * ratio);
+  const height = Math.floor(window.innerHeight * ratio);
+  measureView(width, height);
+  return { ratio, width, height };
 }
 
-export function initialView() {
-  const { width, height } = screenSize();
-  return computeView(width, height, VIEW);
+export function initialSize() {
+  measure();
+  return { width: view.width * view.sharpness, height: view.height * view.sharpness };
 }
 
 /** Resize and centre the canvas now, and again whenever the window or browser zoom changes. */
 export function installScaling(game) {
   const apply = () => {
-    const screen = screenSize();
-    const view = computeView(screen.width, screen.height, VIEW);
+    const screen = measure();
     const { style } = game.canvas;
 
-    game.scale.setZoom(view.scale / screen.ratio);
-    game.scale.resize(view.width, view.height);
+    game.scale.setZoom(view.scale / view.sharpness / screen.ratio);
+    game.scale.resize(view.width * view.sharpness, view.height * view.sharpness);
+    filterFineArt(game.textures);
     // Phaser leaves the old page size in place when the zoom becomes exactly 1.
     style.width = `${(view.width * view.scale) / screen.ratio}px`;
     style.height = `${(view.height * view.scale) / screen.ratio}px`;
@@ -34,5 +34,11 @@ export function installScaling(game) {
   };
 
   window.addEventListener('resize', apply);
+  let { lowEffects } = settings;
+  EventBus.on('settings:changed', () => {
+    if (settings.lowEffects === lowEffects) return;
+    lowEffects = settings.lowEffects;
+    apply();
+  });
   apply();
 }

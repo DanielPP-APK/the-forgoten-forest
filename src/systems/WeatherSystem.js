@@ -4,6 +4,7 @@ import { DEPTH } from '../config.js';
 import { listen } from '../core/EventBus.js';
 import { notice } from '../core/session.js';
 import { settings } from '../core/settings.js';
+import { view } from '../core/view.js';
 import { color } from '../ui/theme.js';
 import { pickWeather } from './weatherRules.js';
 
@@ -54,7 +55,8 @@ export class WeatherSystem {
 
   /** Runs after the camera has moved, so rain and fog stay put over the ground. */
   afterCamera() {
-    const { width, height, scrollX, scrollY } = this.context.scene.cameras.main;
+    const { scrollX, scrollY } = this.context.scene.cameras.main;
+    const { width, height } = view;
     const { rain, fog } = this.strength;
     const full = !settings.lowEffects; // without them, rain is a shade and fog a flat veil
     this.shade.setSize(width + 2, height + 2).setAlpha(rain * 0.28 + (full ? 0 : fog * 0.3)).setVisible(rain + fog > 0);

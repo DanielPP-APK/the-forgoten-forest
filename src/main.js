@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { initialView, installScaling } from './core/Scaling.js';
+import { initialSize, installScaling } from './core/Scaling.js';
 import { initAudio } from './core/audio.js';
 import { initMusic } from './core/music.js';
 import { showMessage } from './core/message.js';
@@ -9,7 +9,7 @@ import { MenuScene } from './scenes/MenuScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { ZoneScene } from './scenes/ZoneScene.js';
 
-const { width, height } = initialView();
+const { width, height } = initialSize();
 
 try {
   const game = new Phaser.Game({

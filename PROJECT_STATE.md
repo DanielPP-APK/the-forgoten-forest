@@ -1,6 +1,7 @@
 # Project state
 
-**Current stage:** 9B. All art is redrawn in the style the player approved (dark outlines, light from the top left). Small effects are in: falling leaves, snow in the highlands, dust when running, moving water, sparks over campfires, and an icon in the browser tab.
+**Branch V2:** the redesign. V1 keeps the finished first version. Step 1, the character, is in: the player's own design (green hood, red scarf, backpack) at double detail.
+**Before V2:** 9B. All art is redrawn in the style the player approved (dark outlines, light from the top left). Small effects are in: falling leaves, snow in the highlands, dust when running, moving water, sparks over campfires, and an icon in the browser tab.
 **Release check:** passed. A bot walked the main story from a new game to the ending with the real keys (materials, levels and food were given, ordinary enemies kept away). Saves of all ten versions load in the built game, every menu fits the smallest view (560x300), travelling leaks nothing, and the busiest scene takes about 2 ms per frame on the development PC. The first download is about 460 KB.
 **Next:** Cloudflare Pages, from branch V1, and only when the player says so.
 **Fun check after stage 3:** the player said combat feels fine, so its numbers were kept.
@@ -61,7 +62,7 @@
 | Path | Purpose |
 |---|---|
 | `src/main.js`, `src/config.js` | Startup, technical constants |
-| `src/core/` | session and state (the running game), flow (start, save, quit), SaveManager and saves, EventBus, Input and bindings, Scaling and viewSize, CameraRig, message, debug, playerStats, audio (volumes), sfx (sounds), music and musicRules, settings and settingsRules, Pool, mapObjects (reads Tiled objects), blockTile (invisible solid tile), moveToForest and clearCaveRoad, addMagic and addName (save upgrades) |
+| `src/core/` | session and state (the running game), flow (start, save, quit), SaveManager and saves, EventBus, Input and bindings, Scaling, viewSize and view (world size, and how much sharper the canvas is), CameraRig, message, debug, playerStats, audio (volumes), sfx (sounds), music and musicRules, settings and settingsRules, Pool, mapObjects (reads Tiled objects), blockTile (invisible solid tile), moveToForest and clearCaveRoad, addMagic and addName (save upgrades) |
 | `src/scenes/` | Boot, Title, Zone (any map), Hud, Menu (always running, holds panels) |
 | `src/entities/Player.js` | Player sprite, control and actions |
 | `src/entities/Enemy.js`, `src/entities/ai/` | Pooled enemy; brain (shared states), moves (steering), one file per behavior |
@@ -74,6 +75,7 @@
 | `tests/` | Run with `npm test` |
 
 ## Key decisions
+- Everything is placed in world pixels (`view.width` x `view.height`, about 640x360). The canvas is 2 or 3 times as sharp and every camera zooms in by that number, so art may have finer pixels than the world. Never use `scene.scale` or `camera.width` for positions. Low effects draws at the old sharpness.
 - Phaser 3.90.0 and Vite 8.4.6, pinned. The full design is in `docs/DESIGN.md`.
 - `session.state` is plain data and is exactly what gets saved. When its shape changes, raise `SAVE_VERSION` in `state.js` and add a migration in `SaveManager.js`.
 - Zone systems get one shared context and never import each other. They talk through EventBus.
@@ -147,6 +149,7 @@
 - The name can't be changed later. It allows letters without accents, digits, spaces, - and '.
 
 ## Not yet verified
+- Where the character design comes from and whether the game may use it (see `CREDITS.md`)
 - The whole story played by a person, without shortcuts
 - Frame rate on the low-end target laptop
 - Opening the maps in Tiled itself

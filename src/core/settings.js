@@ -29,5 +29,5 @@ export function changeSettings(change) {
 
 /** Shake the camera, unless the player turned that off. */
 export function shake(scene, ms, strength) {
-  if (settings.shake) scene.cameras.main.shake(ms, strength);
+  if (settings.shake) scene.cameras.main.shake(ms, strength / scene.cameras.main.zoom);
 }

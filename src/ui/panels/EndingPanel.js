@@ -5,6 +5,7 @@ import { saveTo } from '../../core/flow.js';
 import { session } from '../../core/session.js';
 import { playMusic } from '../../core/music.js';
 import { playSound } from '../../core/sfx.js';
+import { view } from '../../core/view.js';
 import { dayOf } from '../../systems/clockRules.js';
 import { NAME_LENGTH, isName, typeName, withName } from '../../systems/nameRules.js';
 import { Panel } from '../Panel.js';
@@ -38,7 +39,7 @@ export class EndingPanel extends Panel {
   }
 
   build() {
-    const { width, height } = this.menu.scale;
+    const { width, height } = view;
     this.root.setPosition(0, 0);
     this.box(-1, -1, width + 2, height + 2, 'black'); // at odd sizes, the edge of the world would show
     this.middle = Math.round(width / 2);

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import assets from '../data/assets.json';
 import balance from '../data/balance.json';
 import { DEPTH } from '../config.js';
 import { playerStats } from '../core/playerStats.js';
@@ -6,6 +7,8 @@ import { session } from '../core/session.js';
 import { facingFor, velocityFor } from '../systems/movement.js';
 
 const { walkSpeed, runSpeed, body } = balance.player;
+
+const DETAIL = assets.sheets.player.detail; // pixels of the picture for each pixel of the world
 
 /** The player character. Its position is the point between its feet. */
 export class Player extends Phaser.Physics.Arcade.Sprite {
@@ -19,9 +22,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.running = false;
     this.action = null; // { name, left, done, moveFactor }
     this.knock = { x: 0, y: 0, left: 0 };
-    this.setOrigin(0.5, 1).setDepth(DEPTH.entities);
-    this.body.setSize(body.width, body.height, false);
-    this.body.setOffset((this.width - body.width) / 2, this.height - body.height);
+    this.setOrigin(0.5, 1).setDepth(DEPTH.entities).setScale(1 / DETAIL);
+    // The body is measured in pixels of the picture.
+    const [width, height] = [body.width * DETAIL, body.height * DETAIL];
+    this.body.setSize(width, height, false);
+    this.body.setOffset((this.width - width) / 2, this.height - height);
     this.setCollideWorldBounds(true);
 
     this.shadow = scene.add.image(x, y, 'fx_shadow').setDepth(DEPTH.shadow);

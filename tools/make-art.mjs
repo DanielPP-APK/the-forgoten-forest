@@ -2,7 +2,7 @@
 //   npm run make:art -- --force
 import { drawMatron, drawSmith, drawUnremembered } from './art/bosses.mjs';
 import { writeGenerated } from './art/canvas.mjs';
-import { drawBits, drawTabIcon, drawWaves } from './art/effects.mjs';
+import { drawBits, drawWaves } from './art/effects.mjs';
 import { drawBear, drawGoblin } from './art/enemies-large.mjs';
 import { drawBoar, drawSlime } from './art/enemies.mjs';
 import { drawFont } from './art/font.mjs';
@@ -10,7 +10,7 @@ import { drawItems } from './art/icons.mjs';
 import { drawArrow, drawCampfire, drawGrave, drawMarker, drawProps } from './art/objects.mjs';
 import { drawNpcs } from './art/npcs.mjs';
 import { drawSkeleton } from './art/skeleton.mjs';
-import { drawPlayer, drawPlayerAttack, drawShadow } from './art/player.mjs';
+import { drawShadow } from './art/shadow.mjs';
 import { drawFrostEdges } from './art/forest-tiles.mjs';
 import { drawTiles } from './art/tiles.mjs';
 import { drawWolf } from './art/wolf.mjs';
@@ -19,9 +19,7 @@ writeGenerated('public/assets/tiles/tiles_forest.png', drawTiles().toPng());
 writeGenerated('public/assets/tiles/tiles_frost_edges.png', drawFrostEdges().toPng());
 writeGenerated('public/assets/tiles/tiles_waves.png', drawWaves().toPng());
 writeGenerated('public/assets/sprites/fx_bits.png', drawBits().toPng());
-writeGenerated('public/favicon.png', drawTabIcon().toPng());
-writeGenerated('public/assets/sprites/player.png', drawPlayer().toPng());
-writeGenerated('public/assets/sprites/player_attack.png', drawPlayerAttack().toPng());
+// player.png, player_attack.png and favicon.png are not drawn here: they come from the player's own design.
 writeGenerated('public/assets/sprites/enemy_slime.png', drawSlime().toPng());
 writeGenerated('public/assets/sprites/enemy_wolf.png', drawWolf().toPng());
 writeGenerated('public/assets/sprites/enemy_boar.png', drawBoar().toPng());

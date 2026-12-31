@@ -4,6 +4,7 @@ import zones from '../data/zones.json';
 import { DEPTH } from '../config.js';
 import { listen } from '../core/EventBus.js';
 import { settings } from '../core/settings.js';
+import { view } from '../core/view.js';
 import look from '../data/settings.json';
 import { color } from '../ui/theme.js';
 import { darknessAt } from './clockRules.js';
@@ -36,7 +37,7 @@ export class LightingSystem {
   }
 
   createCover() {
-    const { width, height } = this.scene.scale;
+    const { width, height } = view;
     const size = shrink();
     this.shrink = size;
     this.cover = this.scene.add
@@ -66,7 +67,7 @@ export class LightingSystem {
       const x = light.x - camera.scrollX;
       const y = light.y - camera.scrollY;
       const seen =
-        radius > 0 && x > -radius && y > -radius && x < camera.width + radius && y < camera.height + radius;
+        radius > 0 && x > -radius && y > -radius && x < view.width + radius && y < view.height + radius;
       if (light.glow) this.updateGlow(light, seen ? radius : 0, darkness);
       if (!seen || darkness === 0) continue;
       const brush = (this.brushes[holes.length] ??= this.scene.make.image({ key: 'fx_light', add: false }));

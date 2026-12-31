@@ -10,6 +10,7 @@ import { Input } from '../core/Input.js';
 import { showMessage } from '../core/message.js';
 import { AUTO } from '../core/saves.js';
 import { session } from '../core/session.js';
+import { useView } from '../core/view.js';
 import { Player } from '../entities/Player.js';
 import { AmbienceSystem } from '../systems/AmbienceSystem.js';
 import { AutosaveSystem } from '../systems/AutosaveSystem.js';
@@ -83,6 +84,7 @@ export class ZoneScene extends Phaser.Scene {
       return;
     }
 
+    useView(this);
     const { state } = session;
     const map = this.make.tilemap({ key: this.zone.map.key });
     const layers = this.createLayers(map);

@@ -69,7 +69,7 @@ export class ParticleSystem {
   }
 
   get view() {
-    const { scrollX: x, scrollY: y, width, height } = this.camera;
+    const { scrollX: x, scrollY: y, displayWidth: width, displayHeight: height } = this.camera;
     return { x, y, width, height };
   }
 

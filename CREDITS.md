@@ -2,7 +2,8 @@
 
 | Asset | Source | License |
 |---|---|---|
-| All files in `public/assets/`, and `public/favicon.png` | Original pictures and maps, drawn by `tools/make-art.mjs` and `tools/make-maps.mjs` | Original work for this project |
+| The character: `player.png`, `player_attack.png` and `public/favicon.png` | Design supplied by the project owner, cut into frames and touched up for the game | **To confirm: who or what made the design, and its license** |
+| All other files in `public/assets/` | Original pictures and maps, drawn by `tools/make-art.mjs` and `tools/make-maps.mjs` | Original work for this project |
 | Music (`src/data/music.json`) and sounds (`src/data/sounds.json`) | Original, played by the game's own code; there are no recordings | Original work for this project |
 
 | Library | Version | License |

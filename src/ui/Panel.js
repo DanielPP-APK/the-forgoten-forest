@@ -1,4 +1,5 @@
 import { playSound } from '../core/sfx.js';
+import { view } from '../core/view.js';
 import { addText, color } from './theme.js';
 
 
@@ -45,7 +46,7 @@ export class Panel {
 
   /** A centred window. Later positions are relative to its top left corner. */
   window(width, height, title) {
-    const { width: screenWidth, height: screenHeight } = this.menu.scale;
+    const { width: screenWidth, height: screenHeight } = view;
     this.root.setPosition(Math.round((screenWidth - width) / 2), Math.round((screenHeight - height) / 2));
     this.box(0, 0, width, height, 'ink', 'stone');
     if (!title) return;
@@ -108,8 +109,8 @@ export class Panel {
    */
   choiceAt(pointer) {
     this.flush();
-    const px = pointer.x - this.root.x;
-    const py = pointer.y - this.root.y;
+    const px = pointer.x / view.sharpness - this.root.x;
+    const py = pointer.y / view.sharpness - this.root.y;
     return this.choices.findLastIndex(
       ({ x, y, width, height }) => px >= x && py >= y && px < x + width && py < y + height
     );
@@ -127,7 +128,7 @@ export class Panel {
     const { onConfirm, onSecondary, onPoint, x, width } = this.choices[index];
     this.focus(index);
     if (onPoint) {
-      onPoint((pointer.x - this.root.x - x) / width);
+      onPoint((pointer.x / view.sharpness - this.root.x - x) / width);
       return;
     }
     if (onConfirm) playSound('click');

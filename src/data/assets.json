@@ -1,12 +1,12 @@
 {
   "sheets": {
-    "player": {"file": "assets/sprites/player.png", "frameWidth": 16, "frameHeight": 24},
+    "player": {"file": "assets/sprites/player.png", "frameWidth": 40, "frameHeight": 48, "detail": 2},
     "campfire": {"file": "assets/sprites/campfire.png", "frameWidth": 16, "frameHeight": 16},
     "items": {"file": "assets/sprites/items.png", "frameWidth": 16, "frameHeight": 16},
     "npcs": {"file": "assets/sprites/npcs.png", "frameWidth": 16, "frameHeight": 24},
     "props": {"file": "assets/sprites/props.png", "frameWidth": 32, "frameHeight": 24},
     "sketches": {"file": "assets/sprites/sketches.png", "frameWidth": 120, "frameHeight": 84},
-    "player_attack": {"file": "assets/sprites/player_attack.png", "frameWidth": 16, "frameHeight": 24},
+    "player_attack": {"file": "assets/sprites/player_attack.png", "frameWidth": 40, "frameHeight": 48, "detail": 2},
     "fx_bits": {"file": "assets/sprites/fx_bits.png", "frameWidth": 5, "frameHeight": 5},
     "enemy_slime": {"file": "assets/sprites/enemy_slime.png", "frameWidth": 16, "frameHeight": 16},
     "enemy_wolf": {"file": "assets/sprites/enemy_wolf.png", "frameWidth": 32, "frameHeight": 24},
