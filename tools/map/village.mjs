@@ -67,5 +67,6 @@ export function buildVillage() {
   map.npc('pell', 28, 26);
   map.npc('odile', 19, 39);
   map.npc('bram', 44, 40);
+  map.digSpot('garden_1', 52, 47);
   map.write('public/assets/maps/map_village.json');
 }

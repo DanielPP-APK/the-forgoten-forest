@@ -187,6 +187,12 @@ export class MapBuilder {
     this.point(`${enemy} (elite)`, 'enemies', x, y, { enemy, count: 1, night: false, elite: true });
   }
 
+  /** Enemies that keep a door locked until they are dead, see DungeonSystem. */
+  guards(room, enemy, count, x, y, elite = false) {
+    this.reserve(x - 1, y - 1, 3, 3);
+    this.point(`${enemy} (room ${room})`, 'enemies', x, y, { enemy, count, night: false, elite, room });
+  }
+
   /** Something solid that gives light. */
   lamp(x, y, tile, radius = 60) {
     this.put('solid', x, y, tile);
@@ -215,6 +221,24 @@ export class MapBuilder {
     this.put('solid', x, y, TILE.blocked);
     this.reserve(x - 1, y - 1, 3, 3);
     this.point(name, 'cache', x, y);
+  }
+
+  /** A dig spot from treasures.json. It changes nothing else on the map. */
+  digSpot(name, x, y) {
+    this.mustBeFree(name, x, y);
+    this.point(name, 'dig', x, y);
+  }
+
+  /** Where someone climbs out of a hidden dungeon. */
+  wayUp(name, x, y) {
+    this.mustBeFree(name, x, y);
+    this.point(name, 'arrival', x, y);
+  }
+
+  mustBeFree(name, x, y) {
+    this.area(x - 1, y - 1, 3, 3, (i, j) => {
+      if (this.layers.solid[this.index(i, j)] || this.layers.above[this.index(i, j)]) throw new Error(`${name} is not on free ground`);
+    });
   }
 
   /** A villager from npcs.json. Call this last: it changes nothing else on the map. */

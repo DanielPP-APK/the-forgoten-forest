@@ -73,8 +73,9 @@ export class DeathPanel extends Panel {
 
   build() {
     this.window(260, 104, session.state.player.name ? 'The forest tries to take your name' : 'The forest takes your name');
-    const lines = ['You wake where you began.'];
-    if (this.data.dropped) lines.push(`${this.data.lair ? 'Your grave stands in front of the lair' : 'A grave marks where you fell'}. It holds the resources you carried.`);
+    const bed = session.state.world.respawn;
+    const lines = [`You wake ${bed ? 'at your shelter' : this.data.lair ? 'outside, at the entrance' : 'where you began'}.`];
+    if (this.data.dropped) lines.push(`${this.data.lair ? 'Your grave stands at the entrance' : 'A grave marks where you fell'}. It holds the resources you carried.`);
     if (this.data.goldLost > 0) lines.push(`You lost ${this.data.goldLost} gold.`);
     this.text(10, 25, lines.join('\n'), 'bone', 240);
     this.button(80, 78, 100, 'Wake up', () => {

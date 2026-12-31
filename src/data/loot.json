@@ -33,7 +33,7 @@
   ],
   "skeleton_frail": [{ "id": "bone", "min": 1, "max": 1, "chance": 0.4 }],
   "seedling": [],
-  "matron": [{"id": "heartwood", "min": 3, "max": 4}, {"id": "essence", "min": 2, "max": 3}, {"id": "health_potion", "min": 2, "max": 2}],
-  "smith": [{"id": "ember_core", "min": 3, "max": 4}, {"id": "iron_bar", "min": 4, "max": 7}, {"id": "essence", "min": 2, "max": 3}, {"id": "health_potion", "min": 2, "max": 2}],
-  "unremembered": [{"id": "lost_name", "min": 3, "max": 4}, {"id": "essence", "min": 3, "max": 5}, {"id": "health_potion", "min": 2, "max": 3}]
+  "matron": [{"id": "heartwood", "min": 3, "max": 4}, {"id": "essence", "min": 2, "max": 3}, {"id": "health_potion", "min": 2, "max": 2}, {"id": "nightroot", "min": 1, "max": 1, "chance": 0.01}],
+  "smith": [{"id": "ember_core", "min": 3, "max": 4}, {"id": "iron_bar", "min": 4, "max": 7}, {"id": "essence", "min": 2, "max": 3}, {"id": "health_potion", "min": 2, "max": 2}, {"id": "quiet_lantern", "min": 1, "max": 1, "chance": 0.01}],
+  "unremembered": [{"id": "lost_name", "min": 3, "max": 4}, {"id": "essence", "min": 3, "max": 5}, {"id": "health_potion", "min": 2, "max": 3}, {"id": "crown_of_no_one", "min": 1, "max": 1, "chance": 0.01}]
 }

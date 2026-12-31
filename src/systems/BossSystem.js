@@ -40,7 +40,7 @@ export class BossSystem {
       return;
     }
     this.boss = new Boss(this.scene);
-    const held = heldItem('main') ?? heldItem('off');
+    const held = [heldItem('main'), heldItem('off')].find((item) => item?.weapon);
     this.copied = { weapon: held?.weapon, icon: held?.icon ?? null }; // what the player used last
     listen(this.scene, 'player:swing', ({ weapon, icon }) => (this.copied = { weapon, icon }));
     this.mirrored = this.scene.add.image(0, 0, 'items', 0).setTint(color('orchid')).setDepth(DEPTH.glow).setVisible(false);

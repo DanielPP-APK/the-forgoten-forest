@@ -25,5 +25,12 @@
     "label": "Knock", "needs": {}, "boss": "smith", "quest": "last_name",
     "missing": "The door has a face, and the face has been scratched out. Nobody has told you what is behind it.",
     "done": "You say two names. The door waits for a third, and then it opens anyway."
-  }
+  },
+  "cellar_roots_1": {"label": "Burn the roots", "needs": {"torch": 1}, "missing": "Roots as thick as your arm. Fire would take them: bring a torch.", "done": "The roots pull back from the flame."},
+  "cellar_roots_2": {"label": "Burn the roots", "needs": {"torch": 1}, "missing": "More roots. Another torch would do it.", "done": "The last of the roots curl up and let you through."},
+  "mine_door_1": {"label": "Look at the door", "needs": {}, "lamps": ["mine_lamp_1", "mine_lamp_2"], "missing": "Two wires run from the door to two cold lamps, north and south of here.", "done": "Both lamps burn. Somewhere a weight drops, and the door slides up."},
+  "mine_door_2": {"label": "Look at the door", "needs": {}, "lamps": ["mine_lamp_3", "mine_lamp_4"], "missing": "The same as the first door: two lamps, north and south.", "done": "The second door slides up. Behind it, one light is already burning."},
+  "house_door_1": {"label": "Try the door", "needs": {}, "room": "a", "missing": "Locked. The dead in this room are not finished with you.", "done": "The room is quiet. A lock clicks in the north."},
+  "house_door_2": {"label": "Try the door", "needs": {}, "room": "b", "missing": "Locked, until the room is empty.", "done": "Quiet again. A door opens in the east."},
+  "house_door_3": {"label": "Try the door", "needs": {}, "room": "c", "missing": "Locked. They are guarding whatever is behind it.", "done": "Nobody is left to guard it. The last door opens."}
 }

@@ -1,21 +1,24 @@
 import balance from '../data/balance.json';
 import items from '../data/items.json';
 import loot from '../data/loot.json';
+import treasures from '../data/treasures.json';
 import { DEPTH } from '../config.js';
 import { listen } from '../core/EventBus.js';
 import { Pool } from '../core/Pool.js';
 import { playSound } from '../core/sfx.js';
 import { giveItem, session } from '../core/session.js';
 import { rollYields } from './inventoryRules.js';
+import { withoutRepeats } from './treasureRules.js';
 
 /** Drops loot on the ground and picks it up when the player walks over it. */
 export class LootSystem {
-  constructor({ scene, player }) {
+  constructor({ scene, state, player }) {
     this.player = player;
     this.pool = new Pool(() => scene.add.image(0, 0, 'items', 0).setDepth(DEPTH.objects + 1).setScale(0.75));
     listen(scene, 'enemy:died', ({ enemy: { def }, x, y }) => {
       const drops = Array.from({ length: def.lootRolls ?? 1 }, () => rollYields(loot[def.loot])).flat();
-      for (const { id, qty } of [...drops, ...rollYields(def.extraLoot ?? [])]) this.drop(id, qty, x, y, def.boss ? Infinity : balance.loot.lifeSeconds);
+      const all = withoutRepeats([...drops, ...rollYields(def.extraLoot ?? [])], state, treasures.instead);
+      for (const { id, qty } of all) this.drop(id, qty, x, y, def.boss ? Infinity : balance.loot.lifeSeconds);
     });
     listen(scene, 'loot:collect', () => {
       for (const { drop } of this.pool.active) if (drop.qty > 0) this.collect(drop);

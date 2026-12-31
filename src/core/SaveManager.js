@@ -44,7 +44,10 @@ const migrations = {
   // Stage 8 added Intellect, spells and bosses.
   6: addMagic,
   // The last boss gives the player a name.
-  7: addName
+  7: addName,
+  // Treasure hunts keep to the lists that were already there. The new number is for older copies of
+  // the game: they don't know the new items, and now say so instead of calling the save damaged.
+  8: (state) => state
 };
 
 function checksum(text) {

@@ -74,7 +74,7 @@ test('valid files with impossible contents are refused', () => {
 test('saves from a newer game are left alone', () => {
   const { map, saves, state } = setup();
   saves.save('1', state);
-  map.set(KEY, map.get(KEY).replace('"version":8', '"version":99'));
+  map.set(KEY, map.get(KEY).replace('"version":9', '"version":99'));
   assert.equal(saves.load('1').status, 'newer');
 });
 

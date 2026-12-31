@@ -1,5 +1,6 @@
 import balance from '../data/balance.json';
 import items from '../data/items.json';
+import zones from '../data/zones.json';
 import { EventBus, listen } from '../core/EventBus.js';
 import { playerStats } from '../core/playerStats.js';
 import { playSound } from '../core/sfx.js';
@@ -14,25 +15,28 @@ export class ItemUseSystem {
     const { scene, state, controls, player, lights } = context;
     this.context = context;
     Object.assign(this, { state, controls, player });
+    this.drain = (zones.zones[context.zoneId].torchDrain ?? 1) - 1; // in wet air a torch burns faster
     this.light = { x: 0, y: 0, radius: 0, flicker: true };
     lights.add(this.light);
     listen(scene, 'item:use', ({ id }) => this.use(id));
   }
 
-  update() {
+  update(seconds) {
     this.state.quickSlots.forEach((id, i) => {
       if (this.controls.justPressed(`slot${i + 1}`) && id) this.use(id);
     });
 
     const { world } = this.state;
+    if (this.drain && world.torchUntil > 0) world.torchUntil -= this.drain * seconds * balance.clock.gameMinutesPerSecond;
     const lit = world.torchUntil > world.minutes;
-    if (!lit && world.torchUntil > 0) {
+    if (!lit && world.torchUntil !== 0) {
       world.torchUntil = 0;
       notice('Your torch burns out', 'warn');
     }
     this.light.x = this.player.x;
     this.light.y = this.player.y - 10;
-    this.light.radius = lit && !this.context.snuffed ? balance.light.torchRadius : 0;
+    const torch = lit && !this.context.snuffed ? balance.light.torchRadius : 0;
+    this.light.radius = Math.max(torch, items[this.state.player.equipment.off]?.glow ?? 0);
   }
 
   use(id) {
@@ -51,6 +55,8 @@ export class ItemUseSystem {
       this.consume(id, item);
     } else if (item.use === 'torch') {
       this.lightTorch();
+    } else if (item.use === 'map') {
+      EventBus.emit('menu:open', { panel: 'map', data: { item: id } });
     } else if (item.use === 'campfire') {
       EventBus.emit('item:place-campfire');
     }

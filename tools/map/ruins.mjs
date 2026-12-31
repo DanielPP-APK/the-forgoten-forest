@@ -66,5 +66,6 @@ export function buildRuins() {
   map.rectangle('nameless_door', 'gate', 61, 40, 4, 2);
   map.rectangle('to nameless', 'exit', 61, 42, 4, 1, { to: 'nameless', at: 'from_ruins' });
   map.point('from_nameless', 'arrival', 62, 37);
+  map.digSpot('house_1', 29, 9);
   map.write('public/assets/maps/map_ruins.json');
 }

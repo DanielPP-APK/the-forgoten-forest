@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "node --test",
     "make:art": "node tools/make-art.mjs",
-    "make:map": "node tools/make-maps.mjs"
+    "make:map": "node tools/make-maps.mjs",
+    "make:sketches": "node tools/make-sketches.mjs"
   },
   "dependencies": {
     "phaser": "3.90.0"

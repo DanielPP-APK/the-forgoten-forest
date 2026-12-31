@@ -1,7 +1,7 @@
 # Project state
 
-**Current stage:** 8B (last boss, ending, legendary gear), built and waiting for the player's test.
-**Next stage:** 8C: three treasure maps, three hidden dungeons and the mythical items. Then 9 (Polish).
+**Current stage:** 8C (treasure hunts, hidden dungeons, mythical items), built and waiting for the player's test.
+**Next stage:** 9 (Polish): final art, music, settings, balance, deployment.
 **Fun check after stage 3:** the player said combat feels fine, so its numbers were kept.
 
 ## Finished
@@ -47,6 +47,9 @@
 - The Unremembered (Nameless Hall, behind the door in the south wall of the Hall of Names): three phases, copies the kind of weapon the player used last, its curse blocks spells
 - The ending, in which the player types a name. Villagers, quests, the character screen and the save slots use it from then on, and the game goes on
 - Legendary gear from epic gear and Lost Names: Remembrance, The Last Word, Coat of Names
+- Three treasure hunts from Maren, one after each boss: read the map from the bag, dig at the X with E, find the second half, then the way down
+- The Root Cellar (poison vents, roots to burn), the Drowned Mine (lamps open doors, torches burn 3 times as fast) and the Empty House (doors open when a room is cleared)
+- Mythical items: Nightroot, The Quiet Lantern, Crown of No One. In the dungeon chest, or 1% from their boss; whoever has one finds a legendary instead
 - Saves from before stage 8 can take back all attribute points once, for free
 
 ## Files
@@ -58,11 +61,11 @@
 | `src/entities/Player.js` | Player sprite, control and actions |
 | `src/entities/Enemy.js`, `src/entities/ai/` | Pooled enemy; brain (shared states), moves (steering), one file per behavior |
 | `src/entities/Boss.js`, `src/entities/bosses/` | A boss is an Enemy that BossSystem directs; one file per boss with its attacks |
-| `src/systems/*System.js` | Clock, Survival, Interaction, Gathering, Campfire, ItemUse, Lighting, Death, Autosave, Enemy, Combat, Projectile, Loot, Progression, Effects, Fx, Equipment, Placeable, Sleep, Gate (gates and found chests), Travel, Weather, Temperature, Npc, Quest, Lamp, Elite, Dodge, Boss, Hazard, Spell, Ending |
+| `src/systems/*System.js` | Clock, Survival, Interaction, Gathering, Campfire, ItemUse, Lighting, Death, Autosave, Enemy, Combat, Projectile, Loot, Progression, Effects, Fx, Equipment, Placeable, Sleep, Gate (gates and found chests), Travel, Weather, Temperature, Npc, Quest, Lamp, Elite, Dodge, Boss, Hazard, Spell, Ending, Treasure (digging), Dungeon (vents, lamps, locked rooms) |
 | `src/systems/*Rules.js`, `vitals.js`, `movement.js` | Pure rules, covered by tests |
 | `src/ui/` | theme, itemText (item descriptions), questText (goals and rewards), titleArt, Panel (base class) and `panels/` |
-| `src/data/` | balance, items, recipes, placeables, enemies, loot, attributes, sounds, nodes, controls, zones, gates, caches (contents of found chests), npcs (villagers and what they say), quests, shops, skills, bosses, spells, ending (its text), assets, palette |
-| `tools/` | Placeholder art (`npm run make:art`) and maps (`npm run make:map`, one file per zone in `tools/map/`) |
+| `src/data/` | balance, items, recipes, placeables, enemies, loot, attributes, sounds, nodes, controls, zones, gates, caches (contents of found chests), npcs (villagers and what they say), quests, shops, skills, bosses, spells, ending (its text), treasures (hunts, clues, digging), assets, palette |
+| `tools/` | Placeholder art (`npm run make:art`) and maps (`npm run make:map`, one file per zone in `tools/map/`; it also draws the treasure maps, alone with `npm run make:sketches`) |
 | `tests/` | Run with `npm test` |
 
 ## Key decisions
@@ -81,7 +84,7 @@
 - Placed things live in the zone's `placed` list. Each puts an invisible solid tile ("blocked") on the map, so walking, arrows and enemies need no special cases.
 - Stations are functions in `context.stations`. Menus ask `session.nearStations()`.
 - An item's `gives` and `risk`, and a node's `risk`, name effects in balance.json. Systems add effects with the `effect:add` event.
-- Map objects by type: `spawn`, `enemies`, `exit` (`to`, `at`), `arrival`, `gate` (name in gates.json), `cache` (name in caches.json), `lamp` (`radius`), `boss` (name in bosses.json, `radius` of its arena in pixels). Opened gates and chests are listed in the zone's `opened`.
+- Map objects by type: `spawn`, `enemies`, `exit` (`to`, `at`), `arrival`, `gate` (name in gates.json), `cache` (name in caches.json), `lamp` (`radius`), `boss` (name in bosses.json, `radius` of its arena in pixels), `dig` (a spot in treasures.json), `vent`, `beacon` (a lamp the player lights). `room` on an `enemies` point ties it to a gate. Opened gates and chests are listed in the zone's `opened`.
 - On arrival the new zone sets the player's position from `at`. The old scene still writes its own position until it stops, so it must not be set earlier.
 - Enemies exist only within `enemies.activeDistance` of the player, so map size does not cost frame time.
 - Weather is one repeating picture per kind. It lowers `context.sight`, which is how far enemies notice the player.
@@ -105,19 +108,24 @@
 - `player.name` is null until the ending. EndingSystem looks at the save (boss beaten, no name yet), so the ending returns if the browser was closed during it. Texts in npcs.json, quests.json and ending.json may use `{name}`; `named` and `unnamed` pick lines by whether there is one.
 - A panel that takes typed text overrides `typed(event)`, which gets every key before the menu does. Phaser repeats key events when several come in one frame, so MenuScene handles each event once.
 - An effect in balance.json with `silences` blocks spells.
-- A zone with `outside` in zones.json is a lair: graves and waking up go to that place, and nothing can be built there. It must match the arrival point in front of the lair.
+- A treasure hunt is a side quest with three `open` goals. Dig spots, lit lamps and doors all go in the zone's `opened`, so hunts have no state of their own in the save.
+- After moving a dig spot in Tiled, run `npm run make:sketches -- --force`, or its X will be in the wrong place.
+- In gates.json `lamps` (names of beacons) and `room` make a gate that only DungeonSystem opens, with the event `gate:open`.
+- The off hand can hold a lantern, so never assume that what is there has a `weapon`.
+- `travel:go` (`to`, `at`) travels without an exit rectangle. An interaction target with `rank` "first" or "last" goes before or after everything else in reach.
+- A zone with `outside` in zones.json is a lair or a hidden dungeon: graves and waking up go to that place, and nothing can be built there. It must match the arrival point in front of the lair.
 - Attacks in `entities/bosses/` only use the `fight` object (BossSystem), so the tests can run them without Phaser.
 - `context.ward` is the damage Pale Ward still takes. `context.snuffed` is true while torches don't burn.
 - Spell cooldowns and wards are not saved. A boss is always at full health after loading.
 - Maximums and bonuses always come from `playerStats()`, never straight from balance.json.
 - An enemy's aim locks `aimLockMs` before it strikes. That is what makes stepping aside work.
-- `SAVE_VERSION` is 8. `tests/fixtures/` holds saves made with the code of save versions 2 to 7, used to test the upgrades.
+- `SAVE_VERSION` is 9 (8 to 9 changes nothing in the save; it keeps older copies of the game from calling new saves damaged). `tests/fixtures/` holds saves made with the code of save versions 2 to 8, used to test the upgrades.
 
 ## Known limits
 - House doors do not open.
 - Skills can't be unlearned.
 - A shop window shows at most 24 kinds of goods.
-- Someone who dies without a shelter wakes at the start point of the zone they died in, or in front of the lair of a boss.
+- Someone who dies without a shelter wakes at the start point of the zone they died in, or at the entrance of a lair or hidden dungeon.
 - Loot lying on the ground is not saved, so pick up what a boss drops before leaving. (The first loot of the last boss goes to the bag by itself.)
 - The name can't be changed later. It allows letters without accents, digits, spaces, - and '.
 
@@ -125,5 +133,5 @@
 - Frame rate on the low-end target laptop
 - Opening the maps in Tiled itself
 - The Cloudflare Pages deployment
-- How hard the bosses feel to a person. Only a simulated player has fought them.
+- How hard the bosses and hidden dungeons feel to a person, and how long the dungeons take. Only a simulated player has been there.
 - How the placeholder sounds actually sound (only that they are defined and cause no errors)

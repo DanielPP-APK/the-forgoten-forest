@@ -7,6 +7,7 @@ import { ChestPanel } from '../ui/panels/ChestPanel.js';
 import { CraftingPanel } from '../ui/panels/CraftingPanel.js';
 import { EndingPanel } from '../ui/panels/EndingPanel.js';
 import { InventoryPanel } from '../ui/panels/InventoryPanel.js';
+import { MapPanel } from '../ui/panels/MapPanel.js';
 import { QuestPanel } from '../ui/panels/QuestPanel.js';
 import { ShelterPanel } from '../ui/panels/ShelterPanel.js';
 import { ShopPanel } from '../ui/panels/ShopPanel.js';
@@ -24,6 +25,7 @@ const PANELS = {
   death: DeathPanel,
   ending: EndingPanel,
   inventory: InventoryPanel,
+  map: MapPanel,
   crafting: CraftingPanel,
   character: CharacterPanel,
   chest: ChestPanel,

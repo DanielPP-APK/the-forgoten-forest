@@ -8,6 +8,7 @@ const LOOKS = {
   thorn: { warn: 'moss_light', active: 'poison', edge: 'white' },
   fire: { warn: 'ember', active: 'flame', edge: 'gold' },
   name: { warn: 'violet', active: 'orchid', edge: 'white' },
+  spore: { warn: 'moss', active: 'moss', edge: 'moss_light' },
   chain: { warn: 'fog', active: 'white', edge: 'white' }
 };
 const FEET = 3; // the player is measured just above the soles

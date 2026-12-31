@@ -77,6 +77,7 @@
   "skills": { "levelsPerPoint": 2, "tierNeeds": [0, 1, 3], "lastStandBelow": 0.25 },
   "magic": { "hasteCap": 0.4 },
   "bosses": { "leaveMargin": 45, "leaveSeconds": 2.5, "dieSeconds": 1.8, "endingSeconds": 4 },
+  "dungeons": { "lampRadius": 96, "vents": { "every": 4.5, "awake": 260, "radius": 30, "warn": 1.1, "active": 0.5, "damage": 12 } },
   "dodge": { "speed": 270, "seconds": 0.16, "safeSeconds": 0.3, "stamina": 20, "cooldown": 0.7 },
   "elites": {
     "chance": 0.06, "fromLevel": 5,

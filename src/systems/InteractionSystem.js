@@ -5,10 +5,13 @@ import { session } from '../core/session.js';
 
 const FACING = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
 
+const RANKS = { first: -1000, last: 1000 };
+
 /**
  * Finds what the player could use and reports it when E is pressed.
  * Other systems add functions to `providers`; each returns nearby targets:
- * { x, y, width, height, label, event, data, hold }
+ * { x, y, width, height, label, event, data, hold, rank, hidden }. With rank "first" or "last" it goes before or after
+ * everything else in reach, and `hidden` leaves out the marker.
  */
 export class InteractionSystem {
   constructor({ scene, player, controls, providers }) {
@@ -41,14 +44,14 @@ export class InteractionSystem {
       const toX = target.x + target.width / 2 - center.x;
       const toY = target.y + target.height / 2 - center.y;
       const ahead = (toX * faceX + toY * faceY) / (Math.hypot(toX, toY) || 1);
-      const score = distance - ahead * 12;
+      const score = distance - ahead * 12 + (RANKS[target.rank] ?? 0);
       if (score < bestScore) [best, bestScore] = [target, score];
     }
     return best;
   }
 
   show(target) {
-    this.marker.setVisible(Boolean(target));
+    this.marker.setVisible(Boolean(target) && !target.hidden);
     if (target) this.marker.setPosition(target.x + target.width / 2, target.y - 5);
     const label = target?.label ?? null;
     if (label === this.label) return;

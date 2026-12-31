@@ -40,6 +40,9 @@ export function buildWilderness() {
   map.copper(20, () => true);
   caveEntrance(map);
   groveEntrance(map);
+  map.digSpot('mine_1', 69, 44);
+  map.digSpot('house_2', 23, 60);
+  map.wayUp('from_house', 25, 59);
   map.write('public/assets/maps/map_wilderness.json');
 }
 

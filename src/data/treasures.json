@@ -1,0 +1,30 @@
+{
+  "near": 160,
+  "veryClose": 60,
+  "hit": 26,
+  "digMs": 1500,
+  "instead": { "nightroot": "remembrance", "quiet_lantern": "last_word", "crown_of_no_one": "coat_of_names" },
+  "hunts": {
+    "garden": {
+      "quest": "hunt_garden", "item": "map_garden", "prize": "cellar_prize",
+      "spots": [
+        { "id": "garden_1", "zone": "village", "clue": "I buried the first half where the houses stop, south of the still water.", "loot": [{ "id": "health_potion", "qty": 2 }, { "id": "essence", "qty": 2 }], "found": "A tin box. In it lies the second half of the map." },
+        { "id": "garden_2", "zone": "forest", "clue": "The cellar door is on the north bank of the long pond, under a year of leaves.", "leadsTo": "cellar", "found": "Under the leaves is a hatch. Something down there is breathing." }
+      ]
+    },
+    "mine": {
+      "quest": "hunt_mine", "item": "map_mine", "prize": "mine_prize",
+      "spots": [
+        { "id": "mine_1", "zone": "wilderness", "clue": "East of the frozen lake. The ground there is always a little warm.", "loot": [{ "id": "iron_bar", "qty": 4 }, { "id": "torch", "qty": 5 }], "found": "A miner's lunch box. The second half of the map is folded inside." },
+        { "id": "mine_2", "zone": "caves", "clue": "We closed the shaft when the water came. West of the pool, against the rock.", "leadsTo": "mine", "found": "Boards, and under them a ladder. You can hear water." }
+      ]
+    },
+    "house": {
+      "quest": "hunt_house", "item": "map_house", "prize": "house_prize",
+      "spots": [
+        { "id": "house_1", "zone": "ruins", "clue": "I left it with the books, at the far west end, where nobody reads.", "loot": [{ "id": "essence", "qty": 4 }, { "id": "mind_potion", "qty": 2 }], "found": "Behind a loose floor stone: the second half of the map." },
+        { "id": "house_2", "zone": "wilderness", "clue": "Our house stood by the small pond in the southwest. Only the way down is left.", "leadsTo": "house", "found": "A trapdoor, with a doormat still on it. Someone is walking around below." }
+      ]
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import items from '../data/items.json';
 import zones from '../data/zones.json';
 import { listen } from '../core/EventBus.js';
 import { objectsOf, property } from '../core/mapObjects.js';
@@ -17,6 +18,7 @@ export class LampSystem {
       Object.entries(tileset.tileProperties).map(([id, { name }]) => [name, Number(id) + tileset.firstgid])
     );
     this.world = state.world;
+    this.worn = state.player.equipment;
     this.wait = zones.zones[zoneId].dark ? 1.5 : 0;
     listen(scene, 'lamps:set', ({ on, part }) => this.set(on, part));
   }
@@ -33,7 +35,7 @@ export class LampSystem {
   update(seconds) {
     if (this.wait <= 0) return;
     this.wait -= seconds;
-    if (this.wait <= 0 && this.world.torchUntil <= this.world.minutes) {
+    if (this.wait <= 0 && !items[this.worn.off]?.glow && this.world.torchUntil <= this.world.minutes) {
       notice('It is always dark here. Light a torch.', 'warn');
     }
   }

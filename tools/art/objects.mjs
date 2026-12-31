@@ -58,9 +58,9 @@ export function drawArrow() {
   return sheet;
 }
 
-/** 60 item icons, 10 across. The order matches "icon" in items.json. */
+/** All item icons, 10 across. The order matches "icon" in items.json. */
 export function drawItems() {
-  const sheet = new Canvas(10 * 16, 8 * 16);
+  const sheet = new Canvas(10 * 16, 9 * 16);
   const at = (i) => sheet.cell((i % 10) * 16, Math.floor(i / 10) * 16, 16, 16);
 
   drawMagicIcons(at);

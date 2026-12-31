@@ -25,5 +25,9 @@ window.debug = {
   beat: (boss) => (session.state.bosses[boss] = { kills: 1, returnsAt: 0 }),
   /** debug.go('wilderness') travels there */
   go: (zone) => travel(window.game.scene.getScene('Zone'), zone, 'spawn'),
+  /** Mark a quest as finished. */
+  quest: (id) => (session.state.quests[id] = { status: 'done', counts: [] }),
+  /** Move to a tile. */
+  move: (x, y) => window.game.scene.getScene('Zone').player.body.reset(x * 16 + 8, y * 16 + 8),
   state: () => session.state
 };

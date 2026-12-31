@@ -93,7 +93,7 @@ export class CombatSystem {
 
   shoot() {
     const held = heldItem('off');
-    if (!held) {
+    if (!held?.weapon) {
       noticeOnce('You have no bow in hand');
       return;
     }

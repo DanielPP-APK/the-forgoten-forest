@@ -117,5 +117,44 @@
     "done": "{name}. Oh, it suits you. This morning I woke up and knew who built this table. My brother. I had a brother! We are writing everything down now, {name}, and you are on the first page.",
     "goals": [{"type": "boss", "boss": "unremembered", "text": "Defeat the Unremembered"}],
     "reward": {"exp": 2000, "gold": 500, "items": [{"id": "lost_name", "qty": 1}]}
+  },
+  "hunt_garden": {
+    "name": "What the Gardener Hid", "kind": "side", "giver": "maren", "after": ["first_name"],
+    "gives": [{"id": "map_garden", "qty": 1}],
+    "offer": "When you gave the Matron her name back, I remembered something. She kept a cellar, for what should never see the sun. Before the end she tore the map in two and buried one half. The other was in my recipe book, all this time. Here. Read it from your bag.",
+    "active": "Use the map from your bag to read it. Near the X, press E to dig. The first half leads to the second, and the second to the cellar.",
+    "done": "You carry it well. She always said it would only grow for someone who could be trusted with the dark. Keep it out of my vegetable garden, please.",
+    "goals": [
+      {"type": "open", "zone": "village", "names": ["garden_1"], "text": "Dig where the first map shows"},
+      {"type": "open", "zone": "forest", "names": ["garden_2"], "text": "Dig where the second map shows"},
+      {"type": "open", "zone": "cellar", "names": ["cellar_prize"], "text": "Search the Root Cellar"}
+    ],
+    "reward": {"exp": 700, "gold": 200}
+  },
+  "hunt_mine": {
+    "name": "The Last Light", "kind": "side", "giver": "maren", "after": ["second_name"],
+    "gives": [{"id": "map_mine", "qty": 1}],
+    "offer": "Hale found this in the wall of the old forge. The Smith's sons worked a mine under the caves until the water came. They say one lamp down there never went out. The Smith drew the way for whoever would fetch it, and nobody ever did.",
+    "active": "Use the map from your bag to read it. Near the X, press E to dig. In the mine torches burn out fast, so take plenty.",
+    "done": "Look at that. It doesn't even flicker. He waited for that light longer than I have been alive. I'll tell Hale. He'll pretend that it's the smoke in his eyes.",
+    "goals": [
+      {"type": "open", "zone": "wilderness", "names": ["mine_1"], "text": "Dig where the first map shows"},
+      {"type": "open", "zone": "caves", "names": ["mine_2"], "text": "Dig where the second map shows"},
+      {"type": "open", "zone": "mine", "names": ["mine_prize"], "text": "Search the Drowned Mine"}
+    ],
+    "reward": {"exp": 1000, "gold": 300}
+  },
+  "hunt_house": {
+    "name": "Nobody's House", "kind": "side", "giver": "maren", "after": ["last_name"],
+    "gives": [{"id": "map_house", "qty": 1}],
+    "offer": "One name on the wall belongs to nobody, {name}. A whole family. They had a house in the highlands, and it is on no map except this one. A child drew it. I think it was the first house the forest ever took. Would you see if anyone is still home?",
+    "active": "Use the map from your bag to read it. Near the X, press E to dig. In the house every door stays locked until the room is quiet.",
+    "done": "A crown, for a child's game. King of nobody. So that's what they called themselves, as a joke, and the forest took the joke as well. I've written it on the wall, {name}. Now it belongs to somebody.",
+    "goals": [
+      {"type": "open", "zone": "ruins", "names": ["house_1"], "text": "Dig where the first map shows"},
+      {"type": "open", "zone": "wilderness", "names": ["house_2"], "text": "Dig where the second map shows"},
+      {"type": "open", "zone": "house", "names": ["house_prize"], "text": "Search the Empty House"}
+    ],
+    "reward": {"exp": 1500, "gold": 400}
   }
 }

@@ -56,14 +56,20 @@ export const TILE = {
   glowflower: 105,
   facelessDoor: 106,
   nameSlab: 107,
+  hatch: 108, // the way down to a hidden dungeon
+  dugHole: 109,
+  vent: 110,
+  coldLantern: 111,
+  mineDoor: 112,
+  boltedDoor: 113,
   canopy: 34 // three wide, two high: 34 to 36 and 50 to 52
 };
 
-const SOLID = [7, 8, 9, 24, 25, 26, 27, 28, 29, 30, 31, 32, 40, 41, 42, 43, 44, 45, 46, 47, 56, 57, 58, 59, 60, 61, 73, 74, 84, 85, 86, 87, 92, 93, 94, 95, 96, 99, 100, 101, 102, 103, 106];
+const SOLID = [7, 8, 9, 24, 25, 26, 27, 28, 29, 30, 31, 32, 40, 41, 42, 43, 44, 45, 46, 47, 56, 57, 58, 59, 60, 61, 73, 74, 84, 85, 86, 87, 92, 93, 94, 95, 96, 99, 100, 101, 102, 103, 106, 111, 112, 113];
 const CANOPY = [34, 35, 36, 37, 38, 39, 50, 51, 52, 53, 54, 55];
 
 /** Tiles that enemies can't see through. */
-const OPAQUE = [28, 29, 84, 85, 86, 87, 92, 93, 100, 106];
+const OPAQUE = [28, 29, 84, 85, 86, 87, 92, 93, 100, 106, 112, 113];
 
 /** Tiles the player can gather from. The value names an entry in src/data/nodes.json. */
 const NODES = { 8: 'water', 9: 'water', 16: 'tuft', 18: 'mushroom', 24: 'rock', 30: 'copper', 31: 'well', 32: 'tree', 40: 'bush', 96: 'iron', 97: 'glowcap' };

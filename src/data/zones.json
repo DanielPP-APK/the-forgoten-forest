@@ -64,6 +64,36 @@
       "weather": { "clear": 1 },
       "dark": true,
       "outside": {"zone": "ruins", "x": 1000, "y": 600}
+    },
+    "cellar": {
+      "name": "The Root Cellar",
+      "map": { "key": "map_cellar", "file": "assets/maps/map_cellar.json" },
+      "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" },
+      "temperature": 48,
+      "weather": { "clear": 1 },
+      "dark": true,
+      "hint": "Where the ground breathes, don't stand still.",
+      "outside": {"zone": "forest", "x": 616, "y": 968}
+    },
+    "mine": {
+      "name": "The Drowned Mine",
+      "map": { "key": "map_mine", "file": "assets/maps/map_mine.json" },
+      "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" },
+      "temperature": 42,
+      "weather": { "clear": 1 },
+      "dark": true,
+      "torchDrain": 3, "hint": "The air is wet. Torches burn out fast here.",
+      "outside": {"zone": "caves", "x": 232, "y": 744}
+    },
+    "house": {
+      "name": "The Empty House",
+      "map": { "key": "map_house", "file": "assets/maps/map_house.json" },
+      "tileset": { "key": "tiles_forest", "file": "assets/tiles/tiles_forest.png" },
+      "temperature": 42,
+      "weather": { "clear": 1 },
+      "dark": true,
+      "hint": "The table is set for four.",
+      "outside": {"zone": "wilderness", "x": 408, "y": 952}
     }
   }
 }

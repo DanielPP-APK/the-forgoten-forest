@@ -17,6 +17,7 @@ import { ClockSystem } from '../systems/ClockSystem.js';
 import { CombatSystem } from '../systems/CombatSystem.js';
 import { DeathSystem } from '../systems/DeathSystem.js';
 import { DodgeSystem } from '../systems/DodgeSystem.js';
+import { DungeonSystem } from '../systems/DungeonSystem.js';
 import { EffectsSystem } from '../systems/EffectsSystem.js';
 import { EliteSystem } from '../systems/EliteSystem.js';
 import { EndingSystem } from '../systems/EndingSystem.js';
@@ -41,11 +42,12 @@ import { SpellSystem } from '../systems/SpellSystem.js';
 import { SurvivalSystem } from '../systems/SurvivalSystem.js';
 import { TemperatureSystem } from '../systems/TemperatureSystem.js';
 import { TravelSystem } from '../systems/TravelSystem.js';
+import { TreasureSystem } from '../systems/TreasureSystem.js';
 import { WeatherSystem } from '../systems/WeatherSystem.js';
 
 const LAYERS = ['ground', 'detail', 'solid', 'above'];
 const SYSTEMS = [
-  ClockSystem, EffectsSystem, SurvivalSystem, GatheringSystem, GateSystem, LampSystem, NpcSystem, CampfireSystem, PlaceableSystem, DeathSystem,
+  ClockSystem, EffectsSystem, SurvivalSystem, GatheringSystem, GateSystem, DungeonSystem, TreasureSystem, LampSystem, NpcSystem, CampfireSystem, PlaceableSystem, DeathSystem,
   InteractionSystem, EquipmentSystem, ItemUseSystem, SleepSystem, EnemySystem, EliteSystem, BossSystem, DodgeSystem, SpellSystem, CombatSystem, HazardSystem, ProjectileSystem, LootSystem,
   ProgressionSystem, QuestSystem, EndingSystem, FxSystem, WeatherSystem, TemperatureSystem, TravelSystem, AutosaveSystem
 ];

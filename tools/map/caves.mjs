@@ -72,5 +72,7 @@ export function buildCaves() {
   });
   map.rectangle('to forge', 'exit', 63, door + 2, 4, 1, { to: 'forge', at: 'from_caves' });
   map.point('from_forge', 'arrival', 64, 54);
+  map.digSpot('mine_2', 15, 48);
+  map.wayUp('from_mine', 14, 46);
   map.write('public/assets/maps/map_caves.json');
 }

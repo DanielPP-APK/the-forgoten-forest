@@ -15,6 +15,7 @@ const [items, balance, npcs, quests, shops, enemies, recipes, assets, gates, cac
     .map((name) => json(`src/data/${name}.json`));
 const skills = json('src/data/skills.json');
 const bosses = json('src/data/bosses.json');
+const digSpots = Object.values(json('src/data/treasures.json').hunts).flatMap(({ spots }) => spots.map(({ id }) => id));
 const fresh = () => createState(balance, items, start);
 
 test('every villager stands somewhere, has pictures, and says things that fit the window', () => {
@@ -44,7 +45,7 @@ test('quests only mention things that exist, and their texts fit', () => {
       else if (goal.type === 'bring') assert.ok(items[goal.item], id);
       else {
         const names = goal.names ?? [goal.name];
-        assert.ok(goal.type === 'open' && zones[goal.zone] && names.every((name) => gates[name] || caches[name]), id);
+        assert.ok(goal.type === 'open' && zones[goal.zone] && names.every((name) => gates[name] || caches[name] || digSpots.includes(name)), id);
         assert.equal(names.length, goal.count ?? 1, id);
       }
     }

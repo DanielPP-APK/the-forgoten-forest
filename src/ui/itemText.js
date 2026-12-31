@@ -53,7 +53,7 @@ export function effectLines(id) {
   const lines = [];
   if (item.weapon) {
     const { damage, hand } = item.weapon;
-    const change = difference(item, damage, (worn) => worn.weapon.damage);
+    const change = difference(item, damage, (worn) => worn.weapon?.damage ?? 0);
     lines.push(`Damage ${damage}${change}`, `${hand === 'main' ? 'Left' : 'Right'} mouse button`);
   }
   if (item.stats) {
@@ -63,6 +63,7 @@ export function effectLines(id) {
     }
     lines.push(...texts);
   }
+  if (item.glow) lines.push('Light that never goes out');
   if (item.restore) {
     lines.push(Object.entries(item.restore).map(([name, amount]) => `${BARS[name]} +${amount}`).join('  '));
   }

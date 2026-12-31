@@ -33,4 +33,14 @@ export function drawMagicIcons(at) {
   rects(sword, [[7, 8, 1, 1, 'flame'], [9, 6, 1, 1, 'flame'], [11, 4, 1, 1, 'flame'], [13, 2, 1, 1, 'flame'], [2, 7, 2, 3, 'gold'], [6, 12, 3, 2, 'gold'], [3, 9, 4, 4, 'ember'], [4, 10, 2, 2, 'gold'], [1, 13, 2, 2, 'gold']]);
   rects(at(76), [[4, 1, 5, 2, 'fog'], [8, 2, 3, 3, 'fog'], [10, 4, 2, 8, 'stone_light'], [8, 11, 3, 3, 'fog'], [4, 13, 5, 2, 'fog'], [4, 3, 1, 10, 'white'], [10, 6, 2, 4, 'ember'], [10, 7, 2, 2, 'gold'], [3, 1, 2, 1, 'flame'], [3, 14, 2, 1, 'flame']]);
   rects(at(77), [[4, 2, 8, 12, 'plum'], [2, 3, 3, 7, 'violet'], [11, 3, 3, 7, 'violet'], [3, 13, 10, 2, 'violet'], [7, 2, 2, 12, 'flame'], [5, 5, 2, 1, 'bone'], [9, 5, 2, 1, 'bone'], [5, 7, 1, 1, 'bone'], [10, 7, 2, 1, 'bone'], [5, 9, 2, 1, 'bone'], [9, 9, 1, 1, 'bone'], [5, 11, 1, 1, 'bone'], [9, 11, 2, 1, 'bone'], [6, 2, 4, 1, 'gold']]);
+
+  // Treasure hunts: a map, and the three mythical items
+  for (const [cell, ribbon] of [[78, 'moss'], [82, 'ember'], [83, 'violet']]) {
+    rects(at(cell), [[2, 3, 12, 10, 'sand'], [3, 2, 4, 12, 'sand'], [9, 2, 4, 12, 'sand'], [3, 4, 10, 8, 'bone'], [7, 3, 1, 10, 'sand'], [4, 6, 2, 1, 'bark'], [6, 8, 2, 1, 'bark'], [8, 7, 1, 1, 'bark'], [10, 8, 1, 1, 'crimson'], [12, 8, 1, 1, 'crimson'], [11, 9, 1, 1, 'crimson'], [10, 10, 1, 1, 'crimson'], [12, 10, 1, 1, 'crimson'], [2, 2, 3, 3, ribbon], [3, 5, 1, 2, ribbon]]);
+  }
+  const root = at(79);
+  for (let i = 0; i < 11; i++) root.rect(1 + i, 13 - i, 2, 2, i % 3 ? 'violet' : 'orchid');
+  rects(root, [[10, 3, 3, 3, 'orchid'], [12, 1, 3, 3, 'bone'], [13, 1, 2, 1, 'white'], [8, 3, 2, 1, 'moss_light'], [12, 6, 1, 2, 'moss_light'], [4, 8, 2, 1, 'moss'], [7, 10, 1, 2, 'moss']]);
+  rects(at(80), [[6, 0, 4, 1, 'fog'], [5, 1, 1, 3, 'fog'], [10, 1, 1, 3, 'fog'], [4, 3, 8, 2, 'stone_dark'], [4, 13, 8, 2, 'stone_dark'], [4, 5, 1, 8, 'stone'], [11, 5, 1, 8, 'stone'], [5, 5, 6, 8, 'water'], [6, 6, 4, 6, 'ice'], [7, 7, 2, 4, 'white']]);
+  rects(at(81), [[2, 5, 2, 8, 'gold'], [12, 5, 2, 8, 'gold'], [7, 3, 2, 10, 'gold'], [2, 9, 12, 4, 'gold'], [2, 12, 12, 1, 'ember'], [4, 7, 1, 2, 'flame'], [11, 7, 1, 2, 'flame'], [2, 4, 2, 1, 'crimson'], [12, 4, 2, 1, 'crimson'], [7, 2, 2, 1, 'crimson'], [7, 10, 2, 1, 'black'], [4, 10, 1, 1, 'white'], [11, 10, 1, 1, 'white']]);
 }

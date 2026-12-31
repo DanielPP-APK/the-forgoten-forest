@@ -126,9 +126,10 @@ test('boss data only mentions things that exist, and each lair can be left and r
       for (let gap = 0; gap < 200; gap += 5) assert.ok(inReach(gap) > 0, `${id} ${name}, phase ${phase}, ${gap}`);
     }
   }
-  const lairs = Object.entries(zones).filter(([, { outside }]) => outside);
+  const lairs = Object.entries(zones).filter(([id]) => objects(id, 'boss').length > 0);
   assert.deepEqual(lairs.flatMap(([id]) => objects(id, 'boss').map(({ name }) => name)).sort(), Object.keys(bosses).sort());
   for (const [id, { outside }] of lairs) {
+    assert.ok(outside, id);
     const arrival = objects(outside.zone, 'arrival').find(({ name }) => name === `from_${id}`);
     assert.deepEqual([outside.x, outside.y], [arrival.x, arrival.y], `${id}: graves stand in front of the lair`);
     const [boss] = objects(id, 'boss');

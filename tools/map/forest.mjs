@@ -54,5 +54,7 @@ export function buildForest() {
   ]);
   map.copper(9, (x) => x > 44 && x < 77);
   map.npc('wren', 17, 46);
+  map.digSpot('garden_2', 36, 60);
+  map.wayUp('from_cellar', 38, 60);
   map.write('public/assets/maps/map_forest.json');
 }

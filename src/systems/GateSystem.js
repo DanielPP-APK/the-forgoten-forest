@@ -1,20 +1,25 @@
 import caches from '../data/caches.json';
 import gates from '../data/gates.json';
 import items from '../data/items.json';
+import treasures from '../data/treasures.json';
 import { DEPTH } from '../config.js';
-import { listen } from '../core/EventBus.js';
+import { EventBus, listen } from '../core/EventBus.js';
 import { objectsOf } from '../core/mapObjects.js';
 import { giveItem, notice, takeItem } from '../core/session.js';
 import { playSound } from '../core/sfx.js';
 import { zoneMemory } from '../core/state.js';
 import { isBeaten } from './bossRules.js';
 import { canCraft, countItem, fits } from './inventoryRules.js';
+import { withoutRepeats } from './treasureRules.js';
 
 const CLOSED = 1; // frames in props.png
 const OPENED = 3;
 
-/** Things in the world that open once and stay open: gates (gates.json, where
- * `keep` means the item is only shown and `boss` names the boss that must have been beaten, and `quest` a quest that must have been accepted) and found chests (caches.json). */
+/**
+ * Things in the world that open once and stay open: gates (gates.json) and found chests (caches.json).
+ * In gates.json `keep` means the item is only shown, `boss` names a boss that must have been beaten and
+ * `quest` a quest that must have been accepted. Gates with `lamps` or `room` are opened by DungeonSystem.
+ */
 export class GateSystem {
   constructor(context) {
     Object.assign(this, context);
@@ -32,6 +37,7 @@ export class GateSystem {
 
     this.providers.push(() => this.targets());
     listen(this.scene, 'interact:gate', (gate) => this.open(gate));
+    listen(this.scene, 'gate:open', ({ name }) => this.unlock(this.gates.find((gate) => gate.name === name)));
     listen(this.scene, 'interact:cache', (cache) => this.loot(cache));
   }
 
@@ -48,24 +54,28 @@ export class GateSystem {
     ];
   }
 
-  labelOf({ label, needs, boss }) {
-    if (boss) return label;
+  labelOf({ label, needs }) {
+    if (Object.keys(needs).length === 0) return label;
     const { inventory } = this.state;
     const parts = Object.entries(needs).map(([id, qty]) => `${items[id].name} ${countItem(inventory, id)}/${qty}`);
     return `${label} (${parts.join(', ')})`;
   }
 
   open(gate) {
-    const { needs, missing, done, keep, boss, quest } = gates[gate.name];
-    if ((boss && !isBeaten(this.state, boss)) || (quest && !this.state.quests[quest]) || !canCraft(this.state.inventory, { needs })) {
+    const { needs, missing, keep, boss, quest, lamps, room } = gates[gate.name];
+    if (lamps || room || (boss && !isBeaten(this.state, boss)) || (quest && !this.state.quests[quest]) || !canCraft(this.state.inventory, { needs })) {
       notice(missing, 'warn');
       return;
     }
     if (!keep) for (const [id, qty] of Object.entries(needs)) takeItem(id, qty);
+    this.unlock(gate);
+  }
+
+  unlock(gate) {
     this.opened.push(gate.name);
     this.clear(gate);
     playSound('craft');
-    notice(done, 'good');
+    notice(gates[gate.name].done, 'good');
   }
 
   /** Make the way passable. Some gates leave a floor behind, such as a bridge. */
@@ -82,7 +92,7 @@ export class GateSystem {
   }
 
   loot(cache) {
-    const contents = caches[cache.name];
+    const contents = withoutRepeats(caches[cache.name], this.state, treasures.instead);
     if (!fits(this.state.inventory, contents, items)) {
       notice('Make some room in your bag first', 'warn');
       return;
@@ -91,5 +101,6 @@ export class GateSystem {
     cache.sprite.setFrame(OPENED);
     playSound('place');
     for (const { id, qty } of contents) giveItem(id, qty);
+    EventBus.emit('cache:opened', { name: cache.name });
   }
 }
