@@ -1,7 +1,7 @@
 import { emptyEquipment } from '../systems/equipmentRules.js';
 import { addItem } from '../systems/inventoryRules.js';
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 /** A new game. The result is plain data, because it is exactly what gets saved. */
 export function createState(balance, items, startZone) {

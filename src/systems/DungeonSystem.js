@@ -82,6 +82,7 @@ export class DungeonSystem {
     if (vent.wait > 0) return;
     vent.wait = rules.every;
     if (Math.hypot(vent.x - this.player.x, vent.y - this.player.y) > rules.awake) return;
+    playSound('hiss');
     const { radius, warn, active, damage } = rules;
     EventBus.emit('hazard:add', { kind: 'circle', look: 'spore', x: vent.x, y: vent.y, radius, warn, active, damage, poisonChance: 1 });
   }

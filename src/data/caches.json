@@ -12,9 +12,14 @@
   "ruin_store": [{"id": "stew", "qty": 3}, {"id": "antidote", "qty": 3}, {"id": "salve", "qty": 3}],
   "ruin_names": [{"id": "grave_ring", "qty": 1}, {"id": "iron_bar", "qty": 6}, {"id": "essence", "qty": 2}],
   "cellar_store": [{"id": "torch", "qty": 4}, {"id": "antidote", "qty": 4}, {"id": "health_potion", "qty": 2}],
+  "cellar_store_2": [{"id": "torch", "qty": 5}, {"id": "antidote", "qty": 3}, {"id": "health_potion", "qty": 2}],
+  "cellar_store_3": [{"id": "torch", "qty": 4}, {"id": "antidote", "qty": 2}, {"id": "health_potion", "qty": 3}],
   "cellar_prize": [{"id": "nightroot", "qty": 1}, {"id": "heartwood", "qty": 2}],
   "mine_store": [{"id": "torch", "qty": 5}, {"id": "iron_bar", "qty": 6}, {"id": "health_potion", "qty": 2}],
+  "mine_store_2": [{"id": "torch", "qty": 5}, {"id": "essence", "qty": 3}, {"id": "health_potion", "qty": 2}],
+  "mine_store_3": [{"id": "torch", "qty": 5}, {"id": "health_potion", "qty": 3}, {"id": "essence", "qty": 4}],
   "mine_prize": [{"id": "quiet_lantern", "qty": 1}, {"id": "ember_core", "qty": 2}],
   "house_store": [{"id": "torch", "qty": 3}, {"id": "stew", "qty": 3}, {"id": "health_potion", "qty": 2}],
+  "house_store_2": [{"id": "health_potion", "qty": 3}, {"id": "antidote", "qty": 3}, {"id": "essence", "qty": 3}],
   "house_prize": [{"id": "crown_of_no_one", "qty": 1}, {"id": "lost_name", "qty": 2}]
 }

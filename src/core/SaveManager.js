@@ -4,6 +4,7 @@ import { isName } from '../systems/nameRules.js';
 import { addMagic } from './addMagic.js';
 import { addName } from './addName.js';
 import { clearCaveRoad } from './clearCaveRoad.js';
+import { leaveDungeons } from './leaveDungeons.js';
 import { moveToForest } from './moveToForest.js';
 import { SAVE_VERSION } from './state.js';
 
@@ -47,7 +48,9 @@ const migrations = {
   7: addName,
   // Treasure hunts keep to the lists that were already there. The new number is for older copies of
   // the game: they don't know the new items, and now say so instead of calling the save damaged.
-  8: (state) => state
+  8: (state) => state,
+  // The hidden dungeons were rebuilt, larger than before.
+  9: leaveDungeons
 };
 
 function checksum(text) {

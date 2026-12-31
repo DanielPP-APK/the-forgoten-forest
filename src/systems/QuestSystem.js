@@ -50,7 +50,7 @@ export class QuestSystem {
       return;
     }
     this.ready.delete(id);
-    playSound('levelup');
+    playSound('quest');
     notice(`Quest finished: ${quest.name}`, 'good');
     if (quest.reward.gold) giveGold(quest.reward.gold);
     this.received(quest.reward.items);

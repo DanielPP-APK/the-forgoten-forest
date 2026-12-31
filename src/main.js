@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { initialView, installScaling } from './core/Scaling.js';
-import { initSound } from './core/sfx.js';
+import { initAudio } from './core/audio.js';
+import { initMusic } from './core/music.js';
 import { showMessage } from './core/message.js';
 import { BootScene } from './scenes/BootScene.js';
 import { HudScene } from './scenes/HudScene.js';
@@ -33,7 +34,8 @@ try {
   });
   game.events.once(Phaser.Core.Events.READY, () => {
     installScaling(game);
-    initSound(game);
+    initAudio(game);
+    initMusic();
   });
   if (import.meta.env.DEV) {
     window.game = game; // for debugging in the browser console

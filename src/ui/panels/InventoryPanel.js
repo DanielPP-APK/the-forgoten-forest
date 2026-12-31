@@ -1,4 +1,5 @@
 import items from '../../data/items.json';
+import { keyLabel } from '../../core/bindings.js';
 import { EventBus } from '../../core/EventBus.js';
 import { playerStats } from '../../core/playerStats.js';
 import { session } from '../../core/session.js';
@@ -123,7 +124,7 @@ export class InventoryPanel extends Panel {
     }
     const verb = wornAt(item) ? 'Equip' : item.place || item.use === 'campfire' ? 'Place' : item.use === 'map' ? 'Read' : 'Use';
     const can = wornAt(item) ? !wearing(session.state.player.equipment, id) : isUsable(item);
-    if (isUsable(item)) this.text(left, 131, 'Keys 1-6: set quick slot', 'stone_light');
+    if (isUsable(item)) this.text(left, 131, `Keys ${[1, 2, 3, 4, 5, 6].map((i) => keyLabel(`slot${i}`)).join(' ')}: set quick slot`, 'stone_light');
     this.button(left, 146, 90, verb, () => this.use(), can);
     this.button(left + 104, 146, 90, this.discarding ? 'Sure?' : 'Discard', () => this.discard(), item.category !== 'quest');
   }

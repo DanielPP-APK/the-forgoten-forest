@@ -1,6 +1,7 @@
 import balance from '../data/balance.json';
 import { EventBus, listen } from '../core/EventBus.js';
 import { heldItem, playerStats } from '../core/playerStats.js';
+import { shake } from '../core/settings.js';
 import { playSound } from '../core/sfx.js';
 import { notice, noticeOnce, session, takeItem } from '../core/session.js';
 import { inSwing, rollDamage } from './combatRules.js';
@@ -142,7 +143,7 @@ export class CombatSystem {
     player.stats.health = Math.max(0, player.stats.health - amount);
     this.invulnerable = rules.invulnerableSeconds;
     this.player.stagger(angle, force * (1 - steady));
-    this.scene.cameras.main.shake(110, 0.004);
+    shake(this.scene, 110, 0.004);
     playSound('hurt');
     EventBus.emit('fx:number', { x: this.player.x, y: this.player.y - 24, text: `-${amount}`, tone: 'bad' });
     if (crit || Math.random() < bleedChance) this.bleed(player, bleedChance);

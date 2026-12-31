@@ -27,10 +27,20 @@
     "done": "You say two names. The door waits for a third, and then it opens anyway."
   },
   "cellar_roots_1": {"label": "Burn the roots", "needs": {"torch": 1}, "missing": "Roots as thick as your arm. Fire would take them: bring a torch.", "done": "The roots pull back from the flame."},
-  "cellar_roots_2": {"label": "Burn the roots", "needs": {"torch": 1}, "missing": "More roots. Another torch would do it.", "done": "The last of the roots curl up and let you through."},
+  "cellar_roots_2": {"label": "Burn the roots", "needs": {"torch": 1}, "missing": "More roots. Another torch would do it.", "done": "These roots burn slower. They are older here."},
+  "cellar_roots_3": {"label": "Burn the roots", "needs": {"torch": 2}, "missing": "One flame only blackens them. Two torches at once might do.", "done": "They let go of the walls, one after another."},
+  "cellar_roots_4": {"label": "Burn the roots", "needs": {"torch": 2}, "missing": "The thickest yet. Two torches.", "done": "They burn, and something further down draws a breath."},
+  "cellar_roots_5": {"label": "Burn the roots", "needs": {"torch": 2}, "missing": "All of these grow out of one place, somewhere behind them. Two torches.", "done": "The smoke is pulled inwards, as if by lungs."},
+  "cellar_roots_6": {"label": "Burn the roots", "needs": {"torch": 2}, "missing": "They twitch when you come near. Two torches.", "done": "The last of the roots curl up and let you through."},
   "mine_door_1": {"label": "Look at the door", "needs": {}, "lamps": ["mine_lamp_1", "mine_lamp_2"], "missing": "Two wires run from the door to two cold lamps, north and south of here.", "done": "Both lamps burn. Somewhere a weight drops, and the door slides up."},
-  "mine_door_2": {"label": "Look at the door", "needs": {}, "lamps": ["mine_lamp_3", "mine_lamp_4"], "missing": "The same as the first door: two lamps, north and south.", "done": "The second door slides up. Behind it, one light is already burning."},
+  "mine_door_2": {"label": "Look at the door", "needs": {}, "lamps": ["mine_lamp_3", "mine_lamp_4", "mine_lamp_5"], "missing": "Three wires this time: one north, and two that run south, one of them a long way.", "done": "The second door slides up. The air behind it is even wetter."},
+  "mine_door_3": {"label": "Look at the door", "needs": {}, "lamps": ["mine_lamp_6", "mine_lamp_7", "mine_lamp_8"], "missing": "Three wires again. One goes north, two go south and into the dark.", "done": "The third door slides up. Far off, something metal is still knocking."},
+  "mine_door_4": {"label": "Look at the door", "needs": {}, "lamps": ["mine_lamp_9", "mine_lamp_10", "mine_lamp_11"], "missing": "The last three wires. One north, two south. There is light under this door.", "done": "The last door slides up. Behind it, one light is already burning."},
   "house_door_1": {"label": "Try the door", "needs": {}, "room": "a", "missing": "Locked. The dead in this room are not finished with you.", "done": "The room is quiet. A lock clicks in the north."},
   "house_door_2": {"label": "Try the door", "needs": {}, "room": "b", "missing": "Locked, until the room is empty.", "done": "Quiet again. A door opens in the east."},
-  "house_door_3": {"label": "Try the door", "needs": {}, "room": "c", "missing": "Locked. They are guarding whatever is behind it.", "done": "Nobody is left to guard it. The last door opens."}
+  "house_door_3": {"label": "Try the door", "needs": {}, "room": "c", "missing": "Locked. Something is still moving in here.", "done": "Quiet. The next door swings open by itself."},
+  "house_door_4": {"label": "Try the door", "needs": {}, "room": "d", "missing": "Locked, until this room is empty as well.", "done": "A bolt slides back in the south."},
+  "house_door_5": {"label": "Try the door", "needs": {}, "room": "e", "missing": "Locked. Somebody is still at home.", "done": "The next door opens, politely."},
+  "house_door_6": {"label": "Try the door", "needs": {}, "room": "f", "missing": "Locked, until this room is quiet too.", "done": "Quiet. Below, two chairs are pushed back."},
+  "house_door_7": {"label": "Try the door", "needs": {}, "room": "g", "missing": "Locked. They are guarding whatever is behind it.", "done": "Nobody is left to guard it. The last door opens."}
 }

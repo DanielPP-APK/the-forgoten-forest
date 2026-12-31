@@ -4,6 +4,7 @@ import items from '../data/items.json';
 import spells from '../data/spells.json';
 import zones from '../data/zones.json';
 import { keyLabel } from '../core/bindings.js';
+import { settings } from '../core/settings.js';
 import { listen } from '../core/EventBus.js';
 import { playerStats } from '../core/playerStats.js';
 import { session } from '../core/session.js';
@@ -63,6 +64,8 @@ export class HudScene extends Phaser.Scene {
       this.prompt.setText(label ? `[${keyLabel('interact')}] ${label}` : '');
     });
 
+    listen(this, 'settings:changed', () => this.applySettings());
+    this.applySettings();
     this.time.addEvent({
       delay: 500, loop: true, callback: () => this.fps.setText(`${Math.round(this.game.loop.actualFps)} FPS`)
     });
@@ -74,9 +77,16 @@ export class HudScene extends Phaser.Scene {
     if (state.playSeconds < (state.world.movedAt ?? -10) + 5) this.showMoved();
   }
 
+  applySettings() {
+    this.fps.setVisible(settings.fps);
+    this.slots.forEach(({ number }, i) => number.setText(keyLabel(`slot${i + 1}`)));
+    this.spell.number.setText(keyLabel('cast'));
+  }
+
   showHelp() {
-    const [bag, craft, use] = ['inventory', 'crafting', 'interact'].map(keyLabel);
-    this.addNotice({ text: 'WASD to move, Shift to run', tone: 'info', stay: 14000 });
+    const [bag, craft, use, run] = ['inventory', 'crafting', 'interact', 'run'].map(keyLabel);
+    const move = ['up', 'left', 'down', 'right'].map(keyLabel);
+    this.addNotice({ text: `${move.join(move.every((key) => key.length === 1) ? '' : ' ')} to move, ${run} to run`, tone: 'info', stay: 14000 });
     this.addNotice({ text: `Hold ${use} to gather or drink`, tone: 'info', stay: 14000 });
     this.addNotice({ text: 'Click to attack toward the cursor', tone: 'info', stay: 14000 });
     this.addNotice({ text: `${bag} opens your bag, ${craft} is crafting`, tone: 'info', stay: 14000 });
@@ -115,7 +125,6 @@ export class HudScene extends Phaser.Scene {
   /** The chosen spell, to the right of the quick slots. A shade shrinks while it is not ready. */
   createSpell() {
     const slot = this.createSlot(0);
-    slot.number.setText(keyLabel('cast'));
     this.spell = { ...slot, shade: this.add.rectangle(0, 0, 20, 0, color('black'), 0.7).setOrigin(0) };
     this.spell.icon.setDepth(0);
   }
@@ -164,7 +173,7 @@ export class HudScene extends Phaser.Scene {
     return {
       frame,
       icon: this.add.image(0, 0, 'items', 0).setOrigin(0),
-      number: addText(this, 0, 0, String(i + 1), 'gold'),
+      number: addText(this, 0, 0, '', 'gold'),
       count: addText(this, 0, 0, '', 'white').setOrigin(1, 0)
     };
   }

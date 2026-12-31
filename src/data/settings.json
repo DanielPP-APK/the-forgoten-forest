@@ -1,0 +1,16 @@
+{
+  "defaults": {
+    "master": 0.8, "music": 0.6, "effects": 0.8,
+    "brightness": 0, "shake": true, "fps": false, "lowEffects": false,
+    "keys": {}
+  },
+  "brightnessLift": 0.45,
+  "controls": {
+    "up": "Move up", "down": "Move down", "left": "Move left", "right": "Move right",
+    "run": "Run", "dodge": "Dodge", "cast": "Cast spell", "spell": "Next spell",
+    "interact": "Use", "switch": "Switch tab", "inventory": "Bag", "crafting": "Crafting",
+    "character": "Character", "quests": "Quests",
+    "slot1": "Quick slot 1", "slot2": "Quick slot 2", "slot3": "Quick slot 3",
+    "slot4": "Quick slot 4", "slot5": "Quick slot 5", "slot6": "Quick slot 6"
+  }
+}

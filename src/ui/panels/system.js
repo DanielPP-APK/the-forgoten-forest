@@ -37,6 +37,7 @@ export class TitlePanel extends ButtonList {
       }]);
     }
     if (any) buttons.push(['Load Game', () => this.menu.push('saves', { mode: 'load' })]);
+    buttons.push(['Settings', () => this.menu.push('settings')]);
     this.list(null, buttons);
     this.root.y += 40;
   }
@@ -48,6 +49,7 @@ export class PausePanel extends ButtonList {
       ['Resume', () => this.menu.close()],
       ['Save Game', () => this.menu.push('saves', { mode: 'save' })],
       ['Load Game', () => this.menu.push('saves', { mode: 'load' })],
+      ['Settings', () => this.menu.push('settings')],
       ['Save and Quit', () => {
         this.menu.closeAll();
         quitToTitle(this.menu);

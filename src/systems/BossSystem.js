@@ -5,6 +5,7 @@ import { EventBus, listen } from '../core/EventBus.js';
 import { objectsOf, property } from '../core/mapObjects.js';
 import { heldItem } from '../core/playerStats.js';
 import { notice, session } from '../core/session.js';
+import { shake } from '../core/settings.js';
 import { playSound } from '../core/sfx.js';
 import { Boss } from '../entities/Boss.js';
 import { matron } from '../entities/bosses/matron.js';
@@ -190,7 +191,7 @@ export class BossSystem {
     this.phase += 1;
     this.nextAdds = 1;
     playSound('roar');
-    this.scene.cameras.main.shake(300, 0.005);
+    shake(this.scene, 300, 0.005);
     notice([def.phaseText].flat()[this.phase - 2], 'bad');
     EventBus.emit('fx:number', { x: boss.x, y: boss.y - def.height - 10, text: 'RAGE', tone: 'bad' });
     this.behavior[PHASES[this.phase]](this, def);
@@ -226,8 +227,8 @@ export class BossSystem {
     EventBus.emit('boss:end');
     this.lights(true);
     this.clearAdds();
-    playSound('levelup');
-    this.scene.cameras.main.shake(500, 0.006);
+    playSound('beaten');
+    shake(this.scene, 500, 0.006);
     notice(this.def.beaten, 'good');
   }
 

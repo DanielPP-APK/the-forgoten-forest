@@ -103,9 +103,9 @@ test('digging says how close you are', () => {
 
 test('the dungeons can be finished in order, and never without what they ask for', () => {
   const order = {
-    cellar: [['cellar_store', 'cellar_roots_1'], ['cellar_roots_2'], ['cellar_prize']],
-    mine: [['mine_lamp_1', 'mine_lamp_2', 'mine_store', 'mine_door_1'], ['mine_lamp_3', 'mine_lamp_4', 'mine_door_2'], ['mine_prize']],
-    house: [['a', 'house_door_1'], ['b', 'house_store', 'house_door_2'], ['c', 'house_door_3'], ['house_prize']]
+    cellar: [['cellar_store', 'cellar_roots_1'], ['cellar_roots_2'], ['cellar_store_2', 'cellar_roots_3'], ['cellar_roots_4'], ['cellar_roots_5'], ['cellar_store_3', 'cellar_roots_6'], ['cellar_prize']],
+    mine: [['mine_lamp_1', 'mine_lamp_2', 'mine_store', 'mine_door_1'], ['mine_lamp_3', 'mine_lamp_4', 'mine_lamp_5', 'mine_store_2', 'mine_door_2'], ['mine_lamp_6', 'mine_lamp_7', 'mine_lamp_8', 'mine_door_3'], ['mine_lamp_9', 'mine_lamp_10', 'mine_store_3', 'mine_lamp_11', 'mine_door_4'], ['mine_prize']],
+    house: [['a', 'house_store', 'house_door_1'], ['b', 'house_door_2'], ['c', 'house_door_3'], ['d', 'house_store_2', 'house_door_4'], ['e', 'house_door_5'], ['f', 'house_door_6'], ['g', 'house_door_7'], ['house_prize']]
   };
   for (const [id, steps] of Object.entries(order)) {
     const entrance = objects(id, 'arrival').find(({ name }) => name === 'entrance');
@@ -126,8 +126,13 @@ test('the dungeons can be finished in order, and never without what they ask for
       if (room) assert.ok(objects(id, 'enemies').some((o) => value(o, 'room') === room));
     }
   }
-  const torches = objects('cellar', 'gate').reduce((sum, { name }) => sum + gates[name].needs.torch, 0);
-  assert.ok(caches.cellar_store.find(({ id }) => id === 'torch').qty >= torches);
+  // The chests before each wall of roots hold enough torches, with one to spare for light.
+  let torches = 0;
+  for (const name of order.cellar.flat()) {
+    torches += caches[name]?.find(({ id }) => id === 'torch')?.qty ?? 0;
+    torches -= gates[name]?.needs.torch ?? 0;
+    assert.ok(torches >= 1, name);
+  }
   assert.ok(isCleared(['4:0', '4:1'], { '4:0': 10, '4:1': 12 }));
   assert.equal(isCleared(['4:0', '4:1'], { '4:0': 10 }), false);
   assert.equal(isCleared([], {}), false);
@@ -191,4 +196,17 @@ test('a save from stage 8B keeps everything and can start all three hunts', () =
   assert.equal(status, 'ok');
   assert.deepEqual(state, before.state);
   for (const { quest } of Object.values(hunts)) assert.ok(isAvailable(quests, state, quest));
+});
+
+test('a save from inside an old dungeon wakes up in front of it, with everything found', () => {
+  const map = new Map([['forgotten-forest:1', fs.readFileSync(new URL('./fixtures/save-v9.json', import.meta.url), 'utf8').trim()]]);
+  const storage = { getItem: (key) => map.get(key) ?? null, setItem: (key, text) => map.set(key, text), removeItem: (key) => map.delete(key) };
+  const { status, state } = new SaveManager(storage, { items, zones }).load('1');
+  assert.equal(status, 'ok');
+  const { player, world } = state;
+  assert.deepEqual({ zone: player.zone, x: player.x, y: player.y }, zones.mine.outside);
+  assert.deepEqual([world.zones.mine.opened, world.zones.mine.spawns], [['mine_store'], {}]);
+  assert.ok(world.zones.cellar.opened.includes('cellar_prize') && world.zones.cellar.opened.includes('cellar_roots_1'));
+  assert.deepEqual([player.equipment.main, countItem(state.inventory, 'map_mine')], ['nightroot', 1]);
+  assert.equal(wantedSpot(hunts, state, 'mine'), null, 'the way down stays open');
 });

@@ -2,10 +2,14 @@ import Phaser from 'phaser';
 import balance from '../data/balance.json';
 import zones from '../data/zones.json';
 import { DEPTH } from '../config.js';
+import { listen } from '../core/EventBus.js';
+import { settings } from '../core/settings.js';
+import look from '../data/settings.json';
 import { color } from '../ui/theme.js';
 import { darknessAt } from './clockRules.js';
 
-const SHRINK = 4; // the darkness is drawn at a quarter size, which is cheap on weak GPUs
+// The darkness is drawn at a quarter size, which is cheap on weak GPUs. With low effects, at an eighth.
+const shrink = () => (settings.lowEffects ? 8 : 4);
 const TEXTURE_RADIUS = 64;
 
 /** Covers the world in darkness, at night or underground, and cuts holes where there is light. */
@@ -24,6 +28,7 @@ export class LightingSystem {
       this.createCover();
     };
     scene.scale.on('resize', resize);
+    listen(scene, 'settings:changed', resize);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       scene.scale.off('resize', resize);
       this.brushes.forEach((brush) => brush.destroy());
@@ -32,11 +37,13 @@ export class LightingSystem {
 
   createCover() {
     const { width, height } = this.scene.scale;
+    const size = shrink();
+    this.shrink = size;
     this.cover = this.scene.add
       // One extra cell on every side, so smoothing never lets daylight in at the edges.
-      .renderTexture(-SHRINK, -SHRINK, Math.ceil(width / SHRINK) + 2, Math.ceil(height / SHRINK) + 2)
+      .renderTexture(-size, -size, Math.ceil(width / size) + 2, Math.ceil(height / size) + 2)
       .setOrigin(0)
-      .setScale(SHRINK)
+      .setScale(size)
       .setScrollFactor(0)
       .setDepth(DEPTH.darkness);
     this.cover.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
@@ -48,13 +55,13 @@ export class LightingSystem {
     this.cover.setVisible(darkness > 0);
     this.playerLight.x = this.player.x;
     this.playerLight.y = this.player.y - 10;
-    if (darkness > 0) this.cover.clear().fill(color('black'), darkness * balance.light.maxDarkness);
+    if (darkness > 0) this.cover.clear().fill(color('black'), darkness * balance.light.maxDarkness * (1 - settings.brightness * look.brightnessLift));
 
     const camera = this.scene.cameras.main;
     const now = this.scene.time.now;
     const holes = [];
     for (const light of this.lights) {
-      const flicker = light.flicker ? 1 + Math.sin(now / 90) * 0.015 + Math.sin(now / 37) * 0.01 : 1;
+      const flicker = light.flicker && !settings.lowEffects ? 1 + Math.sin(now / 90) * 0.015 + Math.sin(now / 37) * 0.01 : 1;
       const radius = light.radius * flicker;
       const x = light.x - camera.scrollX;
       const y = light.y - camera.scrollY;
@@ -63,8 +70,8 @@ export class LightingSystem {
       if (light.glow) this.updateGlow(light, seen ? radius : 0, darkness);
       if (!seen || darkness === 0) continue;
       const brush = (this.brushes[holes.length] ??= this.scene.make.image({ key: 'fx_light', add: false }));
-      brush.setScale(radius / TEXTURE_RADIUS / SHRINK).setAlpha(light.dim ?? 1);
-      holes.push(brush.setPosition(x / SHRINK + 1, y / SHRINK + 1));
+      brush.setScale(radius / TEXTURE_RADIUS / this.shrink).setAlpha(light.dim ?? 1);
+      holes.push(brush.setPosition(x / this.shrink + 1, y / this.shrink + 1));
     }
     // All at once: one pass for each light would be slow in places with many lamps.
     if (holes.length > 0) this.cover.erase(holes);

@@ -1,3 +1,4 @@
+import { playSound } from '../core/sfx.js';
 import { addText, color } from './theme.js';
 
 
@@ -76,7 +77,7 @@ export class Panel {
 
   // Choices -------------------------------------------------------------------------
 
-  /** Make an area selectable. */
+  /** Make an area selectable. `extra` may hold onSecondary (right click), onSide (left and right keys) and onPoint (where it was clicked, 0 to 1). */
   choice(x, y, width, height, onConfirm, extra = {}) {
     this.choices.push({ x, y, width, height, onConfirm, ...extra });
   }
@@ -123,8 +124,13 @@ export class Panel {
   click(pointer) {
     const index = this.choiceAt(pointer);
     if (index < 0) return;
-    const { onConfirm, onSecondary } = this.choices[index];
+    const { onConfirm, onSecondary, onPoint, x, width } = this.choices[index];
     this.focus(index);
+    if (onPoint) {
+      onPoint((pointer.x - this.root.x - x) / width);
+      return;
+    }
+    if (onConfirm) playSound('click');
     if (pointer.rightButtonDown()) onSecondary?.();
     else onConfirm?.();
   }
@@ -133,6 +139,10 @@ export class Panel {
   move(dx, dy) {
     const from = this.choices[this.focused];
     if (!from) return;
+    if (dx && from.onSide) {
+      from.onSide(dx);
+      return;
+    }
     const middle = (choice) => [choice.x + choice.width / 2, choice.y + choice.height / 2];
     const [fromX, fromY] = middle(from);
     let best = -1;
@@ -149,7 +159,10 @@ export class Panel {
   }
 
   confirm() {
-    this.choices[this.focused]?.onConfirm?.();
+    const { onConfirm } = this.choices[this.focused] ?? {};
+    if (!onConfirm) return;
+    playSound('click');
+    onConfirm();
   }
 
   /** The mouse wheel: 1 is down, -1 is up. */

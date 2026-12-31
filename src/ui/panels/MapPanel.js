@@ -4,6 +4,7 @@ import zones from '../../data/zones.json';
 import { keyLabel } from '../../core/bindings.js';
 import { session } from '../../core/session.js';
 import { isDug, mapStep, spotsOf } from '../../systems/treasureRules.js';
+import { playSound } from '../../core/sfx.js';
 import { Panel } from '../Panel.js';
 
 const WIDTH = 264;
@@ -12,6 +13,11 @@ const SPOTS = spotsOf(hunts);
 
 /** A treasure map: a drawing of the place, and a line from whoever hid the treasure. */
 export class MapPanel extends Panel {
+  constructor(menu, data) {
+    super(menu, data);
+    playSound('page');
+  }
+
   build() {
     const { state } = session;
     const { item } = this.data;

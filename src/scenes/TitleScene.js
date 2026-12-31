@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { EventBus } from '../core/EventBus.js';
+import { playMusic } from '../core/music.js';
 import { makeTrees } from '../ui/titleArt.js';
 import { addText } from '../ui/theme.js';
 
@@ -10,6 +11,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create() {
+    playMusic('title');
     this.draw();
     this.scale.on('resize', this.draw, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off('resize', this.draw, this));

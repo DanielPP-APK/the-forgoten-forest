@@ -1,7 +1,7 @@
 # Project state
 
-**Current stage:** 8C (treasure hunts, hidden dungeons, mythical items), built and waiting for the player's test.
-**Next stage:** 9 (Polish): final art, music, settings, balance, deployment.
+**Current stage:** 9A (settings, music, sounds, balance, longer dungeons), built and waiting for the player's test.
+**Next stage:** 9B (final art, small effects, release check, Cloudflare Pages). Not approved yet.
 **Fun check after stage 3:** the player said combat feels fine, so its numbers were kept.
 
 ## Finished
@@ -19,7 +19,7 @@
 - Wolves (packs, circle and lunge), boars (charge, then stunned), slimes (leap, split); all with warnings and home areas
 - Animals stay out of campfire light; a wolf pack hunts near the start at night
 - Loot on the ground, EXP, levels, 5 attributes on the character screen (C), bleeding and bandages
-- Placeholder sounds made in code; damage numbers and health bars
+- Damage numbers and health bars
 - Equipment screen with 8 worn slots, armor, accessories, item rarity and comparison with what is worn
 - Crafting lists by station: by hand, workbench, campfire (Q switches)
 - Copper: rocks on the map, bars from the campfire, sword and helmet
@@ -50,13 +50,16 @@
 - Three treasure hunts from Maren, one after each boss: read the map from the bag, dig at the X with E, find the second half, then the way down
 - The Root Cellar (poison vents, roots to burn), the Drowned Mine (lamps open doors, torches burn 3 times as fast) and the Empty House (doors open when a room is cleared)
 - Mythical items: Nightroot, The Quiet Lantern, Crown of No One. In the dungeon chest, or 1% from their boss; whoever has one finds a legendary instead
+- Settings (main menu and pause menu): three volumes, changeable keys, full screen, brightness, screen shake, FPS, low effects
+- Six music tracks, 50 sounds, footsteps by ground, rain, wind, fire, birds, crickets and drips, all made in code
+- Hidden dungeons rebuilt two to three times longer: six walls of roots, four mine doors with eleven lamps, seven rooms
 - Saves from before stage 8 can take back all attribute points once, for free
 
 ## Files
 | Path | Purpose |
 |---|---|
 | `src/main.js`, `src/config.js` | Startup, technical constants |
-| `src/core/` | session and state (the running game), flow (start, save, quit), SaveManager and saves, EventBus, Input and bindings, Scaling and viewSize, CameraRig, message, debug, playerStats, sfx (sounds), Pool, mapObjects (reads Tiled objects), blockTile (invisible solid tile), moveToForest and clearCaveRoad, addMagic and addName (save upgrades) |
+| `src/core/` | session and state (the running game), flow (start, save, quit), SaveManager and saves, EventBus, Input and bindings, Scaling and viewSize, CameraRig, message, debug, playerStats, audio (volumes), sfx (sounds), music and musicRules, settings and settingsRules, Pool, mapObjects (reads Tiled objects), blockTile (invisible solid tile), moveToForest and clearCaveRoad, addMagic and addName (save upgrades) |
 | `src/scenes/` | Boot, Title, Zone (any map), Hud, Menu (always running, holds panels) |
 | `src/entities/Player.js` | Player sprite, control and actions |
 | `src/entities/Enemy.js`, `src/entities/ai/` | Pooled enemy; brain (shared states), moves (steering), one file per behavior |
@@ -119,7 +122,14 @@
 - Spell cooldowns and wards are not saved. A boss is always at full health after loading.
 - Maximums and bonuses always come from `playerStats()`, never straight from balance.json.
 - An enemy's aim locks `aimLockMs` before it strikes. That is what makes stepping aside work.
-- `SAVE_VERSION` is 9 (8 to 9 changes nothing in the save; it keeps older copies of the game from calling new saves damaged). `tests/fixtures/` holds saves made with the code of save versions 2 to 8, used to test the upgrades.
+- `SAVE_VERSION` is 10. The step from 9 moves whoever was inside a hidden dungeon to its entrance, because those maps were rebuilt; emptied chests stay empty. `tests/fixtures/` holds saves made with the code of save versions 2 to 9, used to test the upgrades.
+- Settings have their own storage key (`forgotten-forest:settings`) and never touch a save. `cleanSettings` turns anything damaged into the default. Read `settings` directly; change them only with `changeSettings()`, which emits `settings:changed`.
+- Only the first key of an action can change. Texts must use `keyLabel(action)`, never a written key name. Screen shakes go through `shake()` in settings.js.
+- A track in music.json is chords per bar plus voices. `bars` holds a melody ("A4:2 C5 -"), `pattern` plays notes of the chord by number, `rounds` picks the repeats a voice joins in, `rest` is the silence before it starts again. A test checks that every bar is full.
+- All tracks share the motif A4 C5 B4 E4 (moved for the keys that need it).
+- `playMusic(name)` can be called at any time. AmbienceSystem does it for zones and bosses; the title and the ending do it themselves. `debug.music()` tells what is playing.
+- Each zone names its `music` and `ambience` in zones.json. Which ground makes which footstep is in sounds.json (`steps`, by tile number).
+- In a dungeon with solid scatter, call `keepTunnelsFree()` first, or ore narrows the tunnels.
 
 ## Known limits
 - House doors do not open.
@@ -133,5 +143,6 @@
 - Frame rate on the low-end target laptop
 - Opening the maps in Tiled itself
 - The Cloudflare Pages deployment
-- How hard the bosses and hidden dungeons feel to a person, and how long the dungeons take. Only a simulated player has been there.
-- How the placeholder sounds actually sound (only that they are defined and cause no errors)
+- How hard the bosses and hidden dungeons feel to a person, and how long the dungeons take. A simulated player who knows the way needs 2:21 (cellar), 2:52 (mine) and 1:47 (house).
+- How the music and sounds actually sound. Signals, levels and the right track per place were measured, but nobody has listened.
+- Full screen (the test browser never answers the request)

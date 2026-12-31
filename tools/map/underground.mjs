@@ -7,6 +7,7 @@ export class UndergroundBuilder extends MapBuilder {
     super(width, height, seed);
     this.floor = floor;
     this.dug = new Set();
+    this.paths = [];
   }
 
   dig(x, y) {
@@ -41,8 +42,14 @@ export class UndergroundBuilder extends MapBuilder {
         const x = Math.round(fromX + ((toX - fromX) * step) / steps);
         const y = Math.round(fromY + ((toY - fromY) * step) / steps);
         this.room(x - half, y - half, half * 2 + 1, half * 2 + 1);
+        this.paths.push([x - half, y - half, half * 2 + 1, half * 2 + 1]);
       }
     }
+  }
+
+  /** Nothing scattered after this lands in a tunnel, so none of them gets too narrow. */
+  keepTunnelsFree() {
+    this.paths.forEach((path) => this.reserve(...path));
   }
 
   /** Turn what was dug into tiles. Call this before placing anything. */

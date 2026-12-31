@@ -2,12 +2,14 @@ import Phaser from 'phaser';
 import { actionsFor } from '../core/bindings.js';
 import { EventBus } from '../core/EventBus.js';
 import { session } from '../core/session.js';
+import { playSound } from '../core/sfx.js';
 import { CharacterPanel } from '../ui/panels/CharacterPanel.js';
 import { ChestPanel } from '../ui/panels/ChestPanel.js';
 import { CraftingPanel } from '../ui/panels/CraftingPanel.js';
 import { EndingPanel } from '../ui/panels/EndingPanel.js';
 import { InventoryPanel } from '../ui/panels/InventoryPanel.js';
 import { MapPanel } from '../ui/panels/MapPanel.js';
+import { SettingsPanel } from '../ui/panels/SettingsPanel.js';
 import { QuestPanel } from '../ui/panels/QuestPanel.js';
 import { ShelterPanel } from '../ui/panels/ShelterPanel.js';
 import { ShopPanel } from '../ui/panels/ShopPanel.js';
@@ -22,6 +24,7 @@ const PANELS = {
   pause: PausePanel,
   saves: SavesPanel,
   confirm: ConfirmPanel,
+  settings: SettingsPanel,
   death: DeathPanel,
   ending: EndingPanel,
   inventory: InventoryPanel,
@@ -48,7 +51,7 @@ export class MenuScene extends Phaser.Scene {
   create() {
     this.stack = [];
     this.handled = new WeakSet();
-    this.shade = this.add.rectangle(0, 0, 1, 1, color('black'), 0.55).setOrigin(0).setVisible(false);
+    this.shade = this.add.rectangle(-1, -1, 1, 1, color('black'), 0.55).setOrigin(0).setVisible(false);
     this.input.mouse.disableContextMenu();
     this.input.on('pointermove', (pointer) => {
       this.input.setDefaultCursor(!this.top ? 'crosshair' : this.top.hover(pointer) ? 'pointer' : 'default');
@@ -95,6 +98,7 @@ export class MenuScene extends Phaser.Scene {
     if (!this.top) {
       const opener = actions.map((action) => OPENERS[action]).find(Boolean);
       if (opener && !event.repeat && session.state && !session.dead && this.scene.isActive('Zone')) {
+        playSound('click');
         this.push(opener);
       }
       return;
@@ -106,14 +110,17 @@ export class MenuScene extends Phaser.Scene {
       if (MOVES[action]) this.top.move(...MOVES[action]);
       else if (event.repeat) continue;
       else if (action === 'confirm' || action === 'interact') this.top.confirm();
-      else if (this.top.closable && (action === 'cancel' || action === this.top.hotkey)) this.close();
+      else if (this.top.closable && (action === 'cancel' || action === this.top.hotkey)) {
+        playSound('back');
+        this.close();
+      }
       else this.top.key(action);
     }
   }
 
   update() {
     const { width, height } = this.scale;
-    this.shade.setVisible(Boolean(this.top && session.state)).setSize(width, height);
+    this.shade.setVisible(Boolean(this.top && session.state)).setSize(width + 2, height + 2);
     this.top?.flush();
   }
 }

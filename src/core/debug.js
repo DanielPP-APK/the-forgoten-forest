@@ -1,4 +1,5 @@
 // Testing shortcuts for the browser console. Only loaded by `npm run dev`.
+import { nowPlaying } from './music.js';
 import { EventBus } from './EventBus.js';
 import { travel } from './flow.js';
 import { giveItem, session } from './session.js';
@@ -29,5 +30,7 @@ window.debug = {
   quest: (id) => (session.state.quests[id] = { status: 'done', counts: [] }),
   /** Move to a tile. */
   move: (x, y) => window.game.scene.getScene('Zone').player.body.reset(x * 16 + 8, y * 16 + 8),
+  /** The track that is playing */
+  music: nowPlaying,
   state: () => session.state
 };

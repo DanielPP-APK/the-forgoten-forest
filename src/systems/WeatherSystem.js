@@ -3,6 +3,7 @@ import zones from '../data/zones.json';
 import { DEPTH } from '../config.js';
 import { listen } from '../core/EventBus.js';
 import { notice } from '../core/session.js';
+import { settings } from '../core/settings.js';
 import { color } from '../ui/theme.js';
 import { pickWeather } from './weatherRules.js';
 
@@ -18,7 +19,7 @@ export class WeatherSystem {
     if (!this.odds[this.world.weather.kind]) this.world.weather = pickWeather(this.odds, this.world.minutes, balance.weather);
 
     const layer = (object) => object.setOrigin(0).setScrollFactor(0).setDepth(DEPTH.weather).setAlpha(0);
-    this.shade = layer(scene.add.rectangle(0, 0, 1, 1, color('slate_dark')));
+    this.shade = layer(scene.add.rectangle(-1, -1, 1, 1, color('slate_dark')));
     this.rain = layer(scene.add.tileSprite(0, 0, 1, 1, 'fx_rain'));
     this.fog = layer(scene.add.tileSprite(0, 0, 1, 1, 'fx_fog'));
     this.strength = { rain: 0, fog: 0 };
@@ -55,9 +56,10 @@ export class WeatherSystem {
   afterCamera() {
     const { width, height, scrollX, scrollY } = this.context.scene.cameras.main;
     const { rain, fog } = this.strength;
-    this.shade.setSize(width, height).setAlpha(rain * 0.28);
-    this.rain.setSize(width, height).setAlpha(rain * 0.5).setVisible(rain > 0);
-    this.fog.setSize(width, height).setAlpha(fog * 0.6).setVisible(fog > 0);
+    const full = !settings.lowEffects; // without them, rain is a shade and fog a flat veil
+    this.shade.setSize(width + 2, height + 2).setAlpha(rain * 0.28 + (full ? 0 : fog * 0.3)).setVisible(rain + fog > 0);
+    this.rain.setSize(width, height).setAlpha(rain * 0.5).setVisible(full && rain > 0);
+    this.fog.setSize(width, height).setAlpha(fog * 0.6).setVisible(full && fog > 0);
     this.rain.setTilePosition(Math.round(scrollX + this.age * 90), Math.round(scrollY - this.age * 420));
     this.fog.setTilePosition(Math.round(scrollX + this.age * 9), Math.round(scrollY + this.age * 3));
   }

@@ -1,7 +1,9 @@
 import ending from '../../data/ending.json';
+import zones from '../../data/zones.json';
 import { AUTO } from '../../core/saves.js';
 import { saveTo } from '../../core/flow.js';
 import { session } from '../../core/session.js';
+import { playMusic } from '../../core/music.js';
 import { playSound } from '../../core/sfx.js';
 import { dayOf } from '../../systems/clockRules.js';
 import { NAME_LENGTH, isName, typeName, withName } from '../../systems/nameRules.js';
@@ -20,6 +22,7 @@ export class EndingPanel extends Panel {
 
   constructor(menu, data) {
     super(menu, data);
+    playMusic('ending');
     this.fadeIn();
   }
 
@@ -37,7 +40,7 @@ export class EndingPanel extends Panel {
   build() {
     const { width, height } = this.menu.scale;
     this.root.setPosition(0, 0);
-    this.box(0, 0, width, height, 'black');
+    this.box(-1, -1, width + 2, height + 2, 'black'); // at odd sizes, the edge of the world would show
     this.middle = Math.round(width / 2);
     this.center = Math.round(height / 2);
     const page = PAGES[this.page];
@@ -106,6 +109,7 @@ export class EndingPanel extends Panel {
     if (this.menu.time.now < this.readyAt) return;
     this.page += 1;
     if (this.page >= PAGES.length) {
+      playMusic(zones.zones[session.state.player.zone].music);
       this.menu.close();
       return;
     }

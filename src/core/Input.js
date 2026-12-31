@@ -1,15 +1,15 @@
 import Phaser from 'phaser';
-import controls from '../data/controls.json';
+import { bindings } from './bindings.js';
+import { listen } from './EventBus.js';
 
 /** Turns physical keys into named actions, so game code never mentions a specific key. */
 export class Input {
-  constructor(scene, bindings = controls.bindings) {
+  constructor(scene) {
     this.scene = scene;
     this.keys = {};
     this.mouseReady = false; // a click that closed a menu must not also swing a weapon
-    for (const [action, codes] of Object.entries(bindings)) {
-      this.keys[action] = codes.map((code) => scene.input.keyboard.addKey(code));
-    }
+    this.readKeys();
+    listen(scene, 'settings:changed', () => this.readKeys());
     // Releases that happen while a menu is open never arrive, so forget held keys.
     const forget = () => {
       scene.input.keyboard.resetKeys();
@@ -18,6 +18,12 @@ export class Input {
     const { RESUME, SHUTDOWN } = Phaser.Scenes.Events;
     scene.events.on(RESUME, forget);
     scene.events.once(SHUTDOWN, () => scene.events.off(RESUME, forget));
+  }
+
+  readKeys() {
+    const { keyboard } = this.scene.input;
+    keyboard.removeAllKeys();
+    for (const [action, codes] of Object.entries(bindings())) this.keys[action] = codes.map((code) => keyboard.addKey(code));
   }
 
   isDown(action) {

@@ -10,6 +10,7 @@ import { showMessage } from '../core/message.js';
 import { AUTO } from '../core/saves.js';
 import { session } from '../core/session.js';
 import { Player } from '../entities/Player.js';
+import { AmbienceSystem } from '../systems/AmbienceSystem.js';
 import { AutosaveSystem } from '../systems/AutosaveSystem.js';
 import { BossSystem } from '../systems/BossSystem.js';
 import { CampfireSystem } from '../systems/CampfireSystem.js';
@@ -39,6 +40,7 @@ import { ProjectileSystem } from '../systems/ProjectileSystem.js';
 import { QuestSystem } from '../systems/QuestSystem.js';
 import { SleepSystem } from '../systems/SleepSystem.js';
 import { SpellSystem } from '../systems/SpellSystem.js';
+import { StepSystem } from '../systems/StepSystem.js';
 import { SurvivalSystem } from '../systems/SurvivalSystem.js';
 import { TemperatureSystem } from '../systems/TemperatureSystem.js';
 import { TravelSystem } from '../systems/TravelSystem.js';
@@ -49,7 +51,7 @@ const LAYERS = ['ground', 'detail', 'solid', 'above'];
 const SYSTEMS = [
   ClockSystem, EffectsSystem, SurvivalSystem, GatheringSystem, GateSystem, DungeonSystem, TreasureSystem, LampSystem, NpcSystem, CampfireSystem, PlaceableSystem, DeathSystem,
   InteractionSystem, EquipmentSystem, ItemUseSystem, SleepSystem, EnemySystem, EliteSystem, BossSystem, DodgeSystem, SpellSystem, CombatSystem, HazardSystem, ProjectileSystem, LootSystem,
-  ProgressionSystem, QuestSystem, EndingSystem, FxSystem, WeatherSystem, TemperatureSystem, TravelSystem, AutosaveSystem
+  ProgressionSystem, QuestSystem, EndingSystem, FxSystem, WeatherSystem, TemperatureSystem, TravelSystem, AutosaveSystem, AmbienceSystem, StepSystem
 ];
 
 /** Runs any zone. The zone's map and tileset load on entry, not at startup. */

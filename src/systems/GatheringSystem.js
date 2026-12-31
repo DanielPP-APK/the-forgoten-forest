@@ -108,7 +108,7 @@ export class GatheringSystem {
 
     if (this.hits.key !== key) this.hits = { key, count: 0 };
     this.hits.count += 1;
-    playSound('chop');
+    playSound(type === 'water' || type === 'well' ? 'drink' : 'chop');
     EventBus.emit('fx:hit', { x: x * 16 + 8, y: y * 16 + 8 });
     if (this.hits.count < node.hits) return;
 

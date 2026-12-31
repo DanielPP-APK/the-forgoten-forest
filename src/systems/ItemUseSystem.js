@@ -78,7 +78,7 @@ export class ItemUseSystem {
     if (item.leaves ? !swapItem(id, item.leaves) : !takeItem(id, 1)) return;
     restore(stats, amounts, max);
     cured.forEach((name) => delete effects[name]);
-    playSound('eat');
+    playSound(item.category === 'food' ? 'eat' : 'drink');
     const verb = { food: 'You eat', drink: 'You drink', potion: 'You drink' }[item.category] ?? 'Used';
     notice(`${verb}: ${item.name}`);
     if (item.gives) EventBus.emit('effect:add', { effect: item.gives, longer: item.category === 'potion' ? potency : 0 });
