@@ -3,7 +3,7 @@
   "water": { "secondsPerFrame": 0.5 },
   "drift": {
     "leaf": {
-      "frames": [0, 1, 2, 3], "fps": 5, "perSecond": 4, "life": [3.5, 6], "fromTrees": true,
+      "frames": [0, 1, 2, 3], "fps": 5, "perSecond": 4, "life": [3.5, 6], "thickets": [25, 26],
       "speedX": [-14, -5], "speedY": [9, 16], "sway": 5, "colors": ["moss_light", "sand", "gold", "flame"]
     },
     "snow": {

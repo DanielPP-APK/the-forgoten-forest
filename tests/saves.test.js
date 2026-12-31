@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import { SaveManager } from '../src/core/SaveManager.js';
 import { moveToForest } from '../src/core/moveToForest.js';
-import { createState, zoneMemory } from '../src/core/state.js';
+import { SAVE_VERSION, createState, zoneMemory } from '../src/core/state.js';
 import { resetPoints } from '../src/systems/progressionRules.js';
 import { countItem } from '../src/systems/inventoryRules.js';
 
@@ -195,6 +195,26 @@ test('a stage 8A save gets no name yet, and keeps bosses, spells and epic gear',
   state.player.name = ' '.repeat(3);
   saves.save('1', state);
   assert.equal(saves.load('1').status, 'damaged');
+});
+
+test('a finished game from the release check loads unchanged', () => {
+  const { map, saves } = setup();
+  const text = fs.readFileSync(new URL('./fixtures/save-v10.json', import.meta.url), 'utf8').trim();
+  map.set(KEY, text);
+  const { status, state } = saves.load('1');
+  assert.equal(status, 'ok');
+  assert.deepEqual(state, JSON.parse(text).state);
+  assert.deepEqual([state.player.name, state.quests.last_name.status], ['Robin', 'done']);
+});
+
+test('a save of every version can be loaded', () => {
+  for (let version = 1; version <= SAVE_VERSION; version++) {
+    const { map, saves } = setup();
+    const text = fs.readFileSync(new URL(`./fixtures/save-v${version}.json`, import.meta.url), 'utf8').trim();
+    assert.equal(JSON.parse(text).version, version);
+    map.set(KEY, text);
+    assert.equal(saves.load('1').status, 'ok', `version ${version}`);
+  }
 });
 
 test('damaged quests and shops are noticed', () => {

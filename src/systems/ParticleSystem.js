@@ -87,18 +87,19 @@ export class ParticleSystem {
     this.early = 0;
     const { x, y, width, height } = this.view;
     for (let left = early + this.count('drift', this.drift.perSecond, seconds); left > 0; left--) {
-      const place = this.drift.fromTrees ? this.treeInView() : { x: x + Math.random() * (width + 40), y: y - 20 + Math.random() * height };
+      const place = this.drift.thickets ? this.treeInView() : { x: x + Math.random() * (width + 40), y: y - 20 + Math.random() * height };
       const image = place && this.add(this.drift, place.x, place.y, DEPTH.above + 1);
       if (image && early > 0) image.bit.age = Math.random() * image.bit.life * 0.6;
     }
   }
 
-  /** A random place under leaves. Where trees are rare, few leaves fall. */
+  /** A random place under a treetop or in a thicket. Where trees are rare, few leaves fall. */
   treeInView() {
     const { x, y, width, height } = this.view;
     for (let i = 0; i < 4; i++) {
       const place = { x: x + Math.random() * width, y: y + Math.random() * height };
-      if (this.layers.above.getTileAtWorldXY(place.x, place.y)) return place;
+      const thicket = this.layers.solid.getTileAtWorldXY(place.x, place.y)?.index - this.first;
+      if (this.layers.above.getTileAtWorldXY(place.x, place.y) || this.drift.thickets.includes(thicket)) return place;
     }
     return null;
   }

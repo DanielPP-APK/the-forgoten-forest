@@ -1,7 +1,8 @@
 # Project state
 
 **Current stage:** 9B. All art is redrawn in the style the player approved (dark outlines, light from the top left). Small effects are in: falling leaves, snow in the highlands, dust when running, moving water, sparks over campfires, and an icon in the browser tab.
-**Next:** the release check. Cloudflare Pages comes last, from branch V1, and only when the player says so.
+**Release check:** passed. A bot walked the main story from a new game to the ending with the real keys (materials, levels and food were given, ordinary enemies kept away). Saves of all ten versions load in the built game, every menu fits the smallest view (560x300), travelling leaks nothing, and the busiest scene takes about 2 ms per frame on the development PC. The first download is about 460 KB.
+**Next:** Cloudflare Pages, from branch V1, and only when the player says so.
 **Fun check after stage 3:** the player said combat feels fine, so its numbers were kept.
 
 ## Finished
@@ -53,6 +54,7 @@
 - Settings (main menu and pause menu): three volumes, changeable keys, full screen, brightness, screen shake, FPS, low effects
 - Six music tracks, 50 sounds, footsteps by ground, rain, wind, fire, birds, crickets and drips, all made in code
 - Hidden dungeons rebuilt two to three times longer: six walls of roots, four mine doors with eleven lamps, seven rooms
+- Small effects: falling leaves, snow, dust, moving water, sparks; an icon in the browser tab
 - Saves from before stage 8 can take back all attribute points once, for free
 
 ## Files
@@ -64,7 +66,7 @@
 | `src/entities/Player.js` | Player sprite, control and actions |
 | `src/entities/Enemy.js`, `src/entities/ai/` | Pooled enemy; brain (shared states), moves (steering), one file per behavior |
 | `src/entities/Boss.js`, `src/entities/bosses/` | A boss is an Enemy that BossSystem directs; one file per boss with its attacks |
-| `src/systems/*System.js` | Clock, Survival, Interaction, Gathering, Campfire, ItemUse, Lighting, Death, Autosave, Enemy, Combat, Projectile, Loot, Progression, Effects, Fx, Equipment, Placeable, Sleep, Gate (gates and found chests), Travel, Weather, Temperature, Npc, Quest, Lamp, Elite, Dodge, Boss, Hazard, Spell, Ending, Treasure (digging), Dungeon (vents, lamps, locked rooms) |
+| `src/systems/*System.js` | Clock, Survival, Interaction, Gathering, Campfire, ItemUse, Lighting, Death, Autosave, Enemy, Combat, Projectile, Loot, Progression, Effects, Fx, Equipment, Placeable, Sleep, Gate (gates and found chests), Travel, Weather, Temperature, Npc, Quest, Lamp, Elite, Dodge, Boss, Hazard, Spell, Ending, Treasure (digging), Dungeon (vents, lamps, locked rooms), Ambience, Step (footsteps), Particle (small effects) |
 | `src/systems/*Rules.js`, `vitals.js`, `movement.js` | Pure rules, covered by tests |
 | `src/ui/` | theme, itemText (item descriptions), questText (goals and rewards), titleArt, Panel (base class) and `panels/` |
 | `src/data/` | balance, items, recipes, placeables, enemies, loot, attributes, sounds, nodes, controls, zones, gates, caches (contents of found chests), npcs (villagers and what they say), quests, shops, skills, bosses, spells, ending (its text), treasures (hunts, clues, digging), assets, palette |
@@ -145,6 +147,7 @@
 - The name can't be changed later. It allows letters without accents, digits, spaces, - and '.
 
 ## Not yet verified
+- The whole story played by a person, without shortcuts
 - Frame rate on the low-end target laptop
 - Opening the maps in Tiled itself
 - The Cloudflare Pages deployment
