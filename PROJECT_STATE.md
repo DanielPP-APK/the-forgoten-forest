@@ -1,6 +1,6 @@
 # Project state
 
-**Branch V2:** the redesign. V1 keeps the finished first version. Step 1, the character, is in: the player's own design (green hood, red scarf, backpack) at double detail.
+**Branch V2:** the redesign. V1 keeps the finished first version. Step 1, the character, is in: the player's own design (green hood, red scarf, backpack) at double detail. Step 2, 41 item icons, is in too. Still in the old look: weapons, armor, accessories, spells, things placed in the world, monsters, bosses, villagers and the world. The palette is now full (48 colors).
 **Before V2:** 9B. All art is redrawn in the style the player approved (dark outlines, light from the top left). Small effects are in: falling leaves, snow in the highlands, dust when running, moving water, sparks over campfires, and an icon in the browser tab.
 **Release check:** passed. A bot walked the main story from a new game to the ending with the real keys (materials, levels and food were given, ordinary enemies kept away). Saves of all ten versions load in the built game, every menu fits the smallest view (560x300), travelling leaks nothing, and the busiest scene takes about 2 ms per frame on the development PC. The first download is about 460 KB.
 **Next:** Cloudflare Pages, from branch V1, and only when the player says so.
@@ -149,7 +149,7 @@
 - The name can't be changed later. It allows letters without accents, digits, spaces, - and '.
 
 ## Not yet verified
-- Where the character design comes from and whether the game may use it (see `CREDITS.md`)
+- Where the character and item designs come from and whether the game may use it (see `CREDITS.md`)
 - The whole story played by a person, without shortcuts
 - Frame rate on the low-end target laptop
 - Opening the maps in Tiled itself

@@ -7,6 +7,7 @@ import { listen } from '../core/EventBus.js';
 import { Pool } from '../core/Pool.js';
 import { playSound } from '../core/sfx.js';
 import { giveItem, session } from '../core/session.js';
+import { addIcon } from '../ui/theme.js';
 import { rollYields } from './inventoryRules.js';
 import { withoutRepeats } from './treasureRules.js';
 
@@ -14,7 +15,7 @@ import { withoutRepeats } from './treasureRules.js';
 export class LootSystem {
   constructor({ scene, state, player }) {
     this.player = player;
-    this.pool = new Pool(() => scene.add.image(0, 0, 'items', 0).setDepth(DEPTH.objects + 1).setScale(0.75));
+    this.pool = new Pool(() => addIcon(scene, 0, 0).setDepth(DEPTH.objects + 1));
     listen(scene, 'enemy:died', ({ enemy: { def }, x, y }) => {
       const drops = Array.from({ length: def.lootRolls ?? 1 }, () => rollYields(loot[def.loot])).flat();
       const all = withoutRepeats([...drops, ...rollYields(def.extraLoot ?? [])], state, treasures.instead);

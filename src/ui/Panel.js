@@ -1,6 +1,6 @@
 import { playSound } from '../core/sfx.js';
 import { view } from '../core/view.js';
-import { addText, color } from './theme.js';
+import { addIcon, addText, color } from './theme.js';
 
 
 
@@ -73,7 +73,7 @@ export class Panel {
   }
 
   icon(x, y, frame, alpha = 1) {
-    this.root.add(this.menu.add.image(x, y, 'items', frame).setOrigin(0).setAlpha(alpha));
+    this.root.add(addIcon(this.menu, x, y, frame).setOrigin(0).setAlpha(alpha));
   }
 
   // Choices -------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 import { DEPTH } from '../config.js';
 import { listen } from '../core/EventBus.js';
 import { Pool } from '../core/Pool.js';
-import { TONES, addText, color } from '../ui/theme.js';
+import { TONES, addIcon, addText, color } from '../ui/theme.js';
 
 const NUMBER_LIFE = 0.8;
 const PUFF_LIFE = 0.18;
@@ -14,7 +14,7 @@ export class FxSystem {
     const { scene } = context;
     this.numbers = new Pool(() => addText(scene, 0, 0, '').setOrigin(0.5, 1).setDepth(DEPTH.marker));
     this.puffs = new Pool(() => scene.add.image(0, 0, 'fx_hit').setDepth(DEPTH.entities + 2));
-    this.weapon = scene.add.image(0, 0, 'items', 0).setOrigin(0.1, 0.9).setDepth(DEPTH.entities + 1).setVisible(false);
+    this.weapon = addIcon(scene, 0, 0).setOrigin(0.1, 0.9).setDepth(DEPTH.entities + 1).setVisible(false);
     this.trail = scene.add.graphics().setDepth(DEPTH.entities + 1);
     this.bars = scene.add.graphics().setDepth(DEPTH.marker);
     this.swing = null;

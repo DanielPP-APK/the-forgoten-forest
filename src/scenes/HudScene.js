@@ -15,7 +15,7 @@ import { expToNext } from '../systems/progressionRules.js';
 import { skillPoints } from '../systems/skillRules.js';
 import { chosenSpell, isSilenced } from '../systems/spellRules.js';
 import { currentGoal } from '../ui/questText.js';
-import { TONES, addText, color } from '../ui/theme.js';
+import { TONES, addIcon, addText, color } from '../ui/theme.js';
 
 const MARGIN = 6;
 const BAR_WIDTH = 80;
@@ -174,7 +174,7 @@ export class HudScene extends Phaser.Scene {
     frame.setStrokeStyle(1, color('stone'));
     return {
       frame,
-      icon: this.add.image(0, 0, 'items', 0).setOrigin(0),
+      icon: addIcon(this, 0, 0).setOrigin(0),
       number: addText(this, 0, 0, '', 'gold'),
       count: addText(this, 0, 0, '', 'white').setOrigin(1, 0)
     };

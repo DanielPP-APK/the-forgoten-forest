@@ -2,7 +2,7 @@
   "sheets": {
     "player": {"file": "assets/sprites/player.png", "frameWidth": 40, "frameHeight": 48, "detail": 2},
     "campfire": {"file": "assets/sprites/campfire.png", "frameWidth": 16, "frameHeight": 16},
-    "items": {"file": "assets/sprites/items.png", "frameWidth": 16, "frameHeight": 16},
+    "items": {"file": "assets/sprites/items.png", "frameWidth": 32, "frameHeight": 32, "detail": 2},
     "npcs": {"file": "assets/sprites/npcs.png", "frameWidth": 16, "frameHeight": 24},
     "props": {"file": "assets/sprites/props.png", "frameWidth": 32, "frameHeight": 24},
     "sketches": {"file": "assets/sprites/sketches.png", "frameWidth": 120, "frameHeight": 84},

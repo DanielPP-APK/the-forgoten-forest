@@ -11,7 +11,7 @@ import { Boss } from '../entities/Boss.js';
 import { matron } from '../entities/bosses/matron.js';
 import { smith } from '../entities/bosses/smith.js';
 import { unremembered } from '../entities/bosses/unremembered.js';
-import { color } from '../ui/theme.js';
+import { addIcon, color } from '../ui/theme.js';
 import { attacksFor, byPhase, chooseAttack, isHome, phaseFor, recordBossKill, roomAhead, weaponKind } from './bossRules.js';
 
 const BEHAVIORS = { matron, smith, unremembered };
@@ -44,7 +44,7 @@ export class BossSystem {
     const held = [heldItem('main'), heldItem('off')].find((item) => item?.weapon);
     this.copied = { weapon: held?.weapon, icon: held?.icon ?? null }; // what the player used last
     listen(this.scene, 'player:swing', ({ weapon, icon }) => (this.copied = { weapon, icon }));
-    this.mirrored = this.scene.add.image(0, 0, 'items', 0).setTint(color('orchid')).setDepth(DEPTH.glow).setVisible(false);
+    this.mirrored = addIcon(this.scene, 0, 0).setTint(color('orchid')).setDepth(DEPTH.glow).setVisible(false);
     this.settle();
     listen(this.scene, 'enemy:died', ({ enemy }) => enemy === this.boss && this.onDeath());
   }
